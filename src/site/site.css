@@ -945,9 +945,6 @@
   padding: 16px;
   display: block;
 }
-.detail-dashboard aside {
-  display: none;
-}
 .detail-steps > * {
   max-width: none;
 }

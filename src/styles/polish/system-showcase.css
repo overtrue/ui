@@ -3854,3 +3854,69 @@
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* Fine polish, round 2 ----------------------------------------------------
+ * Uses the shared spacing system from workspace-refined.css.
+ */
+/* In-context divider: one section break, 32px above the heading text and
+   16px below it, like every in-page section heading. */
+:root .overtrue-workspace .ss-context {
+  margin: var(--ws-section-above) 0 var(--ws-section-below);
+  padding-top: var(--ws-section-above);
+}
+:root .overtrue-workspace :is(.ss-context-eyebrow, [data-workspace-page="high-order"] .scene-composition-heading > h2)::before {
+  border-radius: 999px;
+}
+
+/* Explorer (lists, navigation): page gap, cards never carry margins. */
+:root .overtrue-workspace :is([data-workspace-page="lists"], [data-workspace-page="navigation"]) .scene-explorer-grid {
+  gap: var(--ws-gap);
+}
+:root .overtrue-workspace :is([data-workspace-page="lists"], [data-workspace-page="navigation"]) .scene-explorer-grid .scene-card {
+  margin: 0;
+}
+:root .overtrue-workspace :is([data-workspace-page="lists"], [data-workspace-page="navigation"]) .scene-explorer-grid > .scene-product-primary {
+  gap: var(--ws-gap);
+  align-content: start;
+}
+
+/* High-order: columns on the page gap; each label sits 16px above its card
+   and 32px below the card before it. */
+:root .overtrue-workspace [data-workspace-page="high-order"] .scene-composition-grid {
+  gap: var(--ws-gap);
+}
+:root .overtrue-workspace [data-workspace-page="high-order"] .scene-product-primary {
+  gap: var(--ws-section-below);
+}
+:root .overtrue-workspace [data-workspace-page="high-order"] .scene-composition-heading {
+  min-height: var(--ws-control-h-sm);
+  margin-top: calc(var(--ws-section-above) - var(--ws-section-below));
+}
+:root .overtrue-workspace [data-workspace-page="high-order"] .scene-composition-heading:first-child {
+  margin-top: 0;
+}
+:root .overtrue-workspace [data-workspace-page="high-order"] .scene-composition-heading .scene-button {
+  min-height: var(--ws-control-h-sm);
+}
+
+/* Forms read best in the narrower form column. */
+:root .overtrue-workspace [data-workspace-page="form-layout"] {
+  --ws-page-max: var(--ws-page-max-form);
+}
+
+/* Contrast and swatch tiles inside a card use the small gap. */
+:root .overtrue-workspace .ss-contrast {
+  gap: var(--ws-gap-sm);
+}
+
+/* Register tables: the selection column hugs its checkbox, the spare width
+   goes to the content columns (most visible on narrow screens). */
+:root .overtrue-workspace .scene-table td:first-child:has(> input[type="checkbox"]) {
+  width: 1%;
+  padding-inline-end: 4px;
+}
+:root .overtrue-workspace .scene-table :is(th:first-child:has(> .sr-only:only-child), td:first-child:has(> input[type="checkbox"])) {
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+}

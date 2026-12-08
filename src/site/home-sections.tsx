@@ -322,7 +322,7 @@ export function ThemeLab() {
   );
 }
 
-const exampleCode = `import { NumberTicker } from "@/components/overtrue/number-ticker"
+export const exampleCode = `import { NumberTicker } from "@/components/overtrue/number-ticker"
 
 export function Revenue({ total }: { total: number }) {
   return (
@@ -334,7 +334,7 @@ export function Revenue({ total }: { total: number }) {
   )
 }`;
 
-function useRunningTotal() {
+export function useRunningTotal() {
   const [total, setTotal] = useState(48213.07);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

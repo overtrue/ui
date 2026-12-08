@@ -623,7 +623,7 @@ function IconSpecimens() {
   return (
     <SpecimenSheet
       title="Icon specimens"
-      description="Tabler icons at 14–20px with a 1.75 stroke; gradients only inside small tiles."
+      description="Tabler Icons at 14–20px with a 1.75 stroke; gradients only inside small tiles."
     >
       <Specimen
         label="Gallery"
@@ -2174,7 +2174,9 @@ export function ReviewBrief({ id = "accordion" }: { id?: string }) {
               }
             />
           ) : (
-            <AuditTrail events={projectActivity} />
+            <SceneCard title="Project activity">
+              <AuditTrail events={projectActivity} />
+            </SceneCard>
           )}
         </div>
         <aside className="scene-product-aside">
@@ -2245,7 +2247,11 @@ export function WorkCollections({ id = "lists" }: { id?: string }) {
         <div className="scene-product-primary">
           <SceneCard
             title={projects.find((p) => p.client === project)?.name}
-            action={<Pill>{filtered.length} tasks</Pill>}
+            action={
+              <Pill>
+                {filtered.length} {filtered.length === 1 ? "task" : "tasks"}
+              </Pill>
+            }
           >
             <SearchField
               value={query}
@@ -2272,10 +2278,12 @@ export function WorkCollections({ id = "lists" }: { id?: string }) {
               )
             }
           />
-          <AuditTrail
-            events={projectActivity.slice(0, 3)}
-            label="Recent project activity"
-          />
+          <SceneCard title="Recent activity">
+            <AuditTrail
+              events={projectActivity.slice(0, 3)}
+              label="Recent project activity"
+            />
+          </SceneCard>
         </div>
       </div>
     </Scene>

@@ -164,7 +164,7 @@ try {
   );
   await page.goto(origin + "/workspace/");
   await page
-    .getByRole("heading", { name: "Studio overview", exact: true })
+    .getByRole("heading", { name: "Good morning, Chris", exact: true })
     .waitFor();
   await contrastState("high");
   assert.equal(await page.locator("html.dark").count(), 1);
@@ -221,8 +221,8 @@ try {
   checks.push("Cross-tab updates and reset converge correctly.");
   await page.emulateMedia({ contrast: "more" });
   await contrastState("high");
-  await page.goto(origin + "/blocks/overview-overview-1-1");
-  const card = page.frameLocator('iframe[title="Studio metrics preview"]');
+  await page.goto(origin + "/blocks/overview-projects-in-motion-1");
+  const card = page.frameLocator('iframe[title="Projects in motion preview"]');
   await card.locator(".overtrue-block").waitFor();
   const parentPrimary = await themeValue("--primary");
   await page.waitForFunction((expected) => {

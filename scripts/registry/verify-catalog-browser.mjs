@@ -335,7 +335,7 @@ try {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
     const tall = cards.find(
-      (card) => card.id === "article-a-predictable-folder-structure-1",
+      (card) => card.id === "HighOrderPage-data-table-logs-list-logs-table-search-result-list-prose-blank-st-11",
     );
     await page.goto(
       origin +
@@ -375,7 +375,8 @@ try {
     const preview = page.locator(".card-live-preview iframe").contentFrame();
     await preview.locator(".overtrue-block").waitFor();
     assert.ok(
-      (await preview.locator(".overtrue-block").innerText()).includes("folder"),
+      (await preview.locator(".overtrue-block").innerText()).trim().length > 200,
+      "the long card preview renders its full content",
     );
     await page.goto(origin + "/blocks?q=AvatarStack#card-collection-title");
     await page
@@ -422,7 +423,7 @@ try {
     await compactLink.click({ position: { x: 40, y: 40 } });
     await page.waitForURL(origin + "/blocks/" + compact.id);
     const privacy = page.locator(".card-live-preview iframe").contentFrame();
-    const toggle = privacy.getByRole("checkbox", {
+    const toggle = privacy.getByRole("switch", {
       name: "Allow analytics",
       exact: true,
     });

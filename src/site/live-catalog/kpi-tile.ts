@@ -6,6 +6,8 @@ export default {
     "A headline number in an inset panel with a gradient icon tile, and a footer that pairs the change with a short note.",
   dependencies: [],
   imports: "KpiTile, KpiTileGroup",
+  exampleImports:
+    'import { IconReceipt, IconWallet } from "@tabler/icons-react"',
   usage: `<KpiTileGroup>
   <KpiTile
     label="Available funds"
@@ -26,7 +28,7 @@ export default {
   />
 </KpiTileGroup>`,
   notes:
-    'Pass `change` as a fraction and the tile formats it with a sign and an arrow; rises read green and falls red, `invert` swaps that for costs and churn, and `sentiment` pins the color, with neutral reading amber. Use `delta` for anything already formatted, such as "3 open". The icon tile is a soft vertical gradient in one of six tones with a white glyph, so pass a bare 16px icon. `href` or `onClick` turns the whole tile into one link or button while keeping the markup a plain div. `KpiTileGroup` is a container-query grid: one column, two from 32rem, four from 56rem of its own width. Parts carry `data-slot` values such as `kpi-tile-panel`, `kpi-tile-value`, and `kpi-tile-delta`.',
+    'Pass `change` as a fraction and the tile formats it with a sign and an arrow; rises read green and falls red, `invert` swaps that for costs and churn, and `sentiment` pins the color, with neutral reading amber. Use `delta` for anything already formatted, such as "3 open". The icon tile is a soft vertical gradient in one of six tones with a white glyph, so pass a bare 16px icon. `href` or `onClick` turns the whole tile into one link or button while keeping the markup a plain div. `KpiTileGroup` is a container-query grid: one column, two from 32rem, then `columns` (2, 3 or 4; default 4) on a wide container. Parts carry `data-slot` values such as `kpi-tile-panel`, `kpi-tile-value`, and `kpi-tile-delta`.',
   previewWidth: 1040,
   examples: [
     {
@@ -71,8 +73,8 @@ export default {
     ],
     [
       "KpiTileGroup",
-      'React.ComponentProps<"div">',
-      "Responsive grid for tiles: 1, 2, then 4 columns by container width.",
+      'React.ComponentProps<"div"> & { columns?: 2 | 3 | 4 }',
+      "Responsive grid for tiles: one column, two from 32rem, then `columns` (default 4) on a wide container.",
     ],
   ],
 } as const;

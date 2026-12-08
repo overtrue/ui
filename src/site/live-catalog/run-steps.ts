@@ -19,7 +19,7 @@ export default {
       status: "done",
       meta: "2.8s · 24 rows",
       defaultOpen: true,
-      detail: <pre>{query}</pre>,
+      detail: <pre>{"SELECT region, percentile_cont(0.95) WITHIN GROUP (ORDER BY ms) FROM request_latency GROUP BY region;"}</pre>,
     },
   ]}
   actions={<><button>Deny</button><button>Approve</button></>}

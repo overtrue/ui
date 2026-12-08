@@ -141,7 +141,7 @@ try {
       await page.getByRole("status").filter({ hasText: "$3,395" }).waitFor();
       assert.equal(
         await page.locator(".scene-table td.scene-number").innerText(),
-        "$3,395",
+        "$3,395.00",
       );
       assert.equal(
         await page

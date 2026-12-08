@@ -193,6 +193,51 @@
       "source": "/components/team-workload",
       "destination": "/blocks/team-workload",
       "permanent": true
+    },
+    {
+      "source": "/components/agent-run",
+      "destination": "/blocks/agent-run",
+      "permanent": true
+    },
+    {
+      "source": "/components/finance-overview",
+      "destination": "/blocks/finance-overview",
+      "permanent": true
+    },
+    {
+      "source": "/components/spending-analysis",
+      "destination": "/blocks/spending-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/components/cash-forecast",
+      "destination": "/blocks/cash-forecast",
+      "permanent": true
+    },
+    {
+      "source": "/components/budget-tracker",
+      "destination": "/blocks/budget-tracker",
+      "permanent": true
+    },
+    {
+      "source": "/components/goal-progress",
+      "destination": "/blocks/goal-progress",
+      "permanent": true
+    },
+    {
+      "source": "/components/account-balances",
+      "destination": "/blocks/account-balances",
+      "permanent": true
+    },
+    {
+      "source": "/components/recurring-payments",
+      "destination": "/blocks/recurring-payments",
+      "permanent": true
+    },
+    {
+      "source": "/components/help-center",
+      "destination": "/blocks/help-center",
+      "permanent": true
     }
   ]
 }

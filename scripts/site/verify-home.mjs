@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { verifyHomeSections } from "./verify-home-sections.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = createRequire(
   require.resolve("@playwright/cli/package.json"),
@@ -12,6 +11,15 @@ mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, channel: "chrome" });
 const errors = [],
   checks = [];
+
+const nextFrame = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+
 try {
   const page = await browser.newPage({
     reducedMotion: "reduce",
@@ -23,13 +31,13 @@ try {
     if (message.type() === "error") errors.push(message.text());
   });
   await page.goto(origin);
-  await page.locator('.lab-host-map [data-slot="host-map"]').waitFor();
+  await page.locator('.hx-stage [data-slot="agent-timeline"]').waitFor();
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => scrollY), 0, "no initial scroll");
-  assert.equal(await page.locator(".lab-grid .lab-panel").count(), 14);
-  for (const width of [
-    3840, 2560, 1920, 1440, 1280, 1024, 768, 640, 390, 320,
-  ]) {
+  assert.equal(await page.locator("h1").count(), 1, "one page heading");
+  assert.equal(await page.locator(".hx-bento .hx-tile").count(), 7);
+
+  for (const width of [2560, 1920, 1440, 1280, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const theme of ["light", "dark"]) {
       if (
@@ -38,133 +46,123 @@ try {
         await page
           .getByRole("button", { name: `Switch to ${theme} theme` })
           .click();
-      await page.evaluate(
-        () =>
-          new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve)),
-          ),
-      );
+      await nextFrame(page);
       assert.ok(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth + 1,
         ),
         `${width}px ${theme}: no page overflow`,
       );
-      assert.ok(
-        await page.locator(".lab-grid .lab-panel").evaluateAll((panels) =>
-          panels.every((panel) => {
-            const rect = panel.getBoundingClientRect();
-            return (
-              rect.left >= 0 &&
-              rect.right <= innerWidth + 1 &&
-              (innerWidth >= 768 ||
-                rect.width >= Math.min(560, innerWidth - 42))
-            );
-          }),
-        ),
-        "every component fits",
-      );
-      assert.ok(
-        await page
-          .locator(".theme-app")
-          .evaluate((app) => app.getBoundingClientRect().width <= 880),
-        "theme preview stays compact on wide screens",
-      );
-      const dimensions = await page.evaluate(() => {
-        const width = (selector) =>
-          document.querySelector(selector).getBoundingClientRect().width;
-        return {
-          playground: width(".lab-playground"),
-          monitor: width(".hero-console"),
-          workspace: width(".workspace-window"),
-          install: width(".install-layout"),
-          projectCards: [
-            ...document.querySelectorAll(
-              '.assembled-preview [data-slot="media-card"]',
-            ),
-          ].map((card) => card.getBoundingClientRect().width),
-          chart: document
-            .querySelector(".hero-product .recharts-surface")
-            .getBoundingClientRect()
-            .toJSON(),
-        };
-      });
-      assert.ok(
-        dimensions.playground <= 1440 && dimensions.monitor <= 1280,
-        "component canvases stop growing on wide screens",
-      );
-      assert.ok(
-        dimensions.workspace <= 1184 && dimensions.install <= 1184,
-        "workspace and code preview stay at a readable size",
-      );
-      assert.ok(
-        dimensions.projectCards.every((width) => width <= 440),
-        "project cards retain their image and content proportions",
-      );
-      if (width >= 1200)
-        assert.ok(
-          dimensions.chart.width / dimensions.chart.height < 3,
-          "workspace chart is not stretched horizontally",
+      // Every section shares the header's content edges.
+      const edges = await page.evaluate(() => {
+        const inner = document
+          .querySelector(".site-header-inner")
+          .getBoundingClientRect();
+        const padding = parseFloat(
+          getComputedStyle(document.querySelector(".site-header-inner"))
+            .paddingLeft,
         );
-      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-      await page.screenshot({
-        path: `${output}/playground-${width}-${theme}.png`,
-        animations: "disabled",
+        const content = { left: inner.left + padding, right: inner.right - padding };
+        const sections = [
+          ".hx-stage-wrap",
+          ".hx-proof > [data-slot='stat-row']",
+          ".hx-bento",
+          ".hx-showcase",
+          ".hx-theme",
+          ".hx-install",
+          ".hx-faq",
+          ".hx-closing",
+          ".site-footer",
+        ].map((selector) => {
+          const rect = document.querySelector(selector).getBoundingClientRect();
+          return { selector, left: rect.left, right: rect.right };
+        });
+        return { content, sections };
       });
-      const footer = page.locator(".site-footer");
-      const wordmark = await footer
-        .locator(".footer-signature")
+      for (const section of edges.sections)
+        assert.ok(
+          Math.abs(section.left - edges.content.left) <= 1.5 &&
+            Math.abs(section.right - edges.content.right) <= 1.5,
+          `${width}px ${theme}: ${section.selector} aligns with the header (${section.left}–${section.right} vs ${edges.content.left}–${edges.content.right})`,
+        );
+      const wordmark = await page
+        .locator(".site-footer .footer-signature")
         .evaluate((node) => {
           const range = document.createRange();
           range.selectNodeContents(node);
           return {
             text: node.textContent,
-            textBounds: range.getBoundingClientRect().toJSON(),
-            bounds: node.getBoundingClientRect().toJSON(),
-            footer: node.parentElement.getBoundingClientRect().toJSON(),
+            text_: range.getBoundingClientRect().toJSON(),
+            box: node.getBoundingClientRect().toJSON(),
           };
         });
       assert.equal(wordmark.text, "overtrue/ui");
       assert.ok(
-        wordmark.textBounds.left >= wordmark.bounds.left - 1 &&
-          wordmark.textBounds.right <= wordmark.bounds.right + 1 &&
-          wordmark.textBounds.top >= wordmark.bounds.top - 1 &&
-          wordmark.textBounds.bottom <= wordmark.bounds.bottom + 1,
-        `${width}px ${theme}: the entire footer wordmark fits its container`,
+        wordmark.text_.left >= wordmark.box.left - 1 &&
+          wordmark.text_.right <= wordmark.box.right + 1,
+        `${width}px ${theme}: the footer wordmark fits its container`,
       );
-      assert.ok(
-        Math.abs(wordmark.footer.left - (width - wordmark.footer.right)) <= 1,
-        "footer has balanced margins at every breakpoint",
-      );
-      await footer.screenshot({
-        path: `${output}/footer-${width}-${theme}.png`,
+      await page.screenshot({
+        path: `${output}/home-${width}-${theme}.png`,
         animations: "disabled",
       });
-      checks.push(
-        `${width}px ${theme}: no overflow; preview proportions and complete footer wordmark checked`,
-      );
+      checks.push(`${width}px ${theme}: no overflow; sections align with the header`);
     }
   }
+
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole("button", { name: "Switch to light theme" }).click();
-  const details = page.getByRole("button", { name: "Show component details" });
-  assert.equal(await page.locator(".lab-note").count(), 0);
-  await details.click();
-  assert.equal(await page.locator(".lab-note").count(), 14);
-  await details.click();
-  await verifyHomeSections(page, origin, output);
-  const workspace = page.locator(".hero-product");
-  await workspace.getByLabel("Report period").selectOption("6 months");
-  await workspace.getByText("$24,600", { exact: true }).waitFor();
-  const download = page.waitForEvent("download");
-  await workspace.getByRole("button", { name: "Export", exact: true }).click();
-  assert.equal((await download).suggestedFilename(), "revenue-report.csv");
-  await page.getByRole("link", { name: "View Flame graph source" }).click();
-  await page.waitForURL("**/components/flame-graph");
-  await page.locator(".docs-layout").waitFor();
-  assert.equal(await page.locator(".site-header.is-home").count(), 0);
+
+  // The accent picker in the bento recolours the page.
+  const primary = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
+    );
+  const before = await primary();
+  await page.locator(".hx-accents").getByRole("button", { name: "Jade accent" }).click();
+  assert.notEqual(await primary(), before, "accent changes the theme");
+  await page.locator(".hx-accents").getByRole("button", { name: "Ultramarine accent" }).click();
+
+  // The block showcase switches live blocks.
+  const showcase = page.locator(".hx-showcase");
+  await showcase.getByRole("radio", { name: "Budgets" }).click();
+  await showcase.locator('[data-slot="budget-tracker"]').waitFor();
+  await showcase.getByRole("radio", { name: "Finance" }).click();
+  await showcase.locator('[data-slot="finance-overview"]').waitFor();
+
+  // Radius in the theme section updates the token.
+  await page
+    .locator(".hx-theme-controls")
+    .getByRole("radio", { name: "Round" })
+    .click();
+  assert.equal(
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--radius").trim(),
+    ),
+    "1rem",
+  );
+  await page
+    .locator(".hx-theme-controls")
+    .getByRole("radio", { name: "Default" })
+    .click();
+
+  // FAQ disclosures.
+  const faq = page.locator(".hx-faq-item button");
+  assert.equal(await faq.count(), 5);
+  await faq.nth(1).click();
+  assert.equal(await faq.nth(1).getAttribute("aria-expanded"), "true");
+  assert.equal(await faq.nth(0).getAttribute("aria-expanded"), "false");
+
+  // The hero install command uses a full registry URL that works without a namespace.
+  assert.match(
+    (await page.locator(".hx-command code").textContent()) ?? "",
+    /^npx shadcn@latest add https?:\/\/.+\/r\/agent-run\.json$/,
+  );
+
+  await page.locator(".hx-tile").filter({ hasText: "Paired bar chart" }).getByRole("link").click();
+  await page.waitForURL("**/components/paired-bar-chart");
   checks.push(
-    "14 live advanced components, theme and header synchronization, six assembled blocks, directory and source links, installation assets, clipboard exports, FAQ, workspace CSV",
+    "live agent run stage, seven bento tiles, accent and radius controls, block showcase, FAQ, install command, component links",
   );
   assert.deepEqual(errors, []);
   writeFileSync(

@@ -163,6 +163,12 @@ export function prepareCardRegistry(origin) {
     "src/styles/showcase.css",
     "src/styles/native-select.css",
     "src/styles/workspace-modern.css",
+    "src/styles/workspace-refined.css",
+    "src/styles/polish/auth-states.css",
+    "src/styles/polish/commerce-people.css",
+    "src/styles/polish/content-library.css",
+    "src/styles/polish/data-insights.css",
+    "src/styles/polish/system-showcase.css",
   ];
   const styles = cssFiles
     .map((file) => {

@@ -504,7 +504,9 @@ export function TextFeatures() {
             />
             <Go to="/datagrid">Project details</Go>
           </SceneCard>
-          <AuditTrail events={projectActivity.slice(0, 3)} />
+          <SceneCard title="Brief history">
+            <AuditTrail events={projectActivity.slice(0, 3)} />
+          </SceneCard>
         </aside>
       </div>
     </Scene>

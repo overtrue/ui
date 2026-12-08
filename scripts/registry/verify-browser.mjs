@@ -128,7 +128,8 @@ try {
     await page.getByLabel('Workspace name').fill('overtrue/ui QA');
     await page.getByRole('button', { name: 'Save changes' }).click();
     check(await page.getByText('Demo saved locally in this preview.').isVisible(), 'settings save state');
-    await page.goto(${JSON.stringify(origin)} + '/');
+    // The dashboard block (formerly embedded on the homepage) keeps its report controls.
+    await page.goto(${JSON.stringify(origin)} + '/blocks/dashboard');
     await page.getByLabel('Report period').selectOption('6 months');
     check(await page.getByText('$24,600', { exact: true }).isVisible(), 'report period');
     const download = page.waitForEvent('download'); await page.getByRole('button', { name: 'Export', exact: true }).click();

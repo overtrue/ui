@@ -22,6 +22,15 @@
 /components/integration-list /blocks/integration-list 301
 /components/approval-queue /blocks/approval-queue 301
 /components/team-workload /blocks/team-workload 301
+/components/agent-run /blocks/agent-run 301
+/components/finance-overview /blocks/finance-overview 301
+/components/spending-analysis /blocks/spending-analysis 301
+/components/cash-forecast /blocks/cash-forecast 301
+/components/budget-tracker /blocks/budget-tracker 301
+/components/goal-progress /blocks/goal-progress 301
+/components/account-balances /blocks/account-balances 301
+/components/recurring-payments /blocks/recurring-payments 301
+/components/help-center /blocks/help-center 301
 /workspace /workspace/index.html 200
 /workspace/ /workspace/index.html 200
 /components /components/index.html 200

@@ -709,12 +709,12 @@ export function Auth({ id = "sign-in" }: { id?: string }) {
                 <select
                   className="native-select asx-input"
                   aria-label="Country"
-                  defaultValue="United Kingdom (+44)"
+                  defaultValue="+44"
                 >
-                  <option>United Kingdom (+44)</option>
-                  <option>United States (+1)</option>
-                  <option>Germany (+49)</option>
-                  <option>Japan (+81)</option>
+                  <option value="+44">UK (+44)</option>
+                  <option value="+1">US (+1)</option>
+                  <option value="+49">Germany (+49)</option>
+                  <option value="+81">Japan (+81)</option>
                 </select>
                 <input
                   id="auth-phone"

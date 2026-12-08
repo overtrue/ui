@@ -8,6 +8,40 @@
  *
  * Selectors are prefixed with `:root` to sit one step above the modern layer
  * without resorting to !important.
+ *
+ * Spacing system (declared on `.overtrue-workspace`, 4px grid). Page layers in
+ * `polish/*.css` should read these instead of hard-coding numbers:
+ *
+ *   --ws-gutter          page side padding: 32px ≥1200, 24px ≥768, 16px below
+ *   --ws-page-max        content width inside the gutters (1440px dashboards).
+ *                        Override per page with one of:
+ *   --ws-page-max-wide   1440px  dashboards, boards, tables
+ *   --ws-page-max-form   1120px  settings, forms, documents
+ *   --ws-page-max-read    760px  reading pages
+ *                        e.g. `[data-workspace-page="x"] { --ws-page-max: var(--ws-page-max-form) }`
+ *   --ws-page-align      `0 auto` (default) keeps a narrower column on the
+ *                        header's left edge; `auto` centres it (reading, bare)
+ *   --ws-page-top        top padding above the page heading (32 / 28 / 24px)
+ *   --ws-page-bottom     48px below the last block, before the footer
+ *   --ws-space-head      24px heading → tabs (or heading → content)
+ *   --ws-space-tabs      24px tabs rule → content
+ *   --ws-gap             20px between cards, both across a row and between rows
+ *   --ws-gap-sm          12px between tight siblings inside a card
+ *   --ws-section-above   32px above an in-page section heading
+ *   --ws-section-below   16px below an in-page section heading
+ *   --ws-card-pad        20px card inner padding (registry cards use px-5 too)
+ *   --ws-card-head-top   20px card header top (title baselines line up with
+ *                        registry cards, which use pt-5)
+ *   --ws-card-head-bottom 16px card header bottom
+ *   --ws-card-foot-py    12px card footer vertical padding
+ *   --ws-row-h           52px list / table row height
+ *   --ws-row-px          20px list row horizontal padding
+ *   --ws-control-h       34px default control height; --ws-control-h-sm 28px
+ *   --ws-control-gap      8px between buttons in a group
+ *   --ws-header-h        56px top bar height
+ *   --ws-cols-split      main + aside columns (2 : 1, aside ≥ 300px) so stacked
+ *                        rows share the same column edge
+ *   --ws-measure         68ch comfortable line length for prose
  */
 
 :root .overtrue-workspace {
@@ -22,8 +56,10 @@
   --rf-muted: hsl(var(--muted-foreground));
   --rf-hover: color-mix(in oklab, hsl(var(--foreground)) 4.5%, transparent);
   --rf-press: color-mix(in oklab, hsl(var(--foreground)) 8%, transparent);
-  --rf-radius-card: calc(var(--radius) * 1.6);
-  --rf-radius-panel: calc(var(--radius) * 1.2);
+  /* Same steps as Tailwind's rounded-2xl / rounded-xl, so scene cards and
+     registry cards share one corner. */
+  --rf-radius-card: calc(var(--radius) * 2);
+  --rf-radius-panel: calc(var(--radius) * 1.5);
   --rf-radius-control: calc(var(--radius) * 1);
   --rf-shadow-card: 0 1px 2px rgb(16 16 16 / 0.035), 0 0 0 1px rgb(16 16 16 / 0);
   --rf-shadow-control: 0 1px 2px rgb(16 16 16 / 0.05);
@@ -39,6 +75,33 @@
   --pn-card-shadow: var(--rf-shadow-card);
   --pn-border-radius: var(--rf-radius-control);
   --pn-border-radius-lg: var(--rf-radius-card);
+  /* Spacing system, see the header comment. */
+  --ws-gutter: 16px;
+  --ws-page-max-wide: 1440px;
+  --ws-page-max-form: 1120px;
+  --ws-page-max-read: 760px;
+  --ws-page-max: var(--ws-page-max-wide);
+  --ws-page-align: 0 auto;
+  --ws-page-top: 24px;
+  --ws-page-bottom: 48px;
+  --ws-space-head: 24px;
+  --ws-space-tabs: 24px;
+  --ws-gap: 20px;
+  --ws-gap-sm: 12px;
+  --ws-section-above: 32px;
+  --ws-section-below: 16px;
+  --ws-card-pad: 20px;
+  --ws-card-head-top: 20px;
+  --ws-card-head-bottom: 16px;
+  --ws-card-foot-py: 12px;
+  --ws-row-h: 52px;
+  --ws-row-px: 20px;
+  --ws-control-h: 34px;
+  --ws-control-h-sm: 28px;
+  --ws-control-gap: 8px;
+  --ws-header-h: 56px;
+  --ws-cols-split: minmax(0, 2fr) minmax(300px, 1fr);
+  --ws-measure: 68ch;
   font-size: 14px;
   line-height: 1.5;
   letter-spacing: -0.006em;
@@ -97,6 +160,136 @@
   background: transparent;
 }
 
+/* Page layout: one gutter, one width, one rhythm. ----------------------- */
+@media (min-width: 768px) {
+  :root .overtrue-workspace {
+    --ws-gutter: 24px;
+    --ws-page-top: 28px;
+  }
+}
+@media (min-width: 1200px) {
+  :root .overtrue-workspace {
+    --ws-gutter: 32px;
+    --ws-page-top: 32px;
+  }
+}
+/* Header, page and footer share the gutter so their edges line up. */
+:root .overtrue-workspace :is(#workspace-content, .workspace-header, .workspace-footer, .workspace-navbar) .pn-container-xl,
+:root .overtrue-workspace .workspace-header-inner {
+  width: 100%;
+  max-width: calc(var(--ws-page-max-wide) + var(--ws-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--ws-gutter);
+}
+/* Narrower pages keep the wide frame, so their left edge stays on the header
+   gutter at every width; the column itself is limited and starts at the
+   gutter (forms) or centres (`--ws-page-align: auto`, reading pages). */
+:root .overtrue-workspace
+  :where(#workspace-content [data-workspace-page] > .pn-container-xl > *) {
+  max-width: var(--ws-page-max);
+  margin-inline: var(--ws-page-align);
+}
+:root .overtrue-workspace:is(.workspace-layout-fluid, .workspace-layout-fluid-vertical) .pn-container-xl,
+html[data-container="fluid"] :root .overtrue-workspace .pn-container-xl {
+  max-width: none;
+}
+:root .overtrue-workspace .pn-page-wrapper.scene {
+  padding-block: var(--ws-page-top) var(--ws-page-bottom);
+}
+/* Horizontal navigation: the first and last items' text sits on the gutter. */
+@media (min-width: 768px) {
+  :root .overtrue-workspace .workspace-navbar .workspace-navigation {
+    margin-inline: -12px;
+  }
+}
+/* Settings and form pages sit in a narrower column. */
+:root .overtrue-workspace :is([data-workspace-page="settings"], [data-workspace-page="settings-plan"], [data-workspace-page="invoice"]) {
+  --ws-page-max: var(--ws-page-max-form);
+}
+/* Shared grids use the gap scale; cards never carry their own margins. */
+:root .overtrue-workspace
+  :is(
+    .scene-product-grid,
+    .scene-product-primary,
+    .scene-product-aside,
+    .scene-team-capacity,
+    .scene-grid-main,
+    .scene-grid-two,
+    .scene-grid-three,
+    .scene-people-grid,
+    [data-slot="portfolio-grid"],
+    .scene-home-grid,
+    .scene-run,
+    .scene-run-grid,
+    .scene-run-aside
+  ) {
+  gap: var(--ws-gap);
+}
+:root .overtrue-workspace [data-slot="kpi-tile-group"] > div {
+  gap: var(--ws-gap);
+}
+:root .overtrue-workspace .scene-card {
+  margin-bottom: var(--ws-gap);
+}
+:root .overtrue-workspace
+  :is(
+    .scene-product-grid,
+    .scene-product-primary,
+    .scene-product-aside,
+    .scene-grid-main,
+    .scene-grid-two,
+    .scene-grid-three,
+    .scene-people-grid,
+    [data-slot="portfolio-grid"],
+    .scene-home-grid,
+    .scene-run,
+    .scene-run-grid,
+    .scene-run-aside
+  )
+  > .scene-card,
+:root .overtrue-workspace .scene-card:last-child {
+  margin-bottom: 0;
+}
+:root .overtrue-workspace .scene-grid-main + .scene-card {
+  margin-top: var(--ws-gap);
+}
+/* Main + aside rows share one column edge across the whole page. */
+@media (min-width: 1101px) {
+  :root .overtrue-workspace .scene-product-grid {
+    grid-template-columns: var(--ws-cols-split);
+  }
+}
+@media (min-width: 1200px) {
+  :root .overtrue-workspace .scene-grid-main {
+    grid-template-columns: var(--ws-cols-split);
+  }
+}
+/* Equal-height cards in a row: grid children stretch, their cards fill. */
+:root .overtrue-workspace :is(.scene-grid-two, .scene-grid-three, .scene-home-grid) > :is(.scene-card, [data-slot]) {
+  height: 100%;
+}
+/* Page-level blocks are spaced by the rhythm, not by their own margins.
+   Kept at low specificity so page layers can still set a larger break. */
+:root .overtrue-workspace
+  :where([data-workspace-page] > .pn-container-xl > :not(.scene-heading, .scene-page-tabs, .sr-only) + :not(.sr-only)) {
+  margin-top: var(--ws-gap);
+}
+:root .overtrue-workspace
+  :where([data-workspace-page] > .pn-container-xl > :not(.scene-heading, .scene-page-tabs)) {
+  margin-bottom: 0;
+}
+/* In-page section headings. */
+:root .overtrue-workspace .scene-section-title {
+  margin: var(--ws-section-above) 0 var(--ws-section-below);
+}
+:root .overtrue-workspace :is(.scene-heading h1, .scene-card h2, .scene-card h3) {
+  text-wrap: balance;
+}
+:root .overtrue-workspace .scene-heading p:not(.scene-eyebrow) {
+  max-width: var(--ws-measure);
+  text-wrap: pretty;
+}
+
 /* Header ----------------------------------------------------------------- */
 :root .overtrue-workspace .workspace-header {
   min-height: 56px;
@@ -106,7 +299,21 @@
   -webkit-backdrop-filter: saturate(1.4) blur(16px);
 }
 :root .overtrue-workspace .workspace-header-inner {
-  min-height: 56px;
+  min-height: var(--ws-header-h);
+  gap: 12px;
+}
+:root .overtrue-workspace .workspace-header-actions {
+  gap: 6px;
+}
+/* Ghost icon buttons at the row edges align their glyph, not their hit area,
+   with the page gutter. */
+@media (min-width: 768px) {
+  :root .overtrue-workspace .workspace-header [data-slot="sidebar-trigger"] {
+    margin-inline-start: -8px;
+  }
+  :root .overtrue-workspace .workspace-header-actions > .workspace-search-trigger {
+    margin-inline-end: 4px;
+  }
 }
 :root .overtrue-workspace .workspace-sidebar-breadcrumb {
   gap: 6px;
@@ -229,14 +436,29 @@
   background: hsl(var(--foreground));
 }
 
+/* Long, expanded menus fade out above the usage card instead of sliding
+   under it with a hard edge. */
+:root .workspace-app-sidebar:not([data-collapsible="icon"]) [data-sidebar="content"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  padding-bottom: 12px;
+}
 /* Rail chrome: no seams, the inset sheet carries the edge. */
 :root .workspace-sidebar-shell .workspace-app-sidebar [data-slot="sidebar-inner"],
 :root .workspace-sidebar-shell .workspace-app-sidebar[data-slot="sidebar-container"] {
   border: 0;
 }
 :root .workspace-app-sidebar .workspace-sidebar-heading {
-  height: 56px;
-  padding: 0 18px;
+  height: var(--ws-header-h, 56px);
+  padding: 0 20px;
+}
+/* The rail's brand row shares a centre line with the inset sheet's top bar
+   (8px sheet margin + 1px border). */
+@media (min-width: 768px) {
+  :root .workspace-sidebar-shell .workspace-app-sidebar .workspace-sidebar-heading {
+    height: calc(var(--ws-header-h, 56px) + 9px);
+    padding-top: 9px;
+  }
 }
 :root .workspace-app-sidebar .workspace-sidebar-brand {
   font-size: 15px;
@@ -407,7 +629,7 @@
   line-height: 1.2;
 }
 :root .overtrue-workspace .scene-heading {
-  margin-bottom: 24px;
+  margin-bottom: var(--ws-space-head);
 }
 @media (min-width: 768px) {
   :root .overtrue-workspace .scene-heading {
@@ -424,7 +646,7 @@
   color: var(--rf-muted);
 }
 :root .overtrue-workspace .pn-page-wrapper {
-  padding-top: 28px;
+  padding-top: var(--ws-page-top);
 }
 
 /* Cards ------------------------------------------------------------------ */
@@ -436,8 +658,29 @@
   --pn-card-inner-border-radius: calc(var(--rf-radius-card) - 1px);
 }
 :root .overtrue-workspace :is(.scene-card > header, .pn-card-header) {
-  padding-block: 18px 14px;
+  padding: var(--ws-card-head-top) var(--ws-card-pad) var(--ws-card-head-bottom);
   border-bottom-color: var(--rf-line-soft);
+}
+:root .overtrue-workspace .scene-card > header {
+  align-items: center;
+  gap: 12px 16px;
+}
+/* Low specificity: table cards and page layers keep their own insets. */
+:where(.overtrue-workspace) .scene-card-content {
+  padding: var(--ws-card-pad);
+}
+:root .overtrue-workspace .pn-card {
+  --pn-card-spacer-x: var(--ws-card-pad);
+  --pn-card-spacer-y: var(--ws-card-pad);
+  --pn-card-cap-padding-x: var(--ws-card-pad);
+}
+:root .overtrue-workspace .pn-card-footer {
+  padding: var(--ws-card-foot-py) var(--ws-card-pad);
+}
+/* Registry card titles (h3, 15px medium) match scene card titles. */
+:root .overtrue-workspace :is(h2, h3).text-\[15px\].font-medium {
+  font-weight: 560;
+  letter-spacing: -0.02em;
 }
 :root .overtrue-workspace
   :is(.scene-card > header h2, .pn-card-title):not(:where([data-slot]:not([data-slot^="sidebar"])) *) {
@@ -534,7 +777,7 @@
   align-items: center;
   gap: 2px;
   min-height: 0;
-  margin: 0 0 22px;
+  margin: 0 0 var(--ws-space-tabs);
   padding: 0 0 12px;
   border: 0;
   border-bottom: 1px solid var(--rf-line-soft);
@@ -675,8 +918,23 @@
   vertical-align: middle;
 }
 :root .overtrue-workspace :is(.scene-table td, .pn-table > tbody > tr > td) {
-  padding-block: 13px;
+  height: var(--ws-row-h);
+  padding-block: 10px;
   border-bottom-color: var(--rf-line-soft);
+}
+/* Edge cells line up with the card header text. */
+:root .overtrue-workspace .scene-table-card .scene-table :is(th, td):first-child,
+:root .overtrue-workspace .pn-card > .pn-table-responsive > .pn-table :is(th, td):first-child,
+:root .overtrue-workspace .pn-card > .pn-table :is(th, td):first-child {
+  padding-inline-start: var(--ws-row-px);
+}
+:root .overtrue-workspace .scene-table-card .scene-table :is(th, td):last-child,
+:root .overtrue-workspace .pn-card > .pn-table-responsive > .pn-table :is(th, td):last-child,
+:root .overtrue-workspace .pn-card > .pn-table :is(th, td):last-child {
+  padding-inline-end: var(--ws-row-px);
+}
+:root .overtrue-workspace .scene-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 :root .overtrue-workspace :is(.scene-table, .pn-table) tbody tr {
   transition: background-color 120ms var(--rf-ease);
@@ -778,10 +1036,41 @@
 
 /* Footer ----------------------------------------------------------------- */
 :root .overtrue-workspace .workspace-footer {
+  padding-block: 18px;
   border-top-color: var(--rf-line-soft);
   background: transparent;
   font-size: 12.5px;
+  line-height: 20px;
   color: var(--rf-muted);
+}
+:root .overtrue-workspace .workspace-footer-inner {
+  gap: 8px 24px;
+}
+:root .overtrue-workspace .workspace-footer-links {
+  gap: 4px 20px;
+}
+:root .overtrue-workspace .workspace-footer a {
+  text-decoration: none;
+  transition: color 140ms var(--rf-ease);
+}
+:root .overtrue-workspace .workspace-footer a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .workspace-footer-links svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.8;
+}
+:root .overtrue-workspace .workspace-footer-dot {
+  margin: 0 6px;
+  opacity: 0.5;
+}
+@media (max-width: 991.98px) {
+  :root .overtrue-workspace .workspace-footer-inner {
+    gap: 10px;
+  }
 }
 
 :root .overtrue-workspace .pn-btn.workspace-docs:not(#_) {
@@ -879,13 +1168,12 @@
 /* Overview: chart row ---------------------------------------------------- */
 .overtrue-workspace .scene-home-grid {
   display: grid;
-  gap: 20px;
-  margin-bottom: 20px;
+  gap: var(--ws-gap);
   align-items: stretch;
 }
 @media (min-width: 1100px) {
   .overtrue-workspace .scene-home-grid {
-    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    grid-template-columns: var(--ws-cols-split);
   }
 }
 .overtrue-workspace .scene-ticks-footer {
@@ -914,7 +1202,146 @@
   outline-offset: 2px;
 }
 .overtrue-workspace .scene-finance-note {
-  margin: 12px 0 0;
+  margin: var(--ws-gap-sm) 0 0;
   color: hsl(var(--muted-foreground));
   font-size: 13px;
+}
+
+/* Card header links ------------------------------------------------------ */
+/* A plain "View all" link in a card header reads as a quiet text action. */
+:root .overtrue-workspace .scene-card > header > a:not(.scene-button, .pn-btn) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  margin-inline-end: -8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--rf-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 140ms var(--rf-ease),
+    color 140ms var(--rf-ease);
+}
+:root .overtrue-workspace .scene-card > header > a:not(.scene-button, .pn-btn)::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.7;
+}
+:root .overtrue-workspace .scene-card > header > a:not(.scene-button, .pn-btn):hover {
+  background: var(--rf-hover);
+  color: var(--rf-ink);
+}
+:root .overtrue-workspace .scene-card > header > a:not(.scene-button, .pn-btn):focus-visible {
+  outline: none;
+  box-shadow: var(--rf-ring);
+}
+
+/* Agent run -------------------------------------------------------------- */
+/* The steps card's segmented control would push its title 6px below the
+   neighbouring card's; let it overhang the title row instead. */
+@media (min-width: 1100px) {
+  :root .overtrue-workspace [data-workspace-page="agent-run"] [data-slot="run-steps-tabs"] {
+    margin-block: -6px;
+  }
+}
+
+/* Finance pages ---------------------------------------------------------- */
+:root .overtrue-workspace
+  :is(
+    [data-workspace-page="finance"],
+    [data-workspace-page="spending"],
+    [data-workspace-page="forecast"],
+    [data-workspace-page="budgets"],
+    [data-workspace-page="goals"],
+    [data-workspace-page="accounts"],
+    [data-workspace-page="recurring"],
+    [data-workspace-page="help-center"]
+  ) {
+  /* Registry compositions stack on 16px; the workspace rhythm is 20px. */
+  & :is(
+      [data-slot="finance-overview"],
+      [data-slot="spending-analysis"],
+      [data-slot="cash-forecast"],
+      [data-slot="budget-tracker"],
+      [data-slot="goal-progress"],
+      [data-slot="account-balances"],
+      [data-slot="recurring-payments"],
+      [data-slot="help-center"]
+    ) {
+    gap: var(--ws-gap);
+  }
+  & :is(
+      [data-slot="finance-overview"],
+      [data-slot="spending-analysis"],
+      [data-slot="cash-forecast"],
+      [data-slot="budget-tracker"],
+      [data-slot="goal-progress"],
+      [data-slot="account-balances"],
+      [data-slot="recurring-payments"],
+      [data-slot="help-center"]
+    )
+    > :is(.grid, div:has(> .grid)),
+  & :is(
+      [data-slot="spending-analysis-insights"],
+      [data-slot="goal-progress-list"],
+      [data-slot="help-center-topics"]
+    ) {
+    gap: var(--ws-gap);
+  }
+  & [data-slot="help-center"] > .grid > .flex-col {
+    gap: var(--ws-gap);
+  }
+}
+/* The overview greeting is the page title (the h1 is visually hidden). */
+:root .overtrue-workspace [data-workspace-page="finance"] [data-slot="finance-overview-header"] h2 {
+  font-size: clamp(24px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+:root .overtrue-workspace [data-workspace-page="finance"] [data-slot="finance-overview-header"] h2 + p {
+  margin-top: 6px;
+  font-size: 14px;
+}
+/* Spending and recurring repeat the page title inside the composition; keep
+   it for assistive tech and let the subtitle and controls lead. */
+:root .overtrue-workspace [data-workspace-page="spending"] [data-slot="spending-analysis-header"] h2,
+:root .overtrue-workspace [data-workspace-page="recurring"] [data-slot="recurring-payments-header"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root .overtrue-workspace [data-workspace-page="spending"] [data-slot="spending-analysis-header"] {
+  align-items: center;
+}
+:root .overtrue-workspace [data-workspace-page="spending"] [data-slot="spending-analysis-header"] p {
+  font-size: 13.5px;
+}
+/* Help center: the articles + contact row shares the topic grid's columns. */
+@container help (min-width: 56rem) {
+  :root .overtrue-workspace [data-workspace-page="help-center"] [data-slot="help-center"] > .grid:has([data-slot="help-center-articles"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  :root .overtrue-workspace [data-workspace-page="help-center"] [data-slot="help-center"] > .grid:has([data-slot="help-center-articles"]) > :first-child {
+    grid-column: span 2;
+  }
+}
+/* A calmer hero: the search is the point, not the empty space around it. */
+@container help (min-width: 42rem) {
+  :root .overtrue-workspace [data-workspace-page="help-center"] [data-slot="help-center-hero"] {
+    padding-block: 44px 40px;
+  }
 }

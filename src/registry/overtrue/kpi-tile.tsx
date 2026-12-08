@@ -188,17 +188,31 @@ function KpiTile({
   );
 }
 
-export interface KpiTileGroupProps extends React.ComponentProps<"div"> {}
+export interface KpiTileGroupProps extends React.ComponentProps<"div"> {
+  /** Columns on a wide container. Tiles stack on narrow ones and pair up in between. Defaults to 4. */
+  columns?: 2 | 3 | 4;
+}
 
 /** Lays tiles out one, two, then four across as its own width grows. */
-function KpiTileGroup({ className, children, ...props }: KpiTileGroupProps) {
+const groupColumns = {
+  2: "@lg:grid-cols-2",
+  3: "@lg:grid-cols-2 @3xl:grid-cols-3",
+  4: "@lg:grid-cols-2 @4xl:grid-cols-4",
+} as const;
+
+function KpiTileGroup({
+  className,
+  children,
+  columns = 4,
+  ...props
+}: KpiTileGroupProps) {
   return (
     <div
       data-slot="kpi-tile-group"
       className={cn("@container", className)}
       {...props}
     >
-      <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
+      <div className={cn("grid grid-cols-1 gap-3", groupColumns[columns])}>
         {children}
       </div>
     </div>

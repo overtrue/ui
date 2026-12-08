@@ -477,7 +477,7 @@
   min-width: 0;
   padding: clamp(24px, 5vw, 64px) clamp(20px, 6vw, 72px);
   border: 1px solid var(--cl-line);
-  border-radius: calc(var(--radius) * 1.6);
+  border-radius: var(--rf-radius-card);
   background: var(--cl-card);
   box-shadow: var(--cl-shadow);
 }
@@ -605,7 +605,7 @@
   width: 100%;
   aspect-ratio: 21 / 9;
   object-fit: cover;
-  border-radius: calc(var(--radius) * 1.6 - 8px);
+  border-radius: calc(var(--rf-radius-card) - 8px);
 }
 :root .overtrue-workspace .cl-cover figcaption {
   max-width: 66ch;
@@ -860,7 +860,7 @@
 :root .overtrue-workspace .cl-toc {
   padding: 18px 18px 14px;
   border: 1px solid var(--cl-line);
-  border-radius: calc(var(--radius) * 1.6);
+  border-radius: var(--rf-radius-card);
   background: var(--cl-card);
   box-shadow: var(--cl-shadow);
 }
@@ -1258,7 +1258,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--cl-line);
-  border-radius: 14px;
+  border-radius: var(--rf-radius-card);
   background: var(--cl-card);
   box-shadow: var(--cl-shadow);
   transition:
@@ -1861,7 +1861,7 @@
   gap: 2px;
   padding: 8px 8px 12px;
   border: 1px solid var(--cl-line);
-  border-radius: 14px;
+  border-radius: var(--rf-radius-panel);
   background: var(--cl-card);
   color: var(--cl-ink);
   text-align: start;
@@ -2426,7 +2426,7 @@
 /* Registry cards inside these pages match the 16px card chrome. */
 :root .overtrue-workspace .scene:is([data-workspace-page="wysiwyg"], [data-workspace-page="steps"]) [data-slot="task-checklist"] {
   border-color: var(--cl-line);
-  border-radius: calc(var(--radius) * 1.6);
+  border-radius: var(--rf-radius-card);
   box-shadow: var(--cl-shadow);
 }
 :root .overtrue-workspace .scene:is([data-workspace-page="wysiwyg"], [data-workspace-page="steps"]) [data-slot="task-checklist"] h2 {
@@ -2524,7 +2524,7 @@
 /* Dropzone & recent uploads --------------------------------------------- */
 :root .overtrue-workspace .cl-dropzone [data-slot="file-upload"] > :first-child,
 :root .overtrue-workspace .cl-dropzone [data-slot="file-upload-dropzone"] {
-  border-radius: 14px;
+  border-radius: var(--rf-radius-panel);
   background:
     radial-gradient(circle at 1px 1px, color-mix(in oklab, hsl(var(--foreground)) 8%, transparent) 1px, transparent 0) 0 0 / 16px 16px,
     color-mix(in oklab, var(--cl-well) 70%, transparent);
@@ -2597,7 +2597,7 @@
 }
 :root .overtrue-workspace .scene[data-workspace-page="fullcalendar"] [data-slot="event-calendar"] {
   border-color: var(--cl-line);
-  border-radius: calc(var(--radius) * 1.6);
+  border-radius: var(--rf-radius-card);
   box-shadow: var(--cl-shadow);
   overflow: hidden;
 }
@@ -2822,7 +2822,7 @@
   align-items: center;
   padding: 16px 18px;
   border: 1px solid var(--cl-line-soft);
-  border-radius: 14px;
+  border-radius: var(--rf-radius-panel);
   background: var(--cl-well);
 }
 :root .overtrue-workspace .cl-rating legend {
@@ -3076,7 +3076,7 @@
 }
 :root .overtrue-workspace .scene:is([data-workspace-page="maps"], [data-workspace-page="maps-vector"]) [data-slot="geo-map"] {
   border-color: var(--cl-line);
-  border-radius: calc(var(--radius) * 1.6);
+  border-radius: var(--rf-radius-card);
   box-shadow: var(--cl-shadow);
 }
 :root .overtrue-workspace .cl-table-scroll {
@@ -3249,7 +3249,7 @@
   max-width: calc(100% - 28px);
   padding: 8px 8px 8px 10px;
   border: 1px solid var(--cl-line);
-  border-radius: 14px;
+  border-radius: var(--rf-radius-panel);
   background: color-mix(in oklab, var(--cl-card) 88%, transparent);
   box-shadow: var(--cl-float);
   backdrop-filter: blur(12px) saturate(1.4);
@@ -3345,4 +3345,125 @@
 }
 :root .overtrue-workspace .cl-composer textarea {
   resize: none;
+}
+
+/* Fine polish, round 2 ----------------------------------------------------
+ * Reads the shared spacing system from workspace-refined.css (--ws-gap,
+ * --ws-gap-sm, --ws-card-pad, --ws-cols-split …) so these pages keep the
+ * same rhythm and column edges as every other workspace page.
+ */
+:root .overtrue-workspace :is(.cl-stack, .cl-split, .cl-read-aside) {
+  gap: var(--ws-gap);
+}
+:root .overtrue-workspace .cl-stack.is-tight {
+  gap: var(--ws-gap-sm);
+}
+@media (min-width: 1100px) {
+  /* Main + aside pages share the global 2 : 1 split, so the aside edge lines
+     up with dashboards and the page heading actions. */
+  :root .overtrue-workspace .cl-split {
+    grid-template-columns: var(--ws-cols-split);
+  }
+  :root .overtrue-workspace .cl-read {
+    gap: var(--ws-gap);
+  }
+}
+:root .overtrue-workspace .cl-read {
+  gap: var(--ws-gap);
+}
+
+/* Cards in a grid use the page gap; tight tiles inside a card use the small gap. */
+:root .overtrue-workspace .cl-assets {
+  gap: var(--ws-gap);
+}
+:root .overtrue-workspace .cl-assets[data-layout="masonry"] {
+  column-gap: var(--ws-gap);
+}
+:root .overtrue-workspace .cl-assets[data-layout="masonry"] > .cl-asset {
+  margin-bottom: var(--ws-gap);
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] {
+  gap: var(--ws-gap-sm);
+}
+:root .overtrue-workspace :is(.cl-files, .cl-pager, .cl-glance) {
+  gap: var(--ws-gap-sm);
+}
+:root .overtrue-workspace .cl-review-projects {
+  gap: var(--ws-gap-sm);
+  margin-bottom: var(--ws-gap);
+}
+/* The selected proof reads as chosen without a heavy double ring. */
+:root .overtrue-workspace .cl-review-projects > button[aria-pressed="true"] {
+  border-color: color-mix(in oklab, hsl(var(--foreground)) 55%, hsl(var(--border)));
+  box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--foreground)) 8%, transparent);
+}
+
+/* Photo grid: a fixed four-column mosaic on wide content so the featured
+   tile never leaves a hole in the last row. */
+:root .overtrue-workspace [data-workspace-page="photogrid"] > .pn-container-xl {
+  container-type: inline-size;
+}
+@container (min-width: 960px) {
+  :root .overtrue-workspace .cl-assets[data-layout="photo"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  :root .overtrue-workspace .cl-assets[data-layout="photo"] > .cl-asset:nth-child(4n):last-child {
+    grid-column: span 2;
+  }
+  :root .overtrue-workspace .cl-assets[data-layout="photo"] > .cl-asset:nth-child(4n):last-child .cl-asset-media {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  :root .overtrue-workspace .cl-assets[data-layout="photo"] > .cl-asset:nth-child(4n):last-child .cl-asset-media img {
+    position: absolute;
+    inset: 0;
+  }
+}
+/* Captions stay legible on pale photographs. */
+:root .overtrue-workspace .cl-assets[data-layout="photo"] .cl-asset-media::after {
+  opacity: 1;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.18) 34%, transparent 52%);
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] .cl-asset-caption {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+/* Illustration tiles: three across so six items fill two rows, and every
+   title starts on the same line whatever the description length. */
+:root .overtrue-workspace .cl-illus-grid {
+  gap: var(--ws-gap-sm);
+}
+@media (min-width: 900px) {
+  :root .overtrue-workspace .cl-illus-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+:root .overtrue-workspace .cl-illus-grid > button {
+  align-content: start;
+}
+
+/* Link lists: the hover pill overhangs the card padding, the dividers do not.
+   Hairlines start and end on the card text edge. */
+:root .overtrue-workspace .cl-link-list > a {
+  position: relative;
+}
+:root .overtrue-workspace .cl-link-list > a + a {
+  box-shadow: none;
+}
+:root .overtrue-workspace .cl-link-list > a + a::before {
+  content: "";
+  position: absolute;
+  inset: 0 8px auto;
+  height: 1px;
+  background: var(--cl-line-soft);
+  transition: opacity 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-link-list > a:hover::before,
+:root .overtrue-workspace .cl-link-list > a:hover + a::before {
+  opacity: 0;
+}
+
+/* Reading aside: the contents card uses the same padding as every card. */
+:root .overtrue-workspace .cl-toc {
+  padding: var(--ws-card-head-top) var(--ws-card-pad) 16px;
 }

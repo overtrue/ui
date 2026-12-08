@@ -128,15 +128,60 @@ export function Command({
   const Icon =
     language === "tsx" || language === "css" ? Code : language === "json" ? Braces : Terminal;
   return (
-    <div className="code-box">
-      <div className="code-label">
-        <span>
-          <Icon size={14} />
+    <div className="code-box cx-code dark" data-language={language}>
+      <div className="cx-code-bar">
+        <span className="cx-code-dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="cx-code-label">
+          <Icon size={13} aria-hidden="true" />
           {label}
         </span>
         <CopyButton text={text} />
       </div>
       <HighlightedCode text={text} language={language} />
     </div>
+  );
+}
+
+/** A labelled copy button: the visible text doubles as its accessible name. */
+export function CopyAction({
+  text,
+  label,
+  className = "",
+}: {
+  text: string;
+  label: string;
+  className?: string;
+}) {
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(""), 2000);
+    return () => clearTimeout(timer);
+  }, [status]);
+  return (
+    <button
+      type="button"
+      className={`cx-button ${className}`.trim()}
+      data-copied={status === "Copied" || undefined}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("Copied");
+        } catch {
+          setStatus("Copy failed");
+        }
+      }}
+    >
+      {status === "Copied" ? (
+        <Check size={15} aria-hidden="true" />
+      ) : (
+        <Copy size={15} aria-hidden="true" />
+      )}
+      <span aria-live="polite">{status || label}</span>
+    </button>
   );
 }

@@ -76,7 +76,7 @@ try {
 
     await page.setViewportSize({ width: 840, height: 844 });
     for (const theme of ['light', 'dark']) {
-      await page.goto(${JSON.stringify(origin)} + '/card-preview.html?id=overview-overview-1-1&theme=' + theme);
+      await page.goto(${JSON.stringify(origin)} + '/card-preview.html?id=overview-projects-in-motion-1&theme=' + theme);
       const metrics = page.locator('[data-slot="metric-group"]');
       await metrics.waitFor();
       check(await metrics.evaluate(el => {

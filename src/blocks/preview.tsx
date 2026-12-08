@@ -12,6 +12,8 @@ import { loadStudio, themeVariables } from "../site/theme-tokens";
 import { highContrast } from "../lib/theme-colors";
 import "@fontsource-variable/mona-sans/wdth.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "./registry/preview.css";
 import "./preview.css";
 
@@ -52,7 +54,7 @@ function applyPreviewTheme() {
     style.id = id;
     document.head.append(style);
   }
-  style.textContent = `:root:root, :root .overtrue-block.overtrue-block {${vars};--font-sans:"Mona Sans Variable",sans-serif;--font-mono:"JetBrains Mono Variable",monospace;}`;
+  style.textContent = `:root:root, :root .overtrue-block.overtrue-block {${vars};--font-sans:"Geist Variable","Mona Sans Variable",sans-serif;--font-mono:"Geist Mono Variable","JetBrains Mono Variable",monospace;}`;
   document.documentElement.dataset.contrast = highContrast(theme.contrast)
     ? "high"
     : "standard";

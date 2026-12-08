@@ -185,6 +185,7 @@ export function Example({
     case "page-header":
       return (
         <PageHeader
+          headingLevel={2}
           eyebrow="Workspace"
           title="Team members"
           description="The people behind your next big thing."

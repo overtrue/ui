@@ -876,20 +876,20 @@ export function Activity() {
           note="2 offline"
         />
       </KpiTileGroup>
+      <div className="scene-toolbar">
+        <FilterTabs
+          items={["Everyone", "My activity"]}
+          value={filter}
+          onChange={setFilter}
+        />
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          placeholder="Search activity…"
+        />
+      </div>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
-          <div className="scene-toolbar">
-            <FilterTabs
-              items={["Everyone", "My activity"]}
-              value={filter}
-              onChange={setFilter}
-            />
-            <SearchField
-              value={query}
-              onChange={setQuery}
-              placeholder="Search activity…"
-            />
-          </div>
           <SceneCard
             title="Timeline"
             description={`${events.length} updates in this view`}
@@ -960,6 +960,44 @@ const roles = [
     stages: [3, 1, 2, 0],
     description:
       "Guide client relationships from initial scope through handover. Keep decisions, budgets, and delivery expectations clear.",
+  },
+];
+const interviews = [
+  {
+    day: "Tue",
+    date: 22,
+    time: "10:00",
+    candidate: "Alex Moreau",
+    role: "Senior product designer",
+    stage: "Portfolio discussion",
+    with: "Maya Okafor",
+  },
+  {
+    day: "Wed",
+    date: 23,
+    time: "14:30",
+    candidate: "Priya Raman",
+    role: "Creative developer",
+    stage: "Team conversation",
+    with: "Leo Nakamura",
+  },
+  {
+    day: "Thu",
+    date: 24,
+    time: "11:00",
+    candidate: "Daniel Ortiz",
+    role: "Client partner",
+    stage: "Introduction",
+    with: "Samir Haddad",
+  },
+  {
+    day: "Fri",
+    date: 25,
+    time: "15:00",
+    candidate: "Hana Sato",
+    role: "Senior product designer",
+    stage: "Team conversation",
+    with: "June Park",
   },
 ];
 const stageNames = ["Applied", "Screening", "Interview", "Offer"];
@@ -1048,20 +1086,20 @@ export function Roles() {
           note="faster than Q2"
         />
       </KpiTileGroup>
+      <div className="scene-toolbar">
+        <FilterTabs
+          items={[
+            "All departments",
+            "Design",
+            "Engineering",
+            "Client services",
+          ]}
+          value={department}
+          onChange={setDepartment}
+        />
+      </div>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
-          <div className="scene-toolbar">
-            <FilterTabs
-              items={[
-                "All departments",
-                "Design",
-                "Engineering",
-                "Client services",
-              ]}
-              value={department}
-              onChange={setDepartment}
-            />
-          </div>
           <SceneCard
             title="Hiring overview"
             description="Select a role to see its pipeline"
@@ -1138,6 +1176,32 @@ export function Roles() {
                 </tbody>
               </table>
             </div>
+          </SceneCard>
+          <SceneCard
+            title="Interviews this week"
+            description={`${interviews.length} scheduled · September 22–25`}
+          >
+            <ul className="cp-interviews">
+              {interviews.map((item) => (
+                <li key={item.candidate}>
+                  <span className="cp-date-tile">
+                    <small>{item.day}</small>
+                    {item.date}
+                  </span>
+                  <span className="cp-interview-text">
+                    <strong>{item.candidate}</strong>
+                    <small>
+                      {item.role} · {item.stage}
+                    </small>
+                  </span>
+                  <span className="cp-interview-time">{item.time}</span>
+                  <span className="cp-interview-with">
+                    <Avatar name={item.with} size={24} />
+                    <span>{item.with}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </SceneCard>
         </div>
         <aside className="scene-product-aside">

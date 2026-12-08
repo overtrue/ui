@@ -8,8 +8,6 @@ import {
   IconBrandX,
   IconCalendarEvent,
   IconCopy,
-  IconDeviceDesktop,
-  IconDeviceMobile,
   IconDownload,
   IconFileTypePdf,
   IconFileTypeZip,
@@ -1062,18 +1060,16 @@ export function Emails() {
         </SceneCard>
         <section className="cp-preview" aria-label="Email preview">
           <header className="cp-preview-bar">
-            <h2>Preview</h2>
+            <div>
+              <h2>Preview</h2>
+              <p>How it lands in the client’s inbox</p>
+            </div>
             <div className="cp-device">
               <FilterTabs
                 items={["Desktop", "Mobile"]}
                 value={device}
                 onChange={setDevice}
               />
-              {device === "Desktop" ? (
-                <IconDeviceDesktop size={16} aria-hidden="true" />
-              ) : (
-                <IconDeviceMobile size={16} aria-hidden="true" />
-              )}
             </div>
           </header>
           <dl className="cp-preview-meta">
@@ -1238,8 +1234,10 @@ export function Signatures() {
         <div className="cp-stack">
         <section className="cp-preview" aria-label="Live preview">
           <header className="cp-preview-bar">
-            <h2>Live preview</h2>
-            <span className="cp-muted">As your clients see it</span>
+            <div>
+              <h2>Live preview</h2>
+              <p>As your clients see it</p>
+            </div>
           </header>
           <dl className="cp-preview-meta">
             <div>

@@ -1,0 +1,132 @@
+/* Site, refined (2026-12). Loaded last. One width system everywhere:
+   content = min(100% - 2 * --site-gutter, --site-max - 2 * --site-gutter). */
+:root {
+  --site-content: min(100% - 2 * var(--site-gutter), var(--site-max) - 2 * var(--site-gutter));
+}
+
+/* Header ------------------------------------------------------------------ */
+.site-header {
+  height: 60px;
+  border-bottom-color: color-mix(in oklab, var(--border) 70%, transparent);
+  background: color-mix(in srgb, var(--site-bg) 80%, transparent);
+}
+/* The homepage header uses the same container as every other page. */
+.site-header.is-home {
+  height: 60px;
+  border-bottom-color: color-mix(in oklab, var(--border) 70%, transparent);
+}
+.site-header.is-home .site-header-inner {
+  max-width: var(--site-max);
+  padding-inline: var(--site-gutter);
+}
+.site-header .wordmark {
+  font-size: 16px;
+  font-stretch: 100%;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.site-header .wordmark svg {
+  width: 20px;
+  height: 20px;
+}
+.main-nav {
+  font-size: 13.5px;
+}
+
+/* Footer ------------------------------------------------------------------ */
+.site-footer,
+.site-footer.is-home {
+  width: var(--site-content);
+  max-width: none;
+  margin-inline: auto;
+  padding: 56px 0 32px;
+  border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 40px 64px;
+  container-type: inline-size;
+}
+.site-footer .wordmark {
+  font-size: 16px;
+  font-stretch: 100%;
+  font-weight: 650;
+}
+.site-footer > div > p {
+  max-width: 30em;
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.footer-links {
+  grid-template-columns: repeat(3, minmax(132px, auto));
+  gap: 40px;
+}
+.footer-links > div {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.footer-links > div > span {
+  margin-bottom: 4px;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.footer-links a {
+  width: fit-content;
+  color: var(--muted-foreground);
+  font-size: 13.5px;
+  text-decoration: none;
+  transition: color 140ms;
+}
+.footer-links a:hover {
+  color: var(--foreground);
+}
+.site-footer.is-home .footer-signature {
+  grid-column: 1 / -1;
+  margin: 8px 0 -0.18em;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--foreground) 16%, transparent),
+    transparent 92%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: min(18.5cqw, 260px);
+  font-weight: 650;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+.site-footer.is-home .footer-signature span {
+  color: transparent;
+}
+.footer-note {
+  padding-top: 20px;
+  border-top-color: color-mix(in oklab, var(--border) 70%, transparent);
+  font-size: 12.5px;
+}
+@media (max-width: 899px) {
+  .site-footer,
+  .site-footer.is-home {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 40px;
+  }
+  .footer-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+@media (max-width: 560px) {
+  .footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+  }
+  .footer-note {
+    flex-direction: column;
+  }
+}

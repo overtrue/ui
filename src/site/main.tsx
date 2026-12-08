@@ -21,10 +21,11 @@ import {
   IconMoon as Moon,
   IconSun as Sun,
   IconSearch as Search,
-  IconStack2 as Layers,
   IconCode as Code2,
   IconChevronRight as ChevronRight,
   IconBrandGithub as Github,
+  IconArrowLeft as ArrowLeft,
+  IconEye as Eye,
 } from "@tabler/icons-react";
 import {
   catalog,
@@ -41,15 +42,15 @@ import { Example } from "./examples";
 import { dashboardCatalog } from "./dashboard-catalog";
 import { FitPreview } from "./fit-preview";
 import workspacePages from "@/data/workspace/pages.json";
-import workspaceNavigation from "@/data/workspace/navigation.json";
-import { Command, CopyButton, HighlightedCode } from "./code";
-import { GuidePage, GuideLinks } from "./guides";
+import { Command, CopyAction, CopyButton, HighlightedCode } from "./code";
+import { GuidePage } from "./guides";
 import {
-  DocsSidebar,
-  DocsMobileNavigation,
   ComponentSidebar,
 } from "./docs-navigation";
 import { SiteSearch } from "./search";
+import { DocsHome } from "./docs-home";
+import { ExamplesGallery } from "./examples-gallery";
+import { NotFoundView } from "./not-found";
 import { BrandMark } from "@/components/brand-mark";
 import { sitePages } from "./pages";
 import { Home } from "./home";
@@ -59,7 +60,6 @@ import { SearchField } from "@/registry/overtrue/search-field";
 import { PreviewStage, StageFrame, STAGE_PARAM } from "./preview-stage";
 import {
   ThemeStudioButton,
-  ThemeStudioPanel,
   ThemeStudioProvider,
 } from "./theme-studio";
 import "@fontsource-variable/mona-sans/wdth.css";
@@ -73,6 +73,9 @@ import "@/styles/native-select.css";
 import "./system.css";
 import "./home.css";
 import "./home-refined.css";
+import "./site-refined.css";
+import "./refined-catalog.css";
+import "./refined-docs.css";
 
 const sources = import.meta.glob("../registry/overtrue/*.tsx", {
   query: "?raw",
@@ -362,29 +365,27 @@ function inlineCode(text: string) {
 }
 function ComponentTile({ name }: { name: ItemName }) {
   const item = catalog.find((item) => item.name === name)!;
+  const isBlock = item.category === "Blocks";
   return (
     <article
-      className={`component-tile tile-${name}`}
+      className={`cx-tile component-tile tile-${name}`}
       data-category={item.category}
     >
-      <div className="tile-preview" inert aria-hidden="true">
-        <FitPreview
-          fit="width"
-          height={item.category === "Blocks" ? 320 : 252}
-        >
+      <div className="cx-tile-well tile-preview" inert aria-hidden="true">
+        <FitPreview fit="width" height={isBlock ? 340 : 248}>
           <Example name={name} />
         </FitPreview>
       </div>
       <Link
-        className="tile-caption"
+        className="cx-tile-caption tile-caption"
         to={catalogPath(item)}
         aria-label={`${item.title}, open full preview`}
       >
         <span>
           <strong>{item.title}</strong>
-          <small>{item.description}</small>
+          <small>{item.description.replaceAll("`", "")}</small>
         </span>
-        <ArrowUpRight size={16} />
+        <ArrowUpRight size={16} aria-hidden="true" />
       </Link>
     </article>
   );
@@ -471,94 +472,110 @@ function Catalog({ blocks = false }: { blocks?: boolean }) {
     search.current?.focus();
   };
   return (
-    <main className="section catalog-page">
-      <CollectionIntro blocks={blocks} />
-      {blocks && (
-        <>
-          <nav className="collection-shortcuts" aria-label="Block collections">
+    <main className="cx cx-catalog catalog-page">
+      <CollectionIntro blocks={blocks}>
+        {blocks ? (
+          <nav className="cx-shortcuts" aria-label="Block collections">
             <a href="#composed-blocks">
-              Composed blocks <span>{blockCount}</span>
-              <ArrowRight size={14} aria-hidden="true" />
+              <strong>{blockCount}</strong>
+              <span>
+                Composed blocks
+                <ArrowDown size={14} aria-hidden="true" />
+              </span>
             </a>
             <a href="#card-collection-title">
-              Card patterns <span>{cardCount}</span>
-              <ArrowRight size={14} aria-hidden="true" />
+              <strong>{cardCount}</strong>
+              <span>
+                Card patterns
+                <ArrowDown size={14} aria-hidden="true" />
+              </span>
             </a>
           </nav>
-          <div className="complete-block-heading">
-            <h2 id="composed-blocks">Composed blocks</h2>
+        ) : undefined}
+      </CollectionIntro>
+      <section
+        className="cx-collection"
+        aria-labelledby={blocks ? "composed-blocks" : undefined}
+        aria-label={blocks ? undefined : "All components"}
+      >
+        {blocks && (
+          <div className="cx-section-head">
+            <p className="cx-eyebrow">Composed blocks</p>
+            <h2 id="composed-blocks">Complete interfaces to start from</h2>
             <p>
-              Dashboards, settings, and everyday workflows.
-              A complete interface to start from.
+              Dashboards, settings, and everyday workflows, wired with sample
+              data and working interactions.
             </p>
           </div>
-        </>
-      )}
-      <div
-        className={
-          blocks ? "catalog-toolbar block-catalog-toolbar" : "catalog-toolbar"
-        }
-      >
-        <div
-          ref={tabs}
-          className="filter-tabs"
-          role="group"
-          aria-label={blocks ? "Filter composed blocks" : "Filter components"}
-        >
-          {categories.map((value) => (
+        )}
+        <div className="cx-toolbar">
+          <div
+            ref={tabs}
+            className="cx-segmented cx-filter"
+            role="group"
+            aria-label={blocks ? "Filter composed blocks" : "Filter components"}
+          >
+            {categories.map((value) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={value === category}
+                onClick={() => setCategory(value)}
+              >
+                {value === "All" && blocks ? "All blocks" : value}
+                <span className="filter-count" aria-hidden="true">
+                  {categoryItems(value).length}
+                </span>
+              </button>
+            ))}
+          </div>
+          <SearchField
+            ref={search}
+            containerClassName="cx-search"
+            label={blocks ? "Search composed blocks" : "Search components"}
+            placeholder={blocks ? "Find a block…" : "Search components…"}
+            value={queryDraft}
+            onValueChange={setQueryDraft}
+            autoComplete="off"
+            spellCheck={false}
+            name={queryKey}
+          />
+        </div>
+        <div className="cx-results">
+          <p role="status">
+            <strong>{items.length}</strong> of{" "}
+            {blocks ? blockCount : componentCount}{" "}
+            {blocks ? "blocks" : "components"}
+            {category !== "All" ? ` in ${category}` : ""}
+          </p>
+          {(query || category !== "All") && (
             <button
               type="button"
-              key={value}
-              aria-pressed={value === category}
-              onClick={() => setCategory(value)}
+              className="cx-reset"
+              onClick={clearFilters}
             >
-              {value === "All" && blocks ? "All blocks" : value}
-              <span className="filter-count" aria-hidden="true">
-                {categoryItems(value).length}
-              </span>
+              <X size={13} aria-hidden="true" /> Reset filters
             </button>
+          )}
+        </div>
+        <div
+          className={
+            blocks ? "cx-grid is-blocks block-grid" : "cx-grid component-grid"
+          }
+        >
+          {items.map((item) => (
+            <ComponentTile key={item.name} name={item.name} />
           ))}
         </div>
-        <SearchField
-          ref={search}
-          containerClassName="catalog-search"
-          label={blocks ? "Search composed blocks" : "Search components"}
-          placeholder={blocks ? "Find a block…" : "Search components…"}
-          value={queryDraft}
-          onValueChange={setQueryDraft}
-          autoComplete="off"
-          spellCheck={false}
-          name={queryKey}
-        />
-      </div>
-      <div className="catalog-results">
-        <p className="block-result-count" role="status">
-          <strong>{items.length}</strong> of{" "}
-          {blocks ? blockCount : componentCount}{" "}
-          {blocks ? "blocks" : "components"}
-          {category !== "All" ? ` · ${category}` : ""}
-        </p>
-        {(query || category !== "All") && (
-          <button
-            type="button"
-            className="catalog-reset"
-            onClick={clearFilters}
-          >
-            <X size={13} aria-hidden="true" /> Reset filters
-          </button>
-        )}
-      </div>
-      <div className={blocks ? "block-grid" : "component-grid"}>
-        {items.map((item) => (
-          <ComponentTile key={item.name} name={item.name} />
-        ))}
-      </div>
+      </section>
       {!items.length && (
-        <div className="search-empty">
-          <Search size={24} aria-hidden="true" />
+        <div className="cx-empty search-empty">
+          <span className="cx-empty-icon">
+            <Search size={18} aria-hidden="true" />
+          </span>
           <h2>{blocks ? "No matching blocks." : "No components found."}</h2>
           <p>Try a different term or category.</p>
-          <button className="site-button" type="button" onClick={clearFilters}>
+          <button className="cx-button" type="button" onClick={clearFilters}>
             Clear filters
           </button>
         </div>
@@ -584,6 +601,7 @@ function ComponentPage() {
   const item = catalog.find((item) => item.name === name);
   const [tab, setTab] = useState("Preview");
   const [sourceFile, setSourceFile] = useState(name);
+  const preview = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setTab("Preview");
     setSourceFile(name);
@@ -597,6 +615,13 @@ function ComponentPage() {
   const siblings = catalog.filter(
     (entry) => (entry.category === "Blocks") === isBlock,
   );
+  const position = siblings.findIndex((entry) => entry.name === item.name);
+  const previous = siblings[position - 1];
+  const next = siblings[position + 1];
+  const group = isBlock
+    ? (blockCollections.find((group) => group.names.includes(item.name))
+        ?.label ?? "Block")
+    : item.category;
   const files: string[] = [];
   function addSource(name: string) {
     if (files.includes(name)) return;
@@ -608,15 +633,19 @@ function ComponentPage() {
   addSource(item.name);
   const source = sources[`../registry/overtrue/${sourceFile}.tsx`] ?? "";
   const usage = usageSource(item);
+  const showSource = () => {
+    setTab("Source");
+    preview.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
   return (
-    <main className="docs-layout section component-docs">
+    <main className="cx cx-detail component-docs">
       <ComponentSidebar
         items={siblings}
         collection={collection}
         collectionPath={collectionPath}
       />
-      <article className="docs-content">
-        <label className="component-picker">
+      <article className="cx-article">
+        <label className="component-picker cx-picker">
           Browse {collection.toLowerCase()}
           <select
             className="native-select"
@@ -636,16 +665,17 @@ function ComponentPage() {
             ))}
           </select>
         </label>
-        <div className="breadcrumbs">
-          <Link to={collectionPath}>{collection}</Link>
-          <ChevronRight size={12} />
-          {item.title}
-        </div>
-        <div className="page-intro documentation-intro">
+        <header className="cx-head">
+          <nav className="cx-crumbs" aria-label="Breadcrumb">
+            <Link to={collectionPath}>{collection}</Link>
+            <ChevronRight size={12} aria-hidden="true" />
+            <span aria-current="page">{item.title}</span>
+          </nav>
+          <p className="cx-eyebrow">{group}</p>
           <h1>{item.title}</h1>
-          <p>{inlineCode(item.description)}</p>
+          <p className="cx-lede">{inlineCode(item.description)}</p>
           {dashboardCatalog.some((entry) => entry.name === item.name) && (
-            <p className="component-credit" data-component-credit>
+            <p className="cx-credit" data-component-credit>
               This component is adapted from{" "}
               <a
                 href="https://dashboardcn.com/docs"
@@ -657,69 +687,99 @@ function ComponentPage() {
               , with styling and examples tailored for overtrue/ui.
             </p>
           )}
-        </div>
-        <nav className="component-sections" aria-label="On this page">
-          <a href="#component-preview">Preview</a>
+          <div className="cx-actions">
+            <CopyAction
+              text={command(item.name)}
+              label="Copy install command"
+              className="is-primary"
+            />
+            <button type="button" className="cx-button" onClick={showSource}>
+              <Code2 size={15} aria-hidden="true" />
+              View source
+            </button>
+            <span className="cx-meta">
+              {item.dependencies.length
+                ? `Uses ${item.dependencies.join(", ")}`
+                : "No extra shadcn/ui primitives"}
+            </span>
+          </div>
+        </header>
+        <nav className="cx-jump" aria-label="On this page">
+          <span aria-hidden="true">On this page</span>
           <a href="#installation">Installation</a>
           <a href="#usage">Usage</a>
-          {"api" in item && <a href="#props">Props</a>}
+          {"api" in item && <a href="#props">API reference</a>}
+          <a href="#customize">Make it yours</a>
         </nav>
-        <div className="workspace-toolbar" id="component-preview">
-          <div
-            className="filter-tabs"
-            role="group"
-            aria-label={`${isBlock ? "Block" : "Component"} view`}
-          >
-            {["Preview", "Source"].map((value) => (
-              <button
-                key={value}
-                aria-pressed={tab === value}
-                onClick={() => setTab(value)}
-              >
-                {value === "Source" && <Code2 size={13} />}
-                {value}
-              </button>
-            ))}
-          </div>
-          <div className="preview-actions">
-            <PreviewStage item={item} />
-            <a className="text-link" href="#installation">
-              Install
-              <ArrowDown size={13} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-        {tab === "Preview" ? (
-          <div className={`detail-preview detail-${item.name}`}>
-            <Example key={item.name} name={item.name} expanded />
-          </div>
-        ) : (
-          <div className="source-view">
-            <p className="note">
-              Installed {isBlock ? "block" : "component"} source, including its
-              local dependencies. See Usage below for an import example.
-            </p>
-            <div className="code-label">
-              <label className="sr-only" htmlFor="source-file">
-                Source file
-              </label>
-              <select
-                className="native-select"
-                id="source-file"
-                value={sourceFile}
-                onChange={(event) => setSourceFile(event.target.value)}
-              >
-                {files.map((file) => (
-                  <option key={file} value={file}>
-                    {file}.tsx
-                  </option>
-                ))}
-              </select>
-              <CopyButton text={source} label="Copy source" />
+        <section
+          ref={preview}
+          className="cx-window"
+          id="component-preview"
+          aria-label={`${item.title} ${tab === "Preview" ? "preview" : "source"}`}
+        >
+          <div className="cx-window-bar">
+            <div
+              className="cx-segmented"
+              role="group"
+              aria-label={`${isBlock ? "Block" : "Component"} view`}
+            >
+              {["Preview", "Source"].map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={tab === value}
+                  onClick={() => setTab(value)}
+                >
+                  {value === "Source" ? (
+                    <Code2 size={14} aria-hidden="true" />
+                  ) : (
+                    <Eye size={14} aria-hidden="true" />
+                  )}
+                  {value}
+                </button>
+              ))}
             </div>
-            <HighlightedCode text={source} language="tsx" />
+            <div className="cx-window-actions">
+              <PreviewStage item={item} />
+              <a className="cx-ghost-link" href="#installation">
+                Install
+                <ArrowDown size={13} aria-hidden="true" />
+              </a>
+            </div>
           </div>
-        )}
+          {tab === "Preview" ? (
+            <div className={`cx-stage detail-preview detail-${item.name}`}>
+              <Example key={item.name} name={item.name} expanded />
+            </div>
+          ) : (
+            <div className="cx-source source-view dark">
+              <div className="cx-source-bar">
+                <label className="sr-only" htmlFor="source-file">
+                  Source file
+                </label>
+                <select
+                  className="native-select"
+                  id="source-file"
+                  value={sourceFile}
+                  onChange={(event) => setSourceFile(event.target.value)}
+                >
+                  {files.map((file) => (
+                    <option key={file} value={file}>
+                      {file}.tsx
+                    </option>
+                  ))}
+                </select>
+                <span className="cx-source-note">
+                  {files.length > 1
+                    ? `${files.length} files, installed together`
+                    : "Installed as one file"}
+                </span>
+                <CopyButton text={source} label="Copy source" />
+              </div>
+              <HighlightedCode text={source} language="tsx" />
+            </div>
+          )}
+        </section>
         {[
           "stat-card",
           "kpi-card",
@@ -727,7 +787,7 @@ function ComponentPage() {
           "data-table",
           "advanced-data-table",
         ].includes(item.name) && (
-          <p className="note">
+          <p className="cx-callout">
             {item.name === "stat-card" ||
             item.name === "kpi-card" ||
             item.name === "metric-group" ? (
@@ -752,98 +812,120 @@ function ComponentPage() {
             )}
           </p>
         )}
-        <h2 id="installation">Installation</h2>
-        <p>
-          Requires an initialized shadcn/ui project with React and Tailwind CSS
-          v4.
-        </p>
-        <Command text={command(item.name)} />
-        <p className="note">
-          The CLI adds the source to <code>components/overtrue/</code> and
-          installs its dependencies.{" "}
-          <Link to="/docs">New to overtrue/ui? Start here.</Link>
-          {" · "}
-          <a href={`/r/${item.name}.json`}>Registry JSON</a>
-        </p>
-        <h2 id="usage">Usage</h2>
-        <p>
-          {isBlock
-            ? "A starting point for your page. Edit the installed layout, fields, and actions for your product."
-            : "A minimal example. The preview above demonstrates sample data and additional variants."}
-        </p>
-        <Command text={usage} label="React" language="tsx" />
-        {"api" in item && (
-          <>
-            <h2 id="props">Props</h2>
-            <div className="api-table-scroll">
-              <table className="api-table">
-                <thead>
-                  <tr>
-                    <th>Prop</th>
-                    <th>Type</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {item.api.map(([prop, type, details]) => (
-                    <tr key={prop}>
-                      <td>
-                        <code>{prop}</code>
-                      </td>
-                      <td>
-                        <code>{type}</code>
-                      </td>
-                      <td>{inlineCode(details)}</td>
+        <div className="cx-prose">
+          <h2 id="installation">Installation</h2>
+          <p>
+            Requires an initialized shadcn/ui project with React and Tailwind
+            CSS v4.
+          </p>
+          <Command text={command(item.name)} />
+          <p className="cx-note">
+            The CLI adds the source to <code>components/overtrue/</code> and
+            installs its dependencies.{" "}
+            <Link to="/docs">New to overtrue/ui? Start here.</Link>
+            {" · "}
+            <a href={`/r/${item.name}.json`}>Registry JSON</a>
+          </p>
+          <h2 id="usage">Usage</h2>
+          <p>
+            {isBlock
+              ? "A starting point for your page. Edit the installed layout, fields, and actions for your product."
+              : "A minimal example. The preview above demonstrates sample data and additional variants."}
+          </p>
+          <Command text={usage} label="React" language="tsx" />
+          {"api" in item && (
+            <>
+              <h2 id="props">API reference</h2>
+              <div className="cx-props api-table-scroll">
+                <table className="api-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Prop</th>
+                      <th scope="col">Type</th>
+                      <th scope="col">Details</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-        <h2>Make it yours</h2>
-        <p>
-          {inlineCode("notes" in item
-            ? item.notes
-            : item.name === "analytics-overview"
-              ? "Pass AnalyticsReport[] through reports to replace the sample periods. The selector changes every panel together; CSV export uses the selected report. Traffic totals, source totals, and the first funnel stage should agree. Pass reports={[]} for the empty state. All included data is fictional."
-              : item.name === "stat-card"
-                ? 'Use positiveTrend="down" for metrics where a decrease is good. Direction and meaning are separate: the arrow shows the movement, while color and accessible text describe its impact. Add sparkline data or an icon when they help explain the metric.'
-                : item.name === "metric-chart"
-                  ? "Add previous to data points for a dashed comparison series. Set seriesLabel, comparisonLabel, valueFormatter, and axisFormatter for your units. Missing previous values remain gaps. An empty array renders an explicit no-data state."
-                  : item.name === "sparkline"
-                    ? "Provide a descriptive label for the text alternative. Use filled={false} for a line-only trend, and className to inherit a semantic color. Empty, single-point, and constant series are supported. Use MetricChart when people need to inspect individual values."
-                    : item.name === "ranked-list"
-                      ? "Rows are sorted by value without changing your input. Bar widths compare against the largest value; percentages use the sum of all rows. Optional icon and href fields add context or drill-down navigation. Negative and non-finite values are treated as zero."
-                      : item.name === "conversion-funnel"
-                        ? "Supply stages in journey order with stable IDs. Each stage shows its share of the first stage and its conversion from the previous stage. Missing denominators display an unavailable state, never an invented rate. Negative and non-finite counts are treated as zero."
-                        : item.name === "data-table"
-                          ? "Supply stable row IDs with getRowId. Columns define a searchable and sortable value; use render for custom cells. Filtering and pagination run on the client."
-                          : item.name === "dashboard"
-                            ? "All metrics and members are example data. Navigation, filtering, report export, and local settings work in the demo. Connect your API and authentication before using it as a real console."
-                            : "Edit the installed TypeScript source to fit your product. Components inherit your semantic color tokens and support the .dark theme convention.")}
-        </p>
-        <p className="note">
-          {item.dependencies.length
-            ? `shadcn/ui dependencies: ${item.dependencies.join(", ")}.`
-            : "No additional shadcn/ui primitives required."}{" "}
-          {(item.name === "metric-chart" ||
-            item.name === "dashboard" ||
-            item.name === "analytics-overview") &&
-            "Charts use Recharts 2.x."}
-        </p>
-        <nav className="guide-pagination" aria-label="Component guides">
+                  </thead>
+                  <tbody>
+                    {item.api.map(([prop, type, details]) => (
+                      <tr key={prop}>
+                        <th scope="row">
+                          <code>{prop}</code>
+                        </th>
+                        <td>
+                          <code>{type}</code>
+                        </td>
+                        <td>{inlineCode(details)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          <h2 id="customize">Make it yours</h2>
+          <p>
+            {inlineCode("notes" in item
+              ? item.notes
+              : item.name === "analytics-overview"
+                ? "Pass AnalyticsReport[] through reports to replace the sample periods. The selector changes every panel together; CSV export uses the selected report. Traffic totals, source totals, and the first funnel stage should agree. Pass reports={[]} for the empty state. All included data is fictional."
+                : item.name === "stat-card"
+                  ? 'Use positiveTrend="down" for metrics where a decrease is good. Direction and meaning are separate: the arrow shows the movement, while color and accessible text describe its impact. Add sparkline data or an icon when they help explain the metric.'
+                  : item.name === "metric-chart"
+                    ? "Add previous to data points for a dashed comparison series. Set seriesLabel, comparisonLabel, valueFormatter, and axisFormatter for your units. Missing previous values remain gaps. An empty array renders an explicit no-data state."
+                    : item.name === "sparkline"
+                      ? "Provide a descriptive label for the text alternative. Use filled={false} for a line-only trend, and className to inherit a semantic color. Empty, single-point, and constant series are supported. Use MetricChart when people need to inspect individual values."
+                      : item.name === "ranked-list"
+                        ? "Rows are sorted by value without changing your input. Bar widths compare against the largest value; percentages use the sum of all rows. Optional icon and href fields add context or drill-down navigation. Negative and non-finite values are treated as zero."
+                        : item.name === "conversion-funnel"
+                          ? "Supply stages in journey order with stable IDs. Each stage shows its share of the first stage and its conversion from the previous stage. Missing denominators display an unavailable state, never an invented rate. Negative and non-finite counts are treated as zero."
+                          : item.name === "data-table"
+                            ? "Supply stable row IDs with getRowId. Columns define a searchable and sortable value; use render for custom cells. Filtering and pagination run on the client."
+                            : item.name === "dashboard"
+                              ? "All metrics and members are example data. Navigation, filtering, report export, and local settings work in the demo. Connect your API and authentication before using it as a real console."
+                              : "Edit the installed TypeScript source to fit your product. Components inherit your semantic color tokens and support the .dark theme convention.")}
+          </p>
+          <p className="cx-note">
+            {item.dependencies.length
+              ? `shadcn/ui dependencies: ${item.dependencies.join(", ")}.`
+              : "No additional shadcn/ui primitives required."}{" "}
+            {(item.name === "metric-chart" ||
+              item.name === "dashboard" ||
+              item.name === "analytics-overview") &&
+              "Charts use Recharts 2.x."}
+          </p>
+        </div>
+        <nav className="cx-pager" aria-label={`More ${collection.toLowerCase()}`}>
+          {previous ? (
+            <Link to={catalogPath(previous)} rel="prev">
+              <small>
+                <ArrowLeft size={13} aria-hidden="true" /> Previous
+              </small>
+              {previous.title}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Link to={catalogPath(next)} rel="next" className="is-next">
+              <small>
+                Next <ArrowRight size={13} aria-hidden="true" />
+              </small>
+              {next.title}
+            </Link>
+          )}
+        </nav>
+        <nav className="cx-guides" aria-label="Component guides">
           <Link to="/docs/composition">
             <span>
               <small>Put it to work</small>Building a page
             </span>
-            <ArrowRight size={16} />
+            <ArrowRight size={15} aria-hidden="true" />
           </Link>
           <Link to="/docs/troubleshooting">
             <span>
               <small>Need a hand?</small>Troubleshooting
             </span>
-            <ArrowRight size={16} />
+            <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </nav>
       </article>
@@ -851,308 +933,13 @@ function ComponentPage() {
   );
 }
 function Docs() {
-  const namespace = JSON.stringify(
-    { registries: { "@overtrue": `${origin}/r/{name}.json` } },
-    null,
-    2,
-  );
-  return (
-    <main className="docs-layout section">
-      <DocsSidebar />
-      <article className="docs-content prose-docs">
-        <DocsMobileNavigation />
-        <header className="documentation-intro">
-          <h1 id="introduction">Introduction</h1>
-          <p className="lead">
-            overtrue/ui is a collection of editable components for admin panels,
-            dashboards, and consoles. Familiar shadcn/ui foundations, with
-            compact layouts and considered details.
-          </p>
-        </header>
-        <div className="docs-callout">
-          <Layers size={20} />
-          <p>
-            Install just what you need. The source lives in your project, so you
-            can change every detail without waiting on a library release.
-          </p>
-        </div>
-        <h2>Components and blocks</h2>
-        <p>
-          Components provide a focused UI behavior or presentation through data,
-          children, and callbacks: inputs, tables, charts, and layout
-          primitives. Blocks assemble these pieces into a specific interface,
-          such as workspace settings, a pricing card, or a dashboard. A block
-          can accept props and still be a block; the boundary is its purpose,
-          not its size or whether it uses other components.
-        </p>
-        <h2 id="installation">Start with one component</h2>
-        <p>
-          Use a React project with TypeScript, Tailwind CSS v4, and an{" "}
-          <code>@/</code> import alias. Initialize shadcn/ui if you haven’t
-          already:
-        </p>
-        <Command text="npx shadcn@latest init" />
-        <p>
-          Then add your first overtrue/ui component. The CLI resolves the
-          required shadcn/ui primitives and npm dependencies.
-        </p>
-        <Command text={command("stat-card")} />
-        <Command
-          label="React"
-          text={
-            'import { StatCard } from "@/components/overtrue/stat-card"\n\nexport default function Overview() {\n  return <StatCard title="Total revenue" value="$36,800" change="12.8%" trend="up" />\n}'
-          }
-        />
-        <h2 id="namespace">Give the registry a name</h2>
-        <p>
-          Merge this entry into your project’s <code>components.json</code>.
-          Keep your existing configuration and other registries.
-        </p>
-        <Command
-          label="components.json · merge this entry"
-          text={namespace}
-          language="json"
-        />
-        <p>Now you can install components with a short command:</p>
-        <Command text="npx shadcn@latest add @overtrue/dashboard" />
-        <p className="note">
-          The namespace is configured in your own project. overtrue/ui has not
-          been submitted to the official shadcn Directory.
-        </p>
-        <h2 id="theming">A familiar theme system</h2>
-        <p>
-          Components inherit your shadcn semantic tokens: background,
-          foreground, card, primary, border, and muted. Keep your existing
-          theme, or install the optional overtrue/ui theme for the Ultramarine
-          accent, Ink neutrals, and a matched chart palette.
-        </p>
-        <Command text={command("overtrue-theme")} />
-        <p className="note">
-          The theme updates CSS variables in your global stylesheet. Review the
-          changes if you already have a custom theme. Dark mode uses the{" "}
-          <code>.dark</code> class.
-        </p>
-        <p>
-          Or build a theme here. The studio recolors this site and every preview
-          as you go, derives a chart palette and dark variants from your accent,
-          and exports the variables in the oklch() notation shadcn/ui uses.
-          Color scheme, accent, neutrals, radius, and contrast carry into the
-          workspace. Choose Standard, High, or System contrast; System follows
-          your device and the exported CSS includes that preference.
-        </p>
-        <div className="docs-studio">
-          <ThemeStudioPanel />
-        </div>
-        <h2 id="workspace">{workspacePages.length} pages to explore</h2>
-        <p>
-          The <Link to="/examples">workspace gallery</Link> brings together
-          studio operations, project delivery, client relationships, and the
-          interface patterns behind them. These pages are complete examples. The
-          registry currently distributes {componentCount} standalone components,
-          {blockCount} blocks, and one optional theme.
-        </p>
-        <p>
-          Registry components use ordinary Tailwind classes and shadcn/ui
-          primitives. They do not require the workspace gallery’s stylesheet or
-          static assets.
-        </p>
-        <h2>Keep building</h2>
-        <div className="guide-index">
-          <GuideLinks />
-        </div>
-        <h2 id="credits">Built on good foundations</h2>
-        <p>
-          overtrue/ui’s source is available under the{" "}
-          <a href="/LICENSE.txt">MIT license</a>. Components are built on{" "}
-          <a href="https://ui.shadcn.com/">shadcn/ui</a>, React, Tailwind CSS,
-          and Tabler Icons. Required third-party attribution is preserved in the{" "}
-          <a href="/THIRD_PARTY_NOTICES.txt">license notices</a>.
-        </p>
-        <p>
-          Our registry follows the{" "}
-          <a href="https://ui.shadcn.com/docs/registry">
-            shadcn Registry specification
-          </a>
-          . The component browsing and installation experience takes cues from{" "}
-          <a href="https://www.kibo-ui.com/">Kibo UI</a> and{" "}
-          <a href="https://basecn.dev/">Basecn</a>.
-        </p>
-        <div className="docs-next">
-          <Link to="/components">
-            Find your first component
-            <ArrowRight size={18} />
-          </Link>
-        </div>
-      </article>
-    </main>
-  );
+  return <DocsHome />;
 }
-type NavEntry = { title: string; href?: string; section?: string; children?: NavEntry[] };
-/** Workspace pages grouped the way the workspace navigation groups them. */
-const exampleSections = (workspaceNavigation as NavEntry[]).reduce<
-  { label: string; entries: { path: string; title: string; group: string }[] }[]
->((sections, menu) => {
-  const label = menu.section ?? "Workspace";
-  let section = sections.find((entry) => entry.label === label);
-  if (!section) {
-    section = { label, entries: [] };
-    sections.push(section);
-  }
-  const visit = (item: NavEntry, group: string) => {
-    if (item.href?.endsWith(".html")) {
-      const file = item.href.replace(/^\.\//, "").replace(/\.html$/, "");
-      const path = file === "index" ? "/" : `/${file}`;
-      const page = workspacePages.find((entry) => entry.path === path);
-      section!.entries.push({ path, title: page?.title ?? item.title, group });
-    }
-    item.children?.forEach((child) =>
-      visit(child, item === menu ? menu.title : group),
-    );
-  };
-  visit(menu, menu.title);
-  return sections;
-}, []);
 function Examples() {
-  const [params, setParams] = useSearchParams();
-  const search = useRef<HTMLInputElement>(null);
-  const query = params.get("q") ?? "";
-  const setQuery = (value: string) => {
-    const next = new URLSearchParams(window.location.search);
-    if (value) next.set("q", value);
-    else next.delete("q");
-    setParams(next, { replace: true });
-  };
-  const [queryDraft, setQueryDraft] = useUrlDraft(query, setQuery);
-  const pages = workspacePages.filter((page) =>
-    `${page.title} ${page.path}`
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
-  );
-  return (
-    <main className="section examples-page">
-      <div className="page-intro examples-intro">
-        <h1>Examples</h1>
-        <p>
-          {workspacePages.length} pages from Acme Studio, a sample workspace:
-          project boards, client records, billing, settings, and the everyday
-          details in between.
-        </p>
-      </div>
-      <div className="example-feature">
-        <div className="example-feature-copy">
-          <h2>Acme Studio</h2>
-          <p>
-            A complete sample workspace with navigation, forms, charts, and
-            settings. Everything runs locally with sample data.
-          </p>
-          <a className="site-button primary" href="/workspace/">
-            Open Acme Studio
-            <ArrowUpRight size={16} />
-          </a>
-        </div>
-        <div className="example-feature-preview" inert aria-hidden="true">
-          <div className="example-window-bar">
-            <span />
-            <span />
-            <span />
-            <small>acme.studio / overview</small>
-          </div>
-          <FitPreview width={1050} height={660} fit="crop-tall">
-            <div className="example-dashboard-crop">
-              <Example name="dashboard" />
-            </div>
-          </FitPreview>
-        </div>
-        <div className="example-feature-links">
-          {[
-            { name: "Dashboard", path: "/" },
-            { name: "Forms", path: "/form-elements" },
-            { name: "Charts", path: "/charts" },
-            { name: "Settings", path: "/settings" },
-          ].map((link) => (
-            <a key={link.name} href={`/workspace/#${link.path}`}>
-              {link.name}
-              <ArrowUpRight size={16} />
-            </a>
-          ))}
-        </div>
-      </div>
-      <div className="catalog-toolbar">
-        <p className="text-sm text-muted-foreground" role="status">
-          {pages.length} workspace examples
-        </p>
-        <SearchField
-          ref={search}
-          containerClassName="catalog-search"
-          label="Search pages"
-          placeholder="Find a page…"
-          value={queryDraft}
-          onValueChange={setQueryDraft}
-          autoComplete="off"
-          spellCheck={false}
-          name="q"
-        />
-      </div>
-      {exampleSections.map((section) => {
-        const entries = section.entries.filter((entry) =>
-          pages.some((page) => page.path === entry.path),
-        );
-        if (!entries.length) return null;
-        return (
-          <section
-            key={section.label}
-            className="example-section"
-            aria-labelledby={`examples-${section.label.toLowerCase()}`}
-          >
-            <h2 id={`examples-${section.label.toLowerCase()}`}>
-              {section.label}
-              <span>{entries.length}</span>
-            </h2>
-            <div className="example-list">
-              {entries.map((entry) => (
-                <a key={entry.path} href={`/workspace/#${entry.path}`}>
-                  <span>
-                    {entry.title}
-                    <small>{entry.group}</small>
-                  </span>
-                  <ArrowUpRight size={14} />
-                </a>
-              ))}
-            </div>
-          </section>
-        );
-      })}
-      {!pages.length && (
-        <div className="search-empty">
-          <Search size={24} aria-hidden="true" />
-          <h2>No matching pages.</h2>
-          <p>Try a different page name or clear your search.</p>
-          <button
-            type="button"
-            className="site-button"
-            onClick={() => {
-              setQuery("");
-              search.current?.focus();
-            }}
-          >
-            Clear search
-          </button>
-        </div>
-      )}
-    </main>
-  );
+  return <ExamplesGallery />;
 }
 function NotFound() {
-  return (
-    <main className="not-found section">
-      <h1>Page not found</h1>
-      <p>The address may be mistyped, or the page may have moved.</p>
-      <Link className="site-button primary" to="/components">
-        Browse components
-        <ArrowRight size={16} />
-      </Link>
-    </main>
-  );
+  return <NotFoundView />;
 }
 /** `?stage=1` on a component or block page renders only its preview, for the full-screen stage. */
 function stageItem(pathname: string, search: string) {

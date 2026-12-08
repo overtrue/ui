@@ -6,6 +6,8 @@ export default {
     "One model call at a glance: latency, speed, output, and cost in a ruled row, then the token split as a segmented bar.",
   dependencies: [],
   imports: "InferenceStats",
+  exampleImports:
+    'import { IconSparkles } from "@tabler/icons-react"',
   usage: `<InferenceStats
   icon={<IconSparkles className="text-[#d97757]" />}
   model="Claude Opus 5.5"

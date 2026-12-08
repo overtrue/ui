@@ -125,7 +125,7 @@ export default function Overview({
         <Link to="/activity">Activity</Link>
         <span className="scene-tabs-context">September 21–25, 2026</span>
       </div>
-      <KpiTileGroup className="mb-5">
+      <KpiTileGroup>
         <KpiTile
           label="September revenue"
           value={"$" + september.toLocaleString("en-US")}
@@ -280,7 +280,7 @@ export default function Overview({
             title="Recent activity"
             action={<Link to="/activity">View all</Link>}
           >
-            <AuditTrail events={projectActivity.slice(0, 3)} />
+            <AuditTrail events={projectActivity.slice(0, 2)} />
           </SceneCard>
         </aside>
       </div>
@@ -573,23 +573,23 @@ export function Operations() {
           note="of 100 GB on this plan"
         />
       </KpiTileGroup>
+      <div className="scene-toolbar di-telemetry-bar">
+        <span className="di-live" data-paused={paused || undefined}>
+          <i aria-hidden="true" />
+          Workspace API · Simulated telemetry
+        </span>
+        <Action onClick={() => setPaused(!paused)}>
+          {paused ? (
+            <IconPlayerPlay size={15} />
+          ) : (
+            <IconPlayerPause size={15} />
+          )}
+          {paused ? "Resume stream" : "Pause stream"}
+        </Action>
+      </div>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           <div className="scene-telemetry-panel">
-            <div className="scene-toolbar di-telemetry-bar">
-              <span className="di-live" data-paused={paused || undefined}>
-                <i aria-hidden="true" />
-                Workspace API · Simulated telemetry
-              </span>
-              <Action onClick={() => setPaused(!paused)}>
-                {paused ? (
-                  <IconPlayerPlay size={15} />
-                ) : (
-                  <IconPlayerPause size={15} />
-                )}
-                {paused ? "Resume stream" : "Pause stream"}
-              </Action>
-            </div>
             <LiveChart
               data={telemetry.requests}
               label="API throughput"

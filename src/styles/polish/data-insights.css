@@ -3,10 +3,6 @@
 
 /* Shared pieces for this group ------------------------------------------- */
 :root .overtrue-workspace :is([data-workspace-page="ai-usage"], [data-workspace-page="charts"], [data-workspace-page="charts-advanced"], [data-workspace-page="revenue"], [data-workspace-page="datagrid"], [data-workspace-page="datatables"], [data-workspace-page="logs"], [data-workspace-page="uptime"], [data-workspace-page="cards"], [data-workspace-page="sortable"], [data-workspace-page="tasks"], [data-workspace-page="tasks-list"], [data-workspace-page="settings"], [data-workspace-page="wizard"], [data-workspace-page="client-overview"], [data-workspace-page="operations-overview"]) {
-  /* KPI rows and stat strips sit 20px above the next block. */
-  & [data-slot="kpi-tile-group"] {
-    margin-bottom: 20px;
-  }
   & [data-slot="kpi-tile-value"] {
     letter-spacing: -0.02em;
   }
@@ -34,8 +30,7 @@
 
   /* Stat strip card (StatRow inside a quiet card). */
   & .di-stat-card {
-    margin-bottom: 20px;
-    padding: 18px 20px;
+    padding: 18px var(--ws-card-pad);
     border: 1px solid var(--rf-line);
     border-radius: var(--rf-radius-card);
     background: var(--rf-card);
@@ -58,7 +53,7 @@
     justify-content: space-between;
     gap: 10px 12px;
     min-height: 60px;
-    padding: 12px 14px 12px 14px;
+    padding: 12px var(--ws-card-pad);
     border-bottom: 1px solid var(--rf-line-soft);
   }
   & .di-grid-toolbar > [data-slot="segmented-control"] {
@@ -95,10 +90,10 @@
     min-width: 760px;
   }
   & .di-grid :is(th, td):first-child {
-    padding-inline-start: 18px;
+    padding-inline-start: var(--ws-row-px);
   }
   & .di-grid :is(th, td):last-child {
-    padding-inline-end: 18px;
+    padding-inline-end: var(--ws-row-px);
   }
   & .di-grid td {
     vertical-align: middle;
@@ -186,7 +181,7 @@
     justify-content: space-between;
     gap: 8px 20px;
     min-height: 48px;
-    padding: 10px 18px;
+    padding: var(--ws-card-foot-py) var(--ws-card-pad);
     border-top: 1px solid var(--rf-line-soft);
     background: color-mix(in oklab, var(--rf-well) 45%, transparent);
     color: var(--rf-muted);
@@ -662,7 +657,7 @@
   /* Availability */
   & .scene-status-banner {
     gap: 14px;
-    margin-bottom: 20px;
+    margin-bottom: var(--ws-gap);
     padding: 16px 20px;
     border: 1px solid color-mix(in oklab, hsl(var(--success)) 22%, var(--rf-line));
     border-radius: var(--rf-radius-card);
@@ -783,7 +778,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 20px;
   }
   & .di-budget-chip {
     display: inline-flex;
@@ -833,7 +827,7 @@
     margin-top: 0;
   }
   & .scene-report-context {
-    margin-top: 20px;
+    margin-top: var(--ws-gap);
   }
   & .scene-report-footnote {
     display: flex;
@@ -841,8 +835,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px 16px;
-    margin-top: 20px;
-    padding-top: 16px;
+    margin-top: var(--ws-section-above);
+    padding-top: var(--ws-section-below);
     border-top: 1px solid var(--rf-line-soft);
     color: var(--rf-muted);
     font-size: 12.5px;
@@ -852,7 +846,7 @@
   & [data-slot="analytics-overview"] > [data-slot="page-header"] [data-slot="page-header-eyebrow"] {
     display: none;
   }
-  & [data-slot="analytics-overview"] > [data-slot="page-header"] h1 {
+  & [data-slot="analytics-overview"] > [data-slot="page-header"] :is(h1, h2) {
     font-size: 16px;
     line-height: 24px;
     letter-spacing: -0.01em;
@@ -922,7 +916,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px 16px;
-    margin-bottom: 20px;
+    margin-bottom: var(--ws-gap);
   }
   & .di-board-toolbar > .di-filter-bar,
   & .di-grid-toolbar > .di-filter-bar {
@@ -930,8 +924,8 @@
     width: auto;
   }
   & .scene-compose {
-    margin-bottom: 20px;
-    padding: 16px 18px;
+    margin-bottom: var(--ws-gap);
+    padding: 16px var(--ws-card-pad);
     border: 1px solid var(--rf-line);
     border-radius: var(--rf-radius-card);
     background: var(--rf-card);
@@ -1553,7 +1547,7 @@
   @media (max-width: 1023px) {
     & .di-wizard {
       grid-template-columns: minmax(0, 1fr);
-      gap: 24px;
+      gap: var(--ws-gap);
     }
     & .di-wizard > aside {
       position: static;
@@ -1581,10 +1575,21 @@
   }
 }
 :root .overtrue-workspace [data-workspace-page="wizard"] {
+  /* Focused flow: stepper + form, centred in the bare canvas. */
+  --ws-page-max: 912px;
+  --ws-page-align: auto;
+  /* Footer rule runs edge to edge like the header rule; it is a card footer. */
+  & .di-wizard-card .scene-form-footer {
+    margin: 4px calc(var(--ws-card-pad) * -1) calc(var(--ws-card-pad) * -1);
+    padding: var(--ws-card-foot-py) var(--ws-card-pad);
+    border-top-color: var(--rf-line-soft);
+    background: color-mix(in oklab, var(--rf-well) 55%, transparent);
+  }
+  & .di-wizard-card {
+    overflow: hidden;
+  }
   & > .pn-container-xl {
-    max-width: 976px;
-    margin-inline: auto;
-    padding-block: 24px 48px;
+    padding-block: 24px 0;
   }
   & .di-wizard {
     justify-content: stretch;
@@ -1668,7 +1673,7 @@
     background: color-mix(in oklab, hsl(var(--primary)) 70%, transparent);
   }
   & .di-telemetry-bar {
-    margin-bottom: 12px;
+    margin-bottom: 0;
     color: var(--rf-muted);
     font-size: 13px;
   }
@@ -1683,3 +1688,131 @@
     border-radius: 12px;
   }
 }
+
+/* Fine polish, round 2: one card language across registry blocks ---------- */
+:root .overtrue-workspace :is([data-workspace-page="ai-usage"], [data-workspace-page="charts"], [data-workspace-page="charts-advanced"], [data-workspace-page="revenue"], [data-workspace-page="datagrid"], [data-workspace-page="datatables"], [data-workspace-page="logs"], [data-workspace-page="uptime"], [data-workspace-page="cards"], [data-workspace-page="sortable"], [data-workspace-page="tasks"], [data-workspace-page="tasks-list"], [data-workspace-page="settings"], [data-workspace-page="wizard"], [data-workspace-page="client-overview"], [data-workspace-page="operations-overview"]) {
+  /* Registry chart/list cards (rounded-xl, px-4 insets) adopt the page card:
+     same corner, hairline, shadow, 20px inset and header top. */
+  & :is(
+      [data-slot="cohort-grid"],
+      [data-slot="waterfall-chart"],
+      [data-slot="treemap"],
+      [data-slot="latency-histogram"],
+      [data-slot="deploy-pipeline"],
+      [data-slot="log-stream"],
+      [data-slot="live-chart"],
+      [data-slot="bullet-chart"],
+      [data-slot="stacked-area-chart"],
+      [data-slot="model-usage-table"],
+      [data-slot="insight-card"],
+      [data-slot="task-checklist"]
+    ) {
+    border-color: var(--rf-line);
+    border-radius: var(--rf-radius-card);
+    box-shadow: var(--rf-shadow-card);
+  }
+  & :is(
+      [data-slot="cohort-grid"],
+      [data-slot="waterfall-chart"],
+      [data-slot="treemap"],
+      [data-slot="latency-histogram"],
+      [data-slot="deploy-pipeline"],
+      [data-slot="log-stream"]
+    ) {
+    & > .px-4 {
+      padding-inline: var(--ws-card-pad);
+    }
+    & > .mx-4 {
+      margin-inline: var(--ws-card-pad);
+    }
+    & > :first-child {
+      padding-top: var(--ws-card-head-top);
+    }
+    & :is(th, td).pl-4 {
+      padding-left: var(--ws-card-pad);
+    }
+    & :is(th, td).pr-4 {
+      padding-right: var(--ws-card-pad);
+    }
+  }
+  & [data-slot="task-checklist"] {
+    padding: var(--ws-card-head-top) var(--ws-card-pad) 6px;
+  }
+  & [data-slot="task-checklist"] > :first-child h2 {
+    font-size: 15px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    line-height: 20px;
+  }
+  & [data-slot="task-checklist"] > :first-child p {
+    font-size: 13px;
+  }
+  & [data-slot="log-stream"] > .relative .px-4 {
+    padding-inline: var(--ws-card-pad);
+  }
+  & [data-slot="deploy-pipeline"] > .border-t {
+    padding: 16px var(--ws-card-pad);
+  }
+  & [data-slot="live-chart"] > :first-child {
+    padding-top: var(--ws-card-head-top);
+  }
+  & [data-slot="bullet-chart"] {
+    padding: var(--ws-card-head-top) var(--ws-card-pad) var(--ws-card-pad);
+  }
+  & [data-slot="bullet-chart"] > header p {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  /* The insight card leads with a 28px icon tile; lift its row so the title
+     shares a baseline with the card beside it. */
+  & [data-slot="insight-card"] > :first-child {
+    padding-top: calc(var(--ws-card-head-top) - 4px);
+    padding-inline: var(--ws-card-pad);
+  }
+  & [data-slot="insight-card"] > :nth-child(2) {
+    padding-inline: var(--ws-card-pad);
+  }
+  /* Card titles: 15px / 560, like scene cards. */
+  & :is(
+      [data-slot="cohort-grid"],
+      [data-slot="waterfall-chart"],
+      [data-slot="treemap"],
+      [data-slot="latency-histogram"],
+      [data-slot="deploy-pipeline"],
+      [data-slot="log-stream"],
+      [data-slot="bullet-chart"],
+      [data-slot="stacked-area-chart"],
+      [data-slot="model-usage-table"]
+    )
+    > :first-child
+    :is(h2, h3, p, div).font-semibold:not(:has(*)),
+  & [data-slot="bullet-chart"] h3,
+  & [data-slot="card-title"].text-sm {
+    font-size: 15px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+
+  /* Analytics overview: its cards and grids follow the page card + gap. */
+  & [data-slot="analytics-overview"] {
+    & [data-slot$="card"]:is(.card, [data-slot="card"]),
+    & > div > .card,
+    & > [data-slot="metric-chart"] {
+      border-radius: var(--rf-radius-card);
+    }
+    & > div.grid {
+      gap: var(--ws-gap);
+    }
+    & > div.rounded-lg {
+      border-radius: var(--rf-radius-panel);
+      padding-inline: var(--ws-card-pad);
+    }
+  }
+
+  /* Facts lists: labels centre on rows that carry an avatar. */
+  & dl > div:has(> dd img, > dd .scene-avatar) {
+    align-items: center;
+  }
+}
+

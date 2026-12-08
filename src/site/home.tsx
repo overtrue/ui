@@ -10,16 +10,18 @@ import {
   IconCopy,
   IconCurrencyDollar,
   IconLayoutGrid,
-  IconMoon,
   IconPalette,
   IconReceipt,
   IconSparkles,
-  IconSun,
   IconTerminal2,
 } from "@tabler/icons-react";
 import { blockCount, cardCount, componentCount } from "./catalog";
-import { Questions } from "./home-details";
-import { Closing, Install, ThemeLab } from "./home-sections";
+import {
+  ClosingSection,
+  FaqSection,
+  InstallSection,
+  ThemeSection,
+} from "./home-lower";
 import { useStudio } from "./theme-studio";
 import { ACCENT_PRESETS, onColor, themeVariables } from "./theme-tokens";
 import pages from "@/data/workspace/pages.json";
@@ -46,7 +48,8 @@ import {
 import { CashForecast, sampleCashForecast } from "@/registry/overtrue/cash-forecast";
 import { HelpCenter, sampleHelpCenter } from "@/registry/overtrue/help-center";
 
-const installCommand = "npx shadcn@latest add @overtrue/agent-run";
+// The full URL works without configuring the @overtrue namespace in components.json.
+const installCommand = `npx shadcn@latest add ${window.location.origin}/r/agent-run.json`;
 
 function CopyCommand({ command }: { command: string }) {
   const [copied, setCopied] = useState(false);
@@ -482,31 +485,17 @@ function Blocks() {
   );
 }
 
-function ModeNote() {
-  return (
-    <p className="hx-mode-note">
-      <IconSun size={14} aria-hidden="true" />
-      <IconMoon size={14} aria-hidden="true" />
-      Every component ships light and dark.
-    </p>
-  );
-}
-
 export function Home() {
-  const { theme } = useStudio();
   return (
     <main className="home-lab hx">
       <Hero />
       <Proof />
       <Bento />
       <Blocks />
-      <div className="home-extension hx-extension">
-        <ThemeLab />
-        <Install theme={theme} />
-        <ModeNote />
-        <Questions />
-        <Closing />
-      </div>
+      <ThemeSection />
+      <InstallSection />
+      <FaqSection />
+      <ClosingSection />
     </main>
   );
 }

@@ -25,7 +25,7 @@ export function LiveExample({
   const examples = expanded ? item.examples : item.examples.slice(0, 1);
   return (
     <div
-      className="live-examples mx-auto flex w-full min-w-0 flex-col gap-10"
+      className="live-examples mx-auto flex w-full min-w-0 flex-col gap-12"
       style={expanded ? { maxWidth: item.previewWidth } : undefined}
     >
       {examples.map((example) => {
@@ -37,18 +37,18 @@ export function LiveExample({
             className="min-w-0"
           >
             {expanded && (
-              <>
-                <h3 className="mb-3 text-base font-semibold">
+              <header className="live-example-head mb-5">
+                <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-foreground">
                   {example.title}
                 </h3>
-                <p className="mb-4 text-sm text-muted-foreground">
+                <p className="mt-1 max-w-[68ch] text-[13.5px] leading-relaxed text-pretty text-muted-foreground">
                   {example.description}
                 </p>
-              </>
+              </header>
             )}
             <Suspense
               fallback={
-                <p role="status" className="text-sm text-muted-foreground">
+                <p role="status" className="text-[13px] text-muted-foreground">
                   Loading example…
                 </p>
               }
