@@ -669,10 +669,14 @@ const categoryRank = (category: string) => {
 };
 // Within a category, browse from everyday pieces to specialized ones.
 const displayOrder: readonly string[] = [
+  "agent-run",
+  "finance-overview",
   "realtime-monitor",
   "incident-review",
   "model-usage",
   "revenue-overview",
+  "spending-analysis",
+  "cash-forecast",
   "service-explorer",
   "dashboard",
   "analytics-overview",
@@ -689,6 +693,8 @@ const displayOrder: readonly string[] = [
   "storage-meter",
   "pricing-card",
   "feature-flags",
+  "kpi-tile",
+  "stat-row",
   "stat-card",
   "kpi-card",
   "number-ticker",
@@ -702,6 +708,8 @@ const displayOrder: readonly string[] = [
   "segmented-meter",
   "radial-gauge",
   "activity-rings",
+  "paired-bar-chart",
+  "category-ticks",
   "stacked-area-chart",
   "metric-chart",
   "live-chart",
@@ -747,6 +755,10 @@ const displayOrder: readonly string[] = [
   "avatar-stack",
   "kanban-board",
   "event-calendar",
+  "agent-timeline",
+  "run-steps",
+  "inference-stats",
+  "context-window",
   "insight-card",
   "assistant-panel",
   "page-header",
@@ -762,6 +774,7 @@ const displayOrder: readonly string[] = [
   "period-tabs",
   "steps",
   "tree-view",
+  "segmented-control",
   "filter-bar",
   "date-range-picker",
   "search-field",
@@ -803,6 +816,8 @@ export const blockCollections: readonly {
   {
     label: "Overviews",
     names: [
+      "agent-run",
+      "finance-overview",
       "realtime-monitor",
       "incident-review",
       "model-usage",
@@ -815,6 +830,17 @@ export const blockCollections: readonly {
     ],
   },
   {
+    label: "Finance",
+    names: [
+      "spending-analysis",
+      "cash-forecast",
+      "budget-tracker",
+      "goal-progress",
+      "account-balances",
+      "recurring-payments",
+    ],
+  },
+  {
     label: "Workspace",
     names: [
       "feature-flags",
@@ -824,6 +850,7 @@ export const blockCollections: readonly {
       "settings-panel",
       "member-card",
       "team-workload",
+      "help-center",
     ],
   },
   { label: "Billing", names: ["invoice-list", "pricing-card"] },

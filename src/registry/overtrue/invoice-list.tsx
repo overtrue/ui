@@ -29,12 +29,14 @@ export function InvoiceList({
     <SectionCard
       title="Billing history"
       description="Invoices and receipts for your workspace."
-      className={cn("shadow-none", className)}
+      className={className}
       contentClassName="p-0"
     >
       <div
         aria-label="Filter invoices"
-        className="flex flex-wrap gap-1 border-b border-border px-5 py-3"
+        className="border-b border-border px-5 py-3"
+      >
+        <div className="inline-flex flex-wrap gap-0.5 rounded-xl bg-muted p-1"
       >
         {filters.map((value) => (
           <button
@@ -43,15 +45,16 @@ export function InvoiceList({
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             className={cn(
-              "rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              "h-7 rounded-lg px-3 text-[13px] font-medium transition-[color,background-color,box-shadow] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
               filter === value
-                ? "bg-muted text-foreground"
-                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)] dark:bg-white/10"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {value}
           </button>
         ))}
+        </div>
       </div>
       <ul
         aria-label="Invoices"
@@ -60,21 +63,21 @@ export function InvoiceList({
         {visible.map((invoice) => (
           <li
             key={invoice.id}
-            className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4"
+            className="flex flex-wrap items-center gap-x-3.5 gap-y-3 px-5 py-3.5 transition-colors hover:bg-muted/40"
           >
-            <span className="hidden size-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground sm:flex">
-              <IconFileInvoice aria-hidden="true" className="size-4" />
+            <span className="hidden size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground ring-1 ring-border ring-inset sm:flex">
+              <IconFileInvoice aria-hidden="true" className="size-4" stroke={1.75} />
             </span>
             <div className="min-w-0 flex-1 basis-36">
-              <p className="m-0 text-sm font-medium [overflow-wrap:anywhere]">
+              <p className="m-0 text-[13px] leading-5 font-medium [overflow-wrap:anywhere]">
                 {invoice.id}
               </p>
-              <p className="m-0 mt-1 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+              <p className="m-0 mt-0.5 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">
                 {invoice.description} · {invoice.date}
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-sm font-medium tabular-nums">
+              <span className="text-[13px] font-medium tracking-tight tabular-nums">
                 {invoice.amount}
               </span>
               <StatusBadge
@@ -92,9 +95,9 @@ export function InvoiceList({
                 <a
                   href={invoice.href}
                   aria-label={`Download invoice ${invoice.id}`}
-                  className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  <IconArrowDown aria-hidden="true" className="size-4" />
+                  <IconArrowDown aria-hidden="true" className="size-4" stroke={1.75} />
                 </a>
               )}
             </div>

@@ -24,16 +24,16 @@ export function StorageMeter({
   return (
     <Card
       data-slot="storage-meter"
-      className="gap-0 rounded-lg border bg-card py-0 shadow-none"
+      className="gap-0 py-0 rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]"
     >
       <CardHeader className="px-5 pt-5 pb-0">
-        <CardTitle className="text-sm font-semibold">
+        <CardTitle className="m-0 text-[15px] leading-6 font-medium tracking-[-0.01em]">
           Storage overview
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-5">
-        <p className="mb-4 text-sm text-muted-foreground">
-          <strong className="font-semibold text-card-foreground">
+      <CardContent className="px-5 pt-1 pb-5">
+        <p className="m-0 mb-4 text-[13px] text-muted-foreground tabular-nums">
+          <strong className="mr-0.5 text-2xl font-medium tracking-tight text-card-foreground">
             {used.toLocaleString()} {unit}
           </strong>{" "}
           of {safeCapacity.toLocaleString()} {unit} used
@@ -41,11 +41,12 @@ export function StorageMeter({
         <div
           role="img"
           aria-label={`${used} of ${safeCapacity} ${unit} used`}
-          className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted"
+          className="flex h-2 gap-[3px] overflow-hidden rounded-full bg-muted"
         >
           {safeSegments.map((segment) => (
             <span
               key={segment.label}
+              className="rounded-full"
               style={{
                 width: `${(segment.value / denominator) * 100}%`,
                 backgroundColor: segment.color,

@@ -7,7 +7,7 @@ export function MetricGroup({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="metric-group"
       className={cn(
-        "grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-px overflow-hidden rounded-2xl border border-border bg-border text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.10)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.5)] [&>*]:bg-card",
+        "grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-px overflow-hidden rounded-2xl border border-border bg-border text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] [&>*]:bg-card",
         className,
       )}
       {...props}
@@ -37,7 +37,7 @@ export function MetricGroupItem({
       <p className="m-0 text-[13px] leading-5 font-medium text-muted-foreground">
         {label}
       </p>
-      <p className="mt-2 mb-2.5 text-[clamp(1.125rem,14cqi,1.875rem)] leading-[1.15] font-semibold tracking-[-0.035em] tabular-nums">
+      <p className="mt-2 mb-2.5 text-[clamp(1.125rem,14cqi,1.875rem)] leading-[1.15] font-medium tracking-[-0.03em] tabular-nums">
         {value}
       </p>
       {context && (

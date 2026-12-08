@@ -16,6 +16,8 @@ export function Scene({
   title,
   description,
   eyebrow,
+  badge,
+  meta,
   actions,
   children,
 }: {
@@ -23,6 +25,10 @@ export function Scene({
   title: string;
   description?: string;
   eyebrow?: string;
+  /** Status shown beside the title, such as a run state. */
+  badge?: ReactNode;
+  /** A row of facts under the title, such as owner, time and size. */
+  meta?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
 }) {
@@ -42,8 +48,16 @@ export function Scene({
         <header className="scene-heading">
           <div>
             {eyebrow && <p className="scene-eyebrow">{eyebrow}</p>}
-            <h1>{title}</h1>
+            {badge ? (
+              <div className="scene-heading-title">
+                <h1>{title}</h1>
+                {badge}
+              </div>
+            ) : (
+              <h1>{title}</h1>
+            )}
             {description && <p>{description}</p>}
+            {meta && <div className="scene-heading-meta">{meta}</div>}
           </div>
           {actions && <div className="scene-actions">{actions}</div>}
         </header>
@@ -151,7 +165,7 @@ export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
       alt={name}
       width={size}
       height={size}
-      style={{ width: size, height: size, alignSelf: "flex-start" }}
+      style={{ width: size, height: size }}
     />
   );
 }

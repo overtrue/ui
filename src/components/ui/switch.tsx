@@ -16,16 +16,16 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
       ref={ref}
       onClick={() => onCheckedChange?.(!checked)}
       className={cn(
-        "inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
-        checked ? "bg-primary" : "bg-input",
+        "peer inline-flex h-5 w-[34px] shrink-0 cursor-pointer items-center rounded-full p-0.5 shadow-[inset_0_1px_2px_rgb(0_0_0/0.08)] transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
+        checked ? "bg-primary" : "bg-input/80 hover:bg-input dark:bg-white/15 dark:hover:bg-white/20",
         className,
       )}
       {...props}
     >
       <span
         className={cn(
-          "pointer-events-none block h-4 w-4 rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none",
-          checked ? "translate-x-4" : "translate-x-0",
+          "pointer-events-none block size-4 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18),0_0_0_0.5px_rgb(0_0_0/0.04)] transition-transform duration-200 ease-out motion-reduce:transition-none",
+          checked ? "translate-x-3.5" : "translate-x-0",
         )}
       />
     </button>

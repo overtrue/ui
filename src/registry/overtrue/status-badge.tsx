@@ -3,15 +3,15 @@ import { cn } from "@/lib/utils";
 
 const variants = {
   success:
-    "bg-emerald-500/10 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/25",
+    "bg-emerald-500/10 text-emerald-700 ring-emerald-600/10 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/10",
   warning:
-    "bg-amber-500/10 text-amber-700 ring-amber-600/20 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/25",
+    "bg-amber-500/10 text-amber-700 ring-amber-600/10 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/10",
   // Tinted text leans toward the foreground so it stays legible on its own tint.
   error:
-    "bg-destructive/10 text-[color-mix(in_oklab,var(--color-destructive)_85%,var(--color-foreground))] ring-destructive/20 dark:ring-destructive/30",
-  info: "bg-primary/10 text-[color-mix(in_oklab,var(--color-primary)_85%,var(--color-foreground))] ring-primary/20 dark:ring-primary/30",
+    "bg-destructive/10 text-[color-mix(in_oklab,var(--color-destructive)_85%,var(--color-foreground))] ring-destructive/10 dark:ring-destructive/15",
+  info: "bg-primary/10 text-[color-mix(in_oklab,var(--color-primary)_85%,var(--color-foreground))] ring-primary/10 dark:ring-primary/15",
   neutral:
-    "bg-muted/70 text-[color-mix(in_oklab,var(--color-muted-foreground)_85%,var(--color-foreground))] ring-border dark:bg-muted/50",
+    "bg-muted text-[color-mix(in_oklab,var(--color-muted-foreground)_85%,var(--color-foreground))] ring-border/60 dark:bg-muted/70",
 };
 const dots = {
   success: "bg-emerald-500 dark:bg-emerald-400",
@@ -43,7 +43,7 @@ export function StatusBadge({
       data-variant={variant}
       data-live={live || undefined}
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full py-0.5 pr-2.5 pl-2 text-xs leading-5 font-medium tabular-nums ring-1 ring-inset",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full py-0.5 pr-2.5 pl-2 text-[12px] leading-[18px] font-medium tabular-nums ring-1 ring-inset",
         variants[variant],
         className,
       )}

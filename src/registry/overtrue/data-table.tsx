@@ -72,11 +72,13 @@ export function DataTable<T>({
   return (
     <section
       data-slot="data-table"
-      className="min-w-0 overflow-hidden rounded-lg border bg-card shadow-none"
+      className="min-w-0 overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]"
       aria-label={title}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
-        <h2 className="text-sm font-semibold text-card-foreground">{title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-4">
+        <h2 className="m-0 text-[15px] leading-6 font-medium tracking-[-0.01em] text-card-foreground">
+          {title}
+        </h2>
         <SearchField
           ref={searchRef}
           label={`Search ${title.toLowerCase()}`}
@@ -89,7 +91,7 @@ export function DataTable<T>({
           containerClassName="w-full max-w-56"
         />
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto border-t">
         <Table className="whitespace-nowrap">
           <TableHeader>
             <TableRow>
@@ -103,7 +105,7 @@ export function DataTable<T>({
                         : "descending"
                       : undefined
                   }
-                  className="h-10 bg-muted/30 px-4 text-xs font-medium"
+                  className="h-9 bg-muted/40 px-5 text-[12.5px] font-medium text-muted-foreground"
                 >
                   {column.sortable ? (
                     <button
@@ -118,7 +120,7 @@ export function DataTable<T>({
                         });
                         setPage(0);
                       }}
-                      className="-ms-2 flex items-center gap-1.5 rounded-md px-2 py-2 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="-ms-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
                     >
                       {column.label}
                       {sort?.key === column.key ? (
@@ -130,7 +132,7 @@ export function DataTable<T>({
                       ) : (
                         <ArrowsSort
                           aria-hidden="true"
-                          className="size-3 text-muted-foreground"
+                          className="size-3 text-muted-foreground/70"
                         />
                       )}
                     </button>
@@ -145,9 +147,15 @@ export function DataTable<T>({
             {filtered
               .slice(safePage * size, (safePage + 1) * size)
               .map((row) => (
-                <TableRow key={getRowId(row)}>
+                <TableRow
+                  key={getRowId(row)}
+                  className="transition-colors duration-150 ease-out hover:bg-muted/40 motion-reduce:transition-none"
+                >
                   {columns.map((column) => (
-                    <TableCell key={column.key} className="px-4 py-3.5 text-sm">
+                    <TableCell
+                      key={column.key}
+                      className="px-5 py-3 text-[13px] tabular-nums"
+                    >
                       {column.render ? column.render(row) : column.value(row)}
                     </TableCell>
                   ))}
@@ -161,7 +169,7 @@ export function DataTable<T>({
           <p className="m-0 text-sm font-medium">
             {query.trim() ? "No matching records." : "No records yet."}
           </p>
-          <p className="m-0 mt-1 text-xs leading-5 text-muted-foreground">
+          <p className="m-0 mt-1 text-[13px] leading-5 text-muted-foreground">
             {query.trim()
               ? "Try another search or clear it to see all records."
               : "Records will appear here when they are available."}
@@ -183,8 +191,8 @@ export function DataTable<T>({
           )}
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
-        <p className="text-xs text-muted-foreground" aria-live="polite">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3">
+        <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
           {filtered.length
             ? `${safePage * size + 1}–${Math.min((safePage + 1) * size, filtered.length)}`
             : "0"}{" "}
@@ -195,7 +203,7 @@ export function DataTable<T>({
             type="button"
             variant="outline"
             size="icon"
-            className="size-8 border-border bg-card text-foreground shadow-none hover:bg-muted"
+            className="size-8 rounded-lg border-border bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:bg-muted"
             aria-label="Previous page"
             disabled={!safePage}
             onClick={() => setPage(safePage - 1)}
@@ -206,7 +214,7 @@ export function DataTable<T>({
             type="button"
             variant="outline"
             size="icon"
-            className="size-8 border-border bg-card text-foreground shadow-none hover:bg-muted"
+            className="size-8 rounded-lg border-border bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:bg-muted"
             aria-label="Next page"
             disabled={safePage >= lastPage}
             onClick={() => setPage(safePage + 1)}

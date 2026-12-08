@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { SectionCard } from "./section-card";
 import { AvatarStack, type TeamMember } from "./avatar-stack";
 import { SearchField } from "./search-field";
-import { cn } from "@/lib/utils";
 
 export type TeamRole = "Owner" | "Admin" | "Member";
 export interface AccessMember extends TeamMember {
@@ -99,10 +98,10 @@ export function TeamAccess({
         </span>
       }
       description="The people who can access this workspace."
-      className={cn("shadow-none", className)}
+      className={className}
       contentClassName="p-0"
     >
-      <div className="m-5">
+      <div className="px-5 pt-4 pb-3">
         <SearchField
           ref={search}
           label="Search team members"
@@ -120,27 +119,29 @@ export function TeamAccess({
           return (
             <li
               key={member.id}
-              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-5 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-5 py-3 transition-colors hover:bg-muted/40 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
             >
               <AvatarStack members={[member]} />
               <div className="min-w-0">
-                <p className="m-0 text-sm font-medium [overflow-wrap:anywhere]">
+                <p className="m-0 text-[13px] leading-5 font-medium [overflow-wrap:anywhere]">
                   {member.name}
                 </p>
-                <p className="m-0 mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                <p className="m-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">
                   {member.email}
                 </p>
               </div>
               {member.role === "Owner" || !onRoleChange ? (
-                <span className="col-start-2 flex h-8 items-center text-xs text-muted-foreground sm:col-start-3 sm:row-start-1 sm:px-3">
-                  {member.role}
+                <span className="col-start-2 flex h-8 items-center sm:col-start-3 sm:row-start-1 sm:px-1">
+                  <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[12px] font-medium text-muted-foreground">
+                    {member.role}
+                  </span>
                 </span>
               ) : (
                 <div
                   tabIndex={-1}
                   role="group"
                   aria-label={`Access for ${member.name}`}
-                  className="relative col-start-2 w-fit rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:col-start-3 sm:row-start-1"
+                  className="relative col-start-2 w-fit rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:col-start-3 sm:row-start-1"
                 >
                   <select
                     aria-label={`Role for ${member.name}`}
@@ -158,7 +159,7 @@ export function TeamAccess({
                       if (role === "Admin" || role === "Member")
                         void changeRole(member, role, event.currentTarget);
                     }}
-                    className="h-8 appearance-none rounded-md border border-input bg-card ps-3 pe-8 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 data-[error]:border-destructive"
+                    className="h-8 appearance-none rounded-lg border border-input bg-card ps-3 pe-8 text-[13px] font-medium text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:cursor-wait disabled:opacity-60 data-[error]:border-destructive dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]"
                   >
                     <option>Admin</option>
                     <option>Member</option>
@@ -196,7 +197,7 @@ export function TeamAccess({
       </ul>
       {!visible.length && (
         <div role="status" className="px-5 pb-6 pt-2 text-center">
-          <p className="m-0 text-sm font-medium">
+          <p className="m-0 text-[13px] font-medium">
             {members.length
               ? "No members match your search."
               : "No members yet."}
@@ -211,7 +212,7 @@ export function TeamAccess({
               type="button"
               variant="outline"
               size="sm"
-              className="mt-4 shadow-none"
+              className="mt-4"
               onClick={() => {
                 setQuery("");
                 search.current?.focus();

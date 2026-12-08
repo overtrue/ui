@@ -1,6 +1,26 @@
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
-import { IconCheck, IconPin, IconDots } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconPin,
+  IconDots,
+  IconChecklist,
+  IconCalendarDue,
+  IconClockHour4,
+  IconCloud,
+  IconCircleCheck,
+  IconRefresh,
+  IconStopwatch,
+  IconFlag3,
+  IconSparkles,
+  IconUsers,
+  IconPlug,
+  IconFolderPlus,
+  IconLock,
+  IconCalendar,
+  IconMapPin,
+} from "@tabler/icons-react";
+import { KpiTile, KpiTileGroup } from "@/registry/overtrue/kpi-tile";
 import { Settings } from "./settings";
 import { useWorkData } from "../workspace/work-data";
 import { projectActivity, workload } from "@/data/workspace/operations";
@@ -30,7 +50,7 @@ import {
 
 export function Widgets() {
   const { tasks, setTasks, projects } = useWorkData();
-  const mine = tasks.filter((task) => task.person === "Maya Okafor");
+  const mine = tasks.slice(0, 4);
   return (
     <Scene
       id="widgets"
@@ -49,10 +69,46 @@ export function Widgets() {
           Activity
         </NavLink>
       </div>
+      <KpiTileGroup className="ss-kpi-row">
+        <KpiTile
+          label="Open tasks"
+          value={mine.filter((task) => task.status !== "Complete").length}
+          icon={<IconChecklist />}
+          tone="blue"
+          delta="2 due today"
+          sentiment="neutral"
+        />
+        <KpiTile
+          label="Due this week"
+          value="4"
+          icon={<IconCalendarDue />}
+          tone="amber"
+          change={-0.2}
+          invert
+          note="1 fewer than last week"
+        />
+        <KpiTile
+          label="Hours logged"
+          value="32.5 h"
+          icon={<IconClockHour4 />}
+          tone="teal"
+          change={0.083}
+          note="of 40 h planned"
+        />
+        <KpiTile
+          label="Shared storage"
+          value="42.8 GB"
+          icon={<IconCloud />}
+          tone="violet"
+          delta="43%"
+          sentiment="positive"
+          note="of 100 GB used"
+        />
+      </KpiTileGroup>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           <TaskChecklist
-            title="Assigned to me"
+            title="This week’s deliverables"
             description="Keep the next deliverable moving."
             items={mine.map((task) => ({
               id: task.id,
@@ -116,11 +172,38 @@ export function Widgets() {
             title="This week’s capacity"
             members={workload.slice(0, 4)}
           />
-          <SceneCard title="Next review">
-            <p className="scene-subtle">SEP 23 · 10:00–11:00</p>
-            <h3>Visitor concept review</h3>
-            <p>Culture venue · 4 participants</p>
-            <Go to="/fullcalendar">Open calendar</Go>
+          <SceneCard title="Next review" action={<Pill>In 2 days</Pill>}>
+            <div className="ss-event">
+              <span className="ss-event-date" aria-hidden="true">
+                <small>Sep</small>
+                <b>23</b>
+              </span>
+              <div>
+                <h3>Visitor concept review</h3>
+                <p>
+                  <IconCalendar size={14} aria-hidden="true" />
+                  Tue · 10:00–11:00
+                </p>
+                <p>
+                  <IconMapPin size={14} aria-hidden="true" />
+                  Studio room 2 · Culture venue
+                </p>
+              </div>
+            </div>
+            <div className="ss-event-footer">
+              <span className="ss-faces" aria-label="4 participants">
+                {["maya", "ines", "june", "leo"].map((id) => (
+                  <img
+                    key={id}
+                    src={`/assets/overtrue/people/${id}.svg`}
+                    alt=""
+                    width={24}
+                    height={24}
+                  />
+                ))}
+              </span>
+              <Go to="/fullcalendar">Open calendar</Go>
+            </div>
           </SceneCard>
           <SceneCard title="Shared storage">
             <ResourceProgress
@@ -280,7 +363,19 @@ export function GradientCards() {
             description={project.client}
             className={`scene-milestone-card milestone-${i}`}
           >
-            <span className="scene-subtle">NEXT MILESTONE</span>
+            <div className="ss-milestone-head">
+              <span className="ss-milestone-tile" aria-hidden="true">
+                {
+                  [
+                    <IconSparkles key="a" size={16} />,
+                    <IconLock key="b" size={16} />,
+                    <IconFlag3 key="c" size={16} />,
+                  ][i]
+                }
+              </span>
+              <span className="scene-subtle">Next milestone</span>
+              <span className="ss-milestone-due">{project.due}</span>
+            </div>
             <h3>
               {["Concept review", "Permissions release", "Final handover"][i]}
             </h3>
@@ -432,6 +527,40 @@ export function Tracking() {
         />
       }
     >
+      <KpiTileGroup className="ss-kpi-row">
+        <KpiTile
+          label="First-attempt success"
+          value={`${(((days * 2 - (Math.floor(days / 17) + 1)) / (days * 2)) * 100).toFixed(1)}%`}
+          icon={<IconCircleCheck />}
+          tone="lime"
+          change={0.004}
+          note={`last ${days} days`}
+        />
+        <KpiTile
+          label="Runs"
+          value={(days * 2).toLocaleString("en-US")}
+          icon={<IconRefresh />}
+          tone="blue"
+          note="backups + previews"
+        />
+        <KpiTile
+          label="Recovered by retry"
+          value={String(Math.floor(days / 17) + 1)}
+          icon={<IconRefresh />}
+          tone="amber"
+          delta="0 failed"
+          sentiment="positive"
+        />
+        <KpiTile
+          label="Median duration"
+          value="1m 18s"
+          icon={<IconStopwatch />}
+          tone="teal"
+          change={-0.06}
+          invert
+          note="faster than prior period"
+        />
+      </KpiTileGroup>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           {["Scheduled backups", "Preview deployments"].map((name, index) => {
@@ -523,20 +652,81 @@ export function ClientForm() {
   return <Settings id="form-layout" client />;
 }
 
+const setupTasks = [
+  {
+    id: "team",
+    title: "Invite your team",
+    copy: "Add the people who review and deliver client work.",
+    icon: IconUsers,
+    to: "/users",
+    action: "Invite",
+  },
+  {
+    id: "apps",
+    title: "Connect your design tools",
+    copy: "Link Figma and GitHub so work arrives with context.",
+    icon: IconPlug,
+    to: "/social-icons",
+    action: "Connect",
+  },
+  {
+    id: "project",
+    title: "Create the first project",
+    copy: "Start from a template or import an existing brief.",
+    icon: IconFolderPlus,
+    to: "/wizard",
+    action: "Create",
+  },
+  {
+    id: "security",
+    title: "Require two-step sign-in",
+    copy: "Protect client files for everyone in the workspace.",
+    icon: IconLock,
+    to: "/settings",
+    action: "Review",
+  },
+] as const;
+
 export function Onboarding() {
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [name, setName] = useState("Acme Studio");
   const [size, setSize] = useState("2–10 people");
   const [workflow, setWorkflow] = useState("Client projects");
+  const [completed, setCompleted] = useState<string[]>(["team"]);
+  const detailsDone = done ? 1 : step / 3;
+  const total = setupTasks.length + 1;
+  const progress = Math.round(((detailsDone + completed.length) / total) * 100);
+  const finished = completed.length + (done ? 1 : 0);
   return (
     <Scene
       id="onboarding"
+      eyebrow="Getting started"
       title="Set up your workspace"
       description="A few details to prepare your team’s shared workspace."
     >
-      <div className="scene-setup-grid">
-        <aside>
+      <div className="scene-setup-grid ss-onboard">
+        <aside className="ss-onboard-aside">
+          <section className="ss-onboard-progress" aria-label="Setup progress">
+            <div className="ss-onboard-progress-head">
+              <span>Setup progress</span>
+              <b>{progress}%</b>
+            </div>
+            <span
+              className="ss-meter-track"
+              role="progressbar"
+              aria-label="Setup progress"
+              aria-valuenow={progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <i data-tone="info" style={{ width: `${progress}%` }} />
+            </span>
+            <small>
+              {finished} of {total} steps complete · about{" "}
+              {Math.max(1, (total - finished) * 2)} min left
+            </small>
+          </section>
           <Steps
             steps={[
               "Workspace details",
@@ -550,105 +740,183 @@ export function Onboarding() {
             You can adjust these preferences later in settings.
           </p>
         </aside>
-        <SceneCard
-          title={
-            done
-              ? "Workspace setup complete"
-              : [
-                  "Workspace details",
-                  "How your team works",
-                  "Review your setup",
-                ][step]
-          }
-        >
-          {done ? (
-            <div className="scene-feedback-result">
-              <IconCheck size={32} />
-              <h3>{name} is ready to explore</h3>
-              <p>
-                Your choices have been saved in this preview. Create the first
-                project to start organizing work.
-              </p>
-              <Go to="/wizard" primary>
-                Create your first project
-              </Go>
-            </div>
-          ) : (
-            <form
-              className="scene-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                step === 2 ? setDone(true) : setStep(step + 1);
-              }}
-            >
-              {step === 0 ? (
-                <>
-                  <label>
-                    Workspace name
-                    <input
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Team size
-                    <select
-                      className="native-select"
-                      value={size}
-                      onChange={(e) => setSize(e.target.value)}
-                    >
-                      {[
-                        "Just me",
-                        "2–10 people",
-                        "11–25 people",
-                        "26–50 people",
-                      ].map((value) => (
-                        <option key={value}>{value}</option>
-                      ))}
-                    </select>
-                  </label>
-                </>
-              ) : step === 1 ? (
-                <fieldset className="scene-choice-fieldset">
-                  <legend>Main workflow</legend>
-                  {[
-                    "Client projects",
-                    "Internal operations",
-                    "Product development",
-                  ].map((value) => (
-                    <label key={value}>
-                      <input
-                        type="radio"
-                        name="workflow"
-                        value={value}
-                        checked={workflow === value}
-                        onChange={() => setWorkflow(value)}
-                      />
-                      <span>{value}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              ) : (
-                <DetailList
-                  items={[
-                    { id: "name", label: "Workspace", value: name },
-                    { id: "size", label: "Team size", value: size },
-                    { id: "workflow", label: "Main workflow", value: workflow },
-                  ]}
-                />
-              )}
-              <div className="scene-actions">
-                {step > 0 && (
-                  <Action onClick={() => setStep(step - 1)}>Back</Action>
-                )}
-                <Action type="submit" primary>
-                  {step === 2 ? "Finish setup" : "Continue"}
-                </Action>
+        <div className="ss-onboard-main">
+          <SceneCard
+            title={
+              done
+                ? "Workspace setup complete"
+                : [
+                    "Workspace details",
+                    "How your team works",
+                    "Review your setup",
+                  ][step]
+            }
+            description={
+              done
+                ? "Everything is saved for this preview."
+                : [
+                    "Name the workspace and tell us how big the team is.",
+                    "We’ll tailor templates and views to the way you work.",
+                    "Check your choices before creating the workspace.",
+                  ][step]
+            }
+            action={
+              <span className="ss-step-count">
+                {done ? "Done" : `Step ${step + 1} of 3`}
+              </span>
+            }
+          >
+            {done ? (
+              <div className="scene-feedback-result">
+                <IconCheck size={32} />
+                <h3>{name} is ready to explore</h3>
+                <p>
+                  Your choices have been saved in this preview. Create the first
+                  project to start organizing work.
+                </p>
+                <Go to="/wizard" primary>
+                  Create your first project
+                </Go>
               </div>
-            </form>
-          )}
-        </SceneCard>
+            ) : (
+              <form
+                className="scene-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  step === 2 ? setDone(true) : setStep(step + 1);
+                }}
+              >
+                {step === 0 ? (
+                  <>
+                    <label>
+                      Workspace name
+                      <input
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Team size
+                      <select
+                        className="native-select"
+                        value={size}
+                        onChange={(e) => setSize(e.target.value)}
+                      >
+                        {[
+                          "Just me",
+                          "2–10 people",
+                          "11–25 people",
+                          "26–50 people",
+                        ].map((value) => (
+                          <option key={value}>{value}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                ) : step === 1 ? (
+                  <fieldset className="scene-choice-fieldset ss-choice-cards">
+                    <legend>Main workflow</legend>
+                    {[
+                      [
+                        "Client projects",
+                        "Briefs, reviews and handovers for clients.",
+                      ],
+                      [
+                        "Internal operations",
+                        "Requests, approvals and team planning.",
+                      ],
+                      [
+                        "Product development",
+                        "Roadmaps, releases and research.",
+                      ],
+                    ].map(([value, hint]) => (
+                      <label key={value}>
+                        <input
+                          type="radio"
+                          name="workflow"
+                          value={value}
+                          checked={workflow === value}
+                          onChange={() => setWorkflow(value)}
+                        />
+                        <span>
+                          {value}
+                          <small>{hint}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                ) : (
+                  <DetailList
+                    items={[
+                      { id: "name", label: "Workspace", value: name },
+                      { id: "size", label: "Team size", value: size },
+                      {
+                        id: "workflow",
+                        label: "Main workflow",
+                        value: workflow,
+                      },
+                    ]}
+                  />
+                )}
+                <div className="scene-actions">
+                  {step > 0 && (
+                    <Action onClick={() => setStep(step - 1)}>Back</Action>
+                  )}
+                  <Action type="submit" primary>
+                    {step === 2 ? "Finish setup" : "Continue"}
+                  </Action>
+                </div>
+              </form>
+            )}
+          </SceneCard>
+          <SceneCard
+            title="Getting started checklist"
+            description="Optional steps that make the first week smoother."
+            action={
+              <span className="ss-step-count">
+                {completed.length} / {setupTasks.length}
+              </span>
+            }
+          >
+            <ul className="ss-setup-list">
+              {setupTasks.map(({ id, title, copy, icon: Icon, to, action }) => {
+                const isDone = completed.includes(id);
+                return (
+                  <li key={id} data-done={isDone || undefined}>
+                    <button
+                      type="button"
+                      className="ss-setup-check"
+                      aria-pressed={isDone}
+                      aria-label={`${isDone ? "Mark not done" : "Mark done"}: ${title}`}
+                      onClick={() =>
+                        setCompleted((items) =>
+                          items.includes(id)
+                            ? items.filter((item) => item !== id)
+                            : [...items, id],
+                        )
+                      }
+                    >
+                      {isDone && <IconCheck size={13} stroke={2.5} />}
+                    </button>
+                    <span className="ss-setup-icon" aria-hidden="true">
+                      <Icon size={16} />
+                    </span>
+                    <span className="ss-setup-copy">
+                      <strong>{title}</strong>
+                      <small>{copy}</small>
+                    </span>
+                    {isDone ? (
+                      <span className="ss-setup-done">Done</span>
+                    ) : (
+                      <Go to={to}>{action}</Go>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </SceneCard>
+        </div>
       </div>
     </Scene>
   );

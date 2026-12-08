@@ -994,6 +994,7 @@
   margin-top: 2px;
 }
 .scene-avatar {
+  align-self: flex-start;
   border-radius: 50%;
   flex-shrink: 0;
   object-fit: cover;

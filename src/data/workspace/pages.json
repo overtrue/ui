@@ -966,5 +966,77 @@
     "bare": false,
     "layout": "default",
     "charts": 7
+  },
+  {
+    "path": "/agent-run",
+    "title": "Agent run",
+    "file": "agent-run.html",
+    "bare": false,
+    "layout": "default",
+    "charts": 0
+  },
+  {
+    "path": "/finance",
+    "title": "Finance overview",
+    "file": "finance.html",
+    "bare": false,
+    "layout": "default",
+    "charts": 0
+  },
+  {
+    "path": "/spending",
+    "title": "Spending analysis",
+    "file": "spending.html",
+    "bare": false,
+    "layout": "default",
+    "charts": 0
+  },
+  {
+    "path": "/forecast",
+    "title": "Cash forecast",
+    "file": "forecast.html",
+    "bare": false,
+    "layout": "default",
+    "charts": 0
+  },
+  {
+    "path": "/budgets",
+    "title": "Budgets",
+    "file": "budgets.html",
+    "bare": false,
+    "layout": "default",
+    "charts": 0
+  },
+  {
+    "path": "/goals",
+    "title": "Financial goals",
+    "file": "goals.html",
+    "bare": false,
+    "layout": "default",
+    "charts": 0
+  },
+  {
+    "path": "/accounts",
+    "title": "Accounts",
+    "file": "accounts.html",
+    "bare": false,
+    "layout": "default",
+    "charts": 0
+  },
+  {
+    "path": "/recurring",
+    "title": "Recurring payments",
+    "file": "recurring.html",
+    "bare": false,
+    "layout": "default",
+    "charts": 0
+  },
+  {
+    "path": "/help-center",
+    "title": "Help center",
+    "file": "help-center.html",
+    "bare": false,
+    "layout": "default",
+    "charts": 0
   }
 ]

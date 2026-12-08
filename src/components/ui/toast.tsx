@@ -20,17 +20,21 @@ function ToastViewport() {
   const { toasts } = useToast()
   if (!toasts.length) return null
   return (
-    <div className="fixed bottom-4 right-4 z-[100] flex w-full max-w-sm flex-col gap-2">
+    <div
+      role="region"
+      aria-live="polite"
+      className="fixed right-4 bottom-4 z-[100] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2"
+    >
       {toasts.map((t) => (
         <div
           key={t.id}
           className={cn(
-            "pointer-events-auto rounded-lg border bg-card p-4 shadow-lg",
+            "pointer-events-auto rounded-xl border bg-popover px-4 py-3 text-popover-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.02),0_4px_8px_-2px_rgb(0_0_0/0.06),0_16px_32px_-8px_rgb(0_0_0/0.14)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_16px_40px_-8px_rgb(0_0_0/0.6)]",
           )}
         >
-          <div className="text-sm font-semibold">{t.title}</div>
+          <div className="text-[13px] leading-5 font-medium">{t.title}</div>
           {t.description ? (
-            <div className="text-sm text-muted-foreground">{t.description}</div>
+            <div className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{t.description}</div>
           ) : null}
         </div>
       ))}

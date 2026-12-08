@@ -1,12 +1,3 @@
-import {
-  CartesianGrid,
-  ComposedChart,
-  Bar,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { ServiceStatus } from "@/registry/overtrue/service-status";
 import { useSimulatedTelemetry } from "@/registry/overtrue/realtime-monitor";
 import { TaskChecklist } from "@/registry/overtrue/task-checklist";
@@ -19,35 +10,67 @@ import { workload, projectActivity } from "@/data/workspace/operations";
 import { useWorkData } from "../workspace/work-data";
 import { DeployPipeline } from "@/registry/overtrue/deploy-pipeline";
 import { ResourceProgress } from "@/registry/overtrue/resource-progress";
-import { MetricGroup } from "@/registry/overtrue/metric-group";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { revenue } from "@/data/workspace/studio";
 import {
-  revenueReport,
-  type RevenueGrouping,
-} from "@/data/workspace/revenue-report";
+  IconChecklist,
+  IconChevronRight,
+  IconCurrencyDollar,
+  IconFolder,
+  IconUsers,
+} from "@tabler/icons-react";
+import { KpiTile, KpiTileGroup } from "@/registry/overtrue/kpi-tile";
+// Used by Customers and Operations (data-insights polish).
+import { SegmentedControl } from "@/registry/overtrue/segmented-control";
+import {
+  IconActivityHeartbeat,
+  IconBriefcase,
+  IconClockHour4,
+  IconDatabase,
+  IconHeartHandshake,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconRocket,
+  IconTargetArrow,
+} from "@tabler/icons-react";
+import { PairedBarChart } from "@/registry/overtrue/paired-bar-chart";
+import { CategoryTicks } from "@/registry/overtrue/category-ticks";
+import { revenue } from "@/data/workspace/studio";
 import {
   Scene,
   SceneCard,
   Action,
   SearchField,
-  Metric,
   Pill,
   Progress,
   Person,
   Go,
-  FilterTabs,
   DownloadButton,
 } from "./shared";
+// Hours logged this month by discipline; Other folds in admin and internal time.
+const hoursByDiscipline = [
+  { id: "design", label: "Design", value: 173, color: "var(--color-chart-1)" },
+  { id: "engineering", label: "Engineering", value: 107, color: "var(--color-chart-4)" },
+  { id: "research", label: "Research", value: 58, color: "var(--color-chart-2)" },
+  { id: "success", label: "Client success", value: 41, color: "var(--color-chart-3)" },
+  { id: "other", label: "Other", value: 33 },
+];
+// Delivery cost runs at a steady share of booked work, a little higher in busy months.
+const revenueVsCost = revenue.map((month, index) => ({
+  label: month.label,
+  values: {
+    booked: month.value,
+    cost: Math.round((month.value * (0.52 + ((index * 7) % 5) * 0.025)) / 10) * 10,
+  },
+}));
+
 export default function Overview({
-  title = "Studio overview",
+  title = "Good morning, Chris",
   pageId = "index",
 }: {
   title?: string;
   pageId?: string;
 }) {
-  const [grouping, setGrouping] = useState<RevenueGrouping>("Monthly");
   const {
     tasks: work,
     approvals,
@@ -55,22 +78,39 @@ export default function Overview({
     projects,
     clients,
   } = useWorkData();
-  const report = revenueReport(grouping);
   const open = work.filter((task) => task.status !== "Complete");
   const pending = approvals.filter(
     (request) => request.status === "pending",
   ).length;
   const allocated = workload.reduce((sum, member) => sum + member.allocated, 0);
   const capacity = workload.reduce((sum, member) => sum + member.capacity, 0);
+  const september = revenue[8].value;
+  const august = revenue[7].value;
+  const booked = revenue.reduce((sum, month) => sum + month.value, 0);
+  const hours = hoursByDiscipline.reduce((sum, item) => sum + item.value, 0);
   return (
     <Scene
       id={pageId}
+      eyebrow="Monday, September 21"
       title={title}
-      description="The work that needs your attention, and the team moving it forward."
+      description="Here is how Acme Studio is tracking this week."
       actions={
-        <Go to="/wizard" primary>
-          New project
-        </Go>
+        <>
+          <DownloadButton
+            name="studio-overview-2026"
+            rows={[
+              ["Month", "Booked (USD)", "Delivery cost (USD)"],
+              ...revenueVsCost.map((month) => [
+                month.label,
+                String(month.values.booked),
+                String(month.values.cost),
+              ]),
+            ]}
+          />
+          <Go to="/wizard" primary>
+            New project
+          </Go>
+        </>
       }
     >
       <div className="scene-page-tabs">
@@ -85,30 +125,79 @@ export default function Overview({
         <Link to="/activity">Activity</Link>
         <span className="scene-tabs-context">September 21–25, 2026</span>
       </div>
-      <MetricGroup className="mb-6 scene-overview-metrics">
-        <Metric
+      <KpiTileGroup className="mb-5">
+        <KpiTile
+          label="September revenue"
+          value={"$" + september.toLocaleString("en-US")}
+          icon={<IconCurrencyDollar stroke={2} />}
+          tone="blue"
+          change={(september - august) / august}
+          note="Booked & planned · USD"
+          href="#/revenue"
+        />
+        <KpiTile
           label="Active projects"
           value={String(
             projects.filter((project) => project.status !== "Complete").length,
           )}
+          icon={<IconFolder stroke={2} />}
+          tone="violet"
+          delta="+1"
+          sentiment="positive"
           note={`${clients.length} client relationships`}
+          href="#/cards"
         />
-        <Metric
+        <KpiTile
           label="Open tasks"
           value={String(open.length)}
-          note={`${work.filter((task) => task.status === "In review").length} ready for review`}
+          icon={<IconChecklist stroke={2} />}
+          tone="amber"
+          delta={`${work.filter((task) => task.status === "In review").length} in review`}
+          sentiment="neutral"
+          note="Across every project"
+          href="#/tasks-list"
         />
-        <Metric
+        <KpiTile
           label="Team allocation"
           value={`${Math.round((allocated / capacity) * 100)}%`}
-          note={`${capacity - allocated} hours available this week`}
+          icon={<IconUsers stroke={2} />}
+          tone="teal"
+          delta={`${capacity - allocated}h free`}
+          sentiment="positive"
+          note="Across the core team this week"
+          href="#/users"
         />
-        <Metric
-          label="September revenue"
-          value={"$" + revenue[8].value.toLocaleString("en-US")}
-          note="Booked & planned · USD"
+      </KpiTileGroup>
+      <div className="scene-home-grid">
+        <PairedBarChart
+          className="scene-home-wide"
+          title="Revenue outlook"
+          description={`$${booked.toLocaleString("en-US")} booked and planned for 2026, against delivery cost.`}
+          actions={<Go to="/revenue">Report</Go>}
+          series={[
+            { key: "booked", label: "Booked revenue" },
+            { key: "cost", label: "Delivery cost" },
+          ]}
+          data={revenueVsCost}
+          valueFormatter={(value) =>
+            value >= 1000 ? `$${(value / 1000).toFixed(value % 1000 ? 1 : 0)}k` : `$${value}`
+          }
+          height={248}
         />
-      </MetricGroup>
+        <CategoryTicks
+          title="Where the hours went"
+          description="Logged time this month, by discipline."
+          total={`${hours} h`}
+          totalLabel="Logged in September"
+          items={hoursByDiscipline}
+          footer={
+            <Link to="/tracking" className="scene-ticks-footer">
+              Open timesheets
+              <IconChevronRight size={14} />
+            </Link>
+          }
+        />
+      </div>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           <ApprovalQueue
@@ -134,6 +223,7 @@ export default function Overview({
                   <tr>
                     <th>Project</th>
                     <th>Owner</th>
+                    <th>Status</th>
                     <th>Progress</th>
                     <th>Delivery</th>
                   </tr>
@@ -152,6 +242,9 @@ export default function Overview({
                           <Person name={project.owner} />
                         </td>
                         <td>
+                          <Pill>{project.status}</Pill>
+                        </td>
+                        <td>
                           <div className="scene-progress-cell">
                             <Progress value={project.progress} />
                             <small>{project.progress}%</small>
@@ -163,83 +256,6 @@ export default function Overview({
                   )}
                 </tbody>
               </table>
-            </div>
-          </SceneCard>
-          <SceneCard
-            title="Revenue outlook"
-            description="January–December 2026 · Booked & planned work"
-            action={
-              <div className="scene-report-actions">
-                <FilterTabs
-                  items={["Monthly", "Quarterly"]}
-                  value={grouping}
-                  onChange={(value) => setGrouping(value as RevenueGrouping)}
-                />
-                <DownloadButton
-                  name={`studio-revenue-2026-${grouping.toLowerCase()}`}
-                  rows={report.rows}
-                />
-              </div>
-            }
-          >
-            <div className="scene-chart-summary">
-              <strong>${report.total.toLocaleString("en-US")}</strong>
-              <span>booked & planned for 2026</span>
-            </div>
-            <div
-              className="showcase-revenue-chart"
-              role="img"
-              aria-label={`${grouping} booked and planned revenue for 2026: ${report.series.map((point) => `${point.label} $${point.value}`).join(", ")}`}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart
-                  data={report.series}
-                  margin={{ top: 15, right: 6, bottom: 0, left: -15 }}
-                >
-                  <CartesianGrid
-                    vertical={false}
-                    stroke="var(--scene-line)"
-                    strokeDasharray="3 3"
-                  />
-                  <XAxis
-                    dataKey="label"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 11, fill: "var(--scene-muted)" }}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tickFormatter={(value) => `$${value / 1000}k`}
-                    tick={{ fontSize: 11, fill: "var(--scene-muted)" }}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      background: "var(--scene-surface)",
-                      border: "1px solid var(--scene-line)",
-                      borderRadius: 8,
-                      color: "var(--scene-ink)",
-                      fontSize: 12,
-                    }}
-                    formatter={(value: number) => `$${value.toLocaleString()}`}
-                  />
-                  <Bar
-                    dataKey="value"
-                    name="Booked & planned"
-                    fill="var(--scene-accent)"
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={28}
-                    isAnimationActive={false}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="showcase-chart-legend">
-              <span>
-                <i />
-                Booked and planned revenue
-              </span>
-              <small>USD · September–December includes planned work</small>
             </div>
           </SceneCard>
         </div>
@@ -286,6 +302,7 @@ export function Customers() {
   return (
     <Scene
       id="client-overview"
+      eyebrow="Clients"
       title="Client relationships"
       description="The people behind the work, with a clear next step for every relationship."
       actions={
@@ -300,54 +317,84 @@ export function Customers() {
         <Link to="/invoice">Invoices</Link>
         <span className="scene-tabs-context">{clients.length} clients</span>
       </div>
-      <MetricGroup className="mb-6">
-        <Metric
+      <KpiTileGroup className="mb-5">
+        <KpiTile
           label="Client relationships"
           value={String(clients.length)}
-          note={`${clients.filter((client) => client.stage === "Partner").length} long-term partners`}
+          icon={<IconHeartHandshake stroke={2} />}
+          tone="violet"
+          delta={`${clients.filter((client) => client.stage === "Partner").length} partners`}
+          sentiment="positive"
+          note="Long-term relationships"
         />
-        <Metric
+        <KpiTile
           label="Contracted work"
           value={`$${value.toLocaleString("en-US")}`}
+          icon={<IconBriefcase stroke={2} />}
+          tone="blue"
+          change={0.124}
           note="Across current engagements"
         />
-        <Metric
+        <KpiTile
           label="Average engagement"
           value={`$${Math.round(value / (clients.length || 1)).toLocaleString("en-US")}`}
+          icon={<IconTargetArrow stroke={2} />}
+          tone="teal"
+          change={0.046}
           note="Agreed project budgets"
         />
-        <Metric
+        <KpiTile
           label="In the pipeline"
           value={String(
             clients.filter((client) =>
               ["Prospect", "Onboarding"].includes(client.stage),
             ).length,
           )}
+          icon={<IconRocket stroke={2} />}
+          tone="amber"
+          delta="1 onboarding"
+          sentiment="neutral"
           note="Prospects & onboarding"
         />
-      </MetricGroup>
+      </KpiTileGroup>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
-          <div className="scene-toolbar">
-            <FilterTabs
-              items={["All clients", "Active", "Partner", "Prospect"]}
-              value={stage}
-              onChange={setStage}
-            />
-            <SearchField
-              value={query}
-              onChange={setQuery}
-              placeholder="Find a client…"
-            />
-          </div>
-          <SceneCard className="scene-table-card">
+          <section className="di-grid-card" aria-label="Client directory">
+            <div className="di-grid-toolbar">
+              <SegmentedControl
+                aria-label="Filter by stage"
+                value={stage}
+                onValueChange={setStage}
+                options={["All clients", "Active", "Partner", "Prospect"].map(
+                  (item) => ({
+                    value: item,
+                    label: (
+                      <>
+                        {item === "All clients" ? "All" : item}
+                        <span className="di-seg-count">
+                          {item === "All clients"
+                            ? clients.length
+                            : clients.filter((client) => client.stage === item)
+                                .length}
+                        </span>
+                      </>
+                    ),
+                  }),
+                )}
+              />
+              <SearchField
+                value={query}
+                onChange={setQuery}
+                placeholder="Find a client…"
+              />
+            </div>
             <div
               className="scene-table-wrap"
               tabIndex={0}
               role="region"
               aria-label="Client directory"
             >
-              <table className="scene-table">
+              <table className="scene-table di-grid di-client-grid">
                 <thead>
                   <tr>
                     <th>Client</th>
@@ -360,12 +407,24 @@ export function Customers() {
                   {shown.map((client) => (
                     <tr key={client.id}>
                       <td>
-                        <Link
-                          to={`/datatables?q=${encodeURIComponent(client.name)}`}
-                        >
-                          <strong>{client.name}</strong>
-                        </Link>
-                        <small>{client.email}</small>
+                        <span className="di-client-cell">
+                          <span className="di-client-mark" aria-hidden="true">
+                            {client.name
+                              .split(" ")
+                              .map((word) => word[0])
+                              .join("")
+                              .slice(0, 2)
+                              .toUpperCase()}
+                          </span>
+                          <span>
+                            <Link
+                              to={`/datatables?q=${encodeURIComponent(client.name)}`}
+                            >
+                              <strong>{client.name}</strong>
+                            </Link>
+                            <small>{client.email}</small>
+                          </span>
+                        </span>
                       </td>
                       <td>
                         <Person name={client.contact} />
@@ -374,20 +433,41 @@ export function Customers() {
                         <Pill>{client.stage}</Pill>
                       </td>
                       <td className="scene-number">
-                        ${client.value.toLocaleString("en-US")}
+                        <span className="di-value-cell">
+                          ${client.value.toLocaleString("en-US")}
+                          <i aria-hidden="true">
+                            <b
+                              style={{
+                                width: `${(client.value / Math.max(...clients.map((item) => item.value), 1)) * 100}%`,
+                              }}
+                            />
+                          </i>
+                        </span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               {!shown.length && (
-                <p className="scene-empty">No clients in this view.</p>
+                <p className="scene-empty di-empty-row">No clients in this view.</p>
               )}
             </div>
-            <div className="scene-table-summary">
-              {shown.length} of {clients.length} relationships
-            </div>
-          </SceneCard>
+            <footer className="di-grid-footer">
+              <span>
+                Showing <strong>{shown.length}</strong> of {clients.length}{" "}
+                relationships
+              </span>
+              <span>
+                Value in view{" "}
+                <strong>
+                  $
+                  {shown
+                    .reduce((sum, client) => sum + client.value, 0)
+                    .toLocaleString("en-US")}
+                </strong>
+              </span>
+            </footer>
+          </section>
         </div>
         <aside className="scene-product-aside">
           <TaskChecklist
@@ -443,6 +523,7 @@ export function Operations() {
   return (
     <Scene
       id="operations-overview"
+      eyebrow="Workspace"
       title="Operations"
       description="Service health, recent deployments, and resource usage."
       actions={<Go to="/logs">Open event log</Go>}
@@ -454,30 +535,58 @@ export function Operations() {
         <Link to="/ai-usage">AI usage</Link>
         <span className="scene-tabs-context">Sample environment</span>
       </div>
-      <MetricGroup className="mb-6">
-        <Metric label="Availability" value="99.98%" note="Last 30 days" />
-        <Metric
+      <KpiTileGroup className="mb-5">
+        <KpiTile
+          label="Availability"
+          value="99.98%"
+          icon={<IconActivityHeartbeat stroke={2} />}
+          tone="teal"
+          delta="SLO 99.9%"
+          sentiment="positive"
+          note="Last 30 days"
+          href="#/uptime"
+        />
+        <KpiTile
           label="Completed builds"
           value="248"
+          icon={<IconRocket stroke={2} />}
+          tone="violet"
+          change={0.18}
           note="Across all projects this month"
         />
-        <Metric
+        <KpiTile
           label="Median response"
           value="142 ms"
+          icon={<IconClockHour4 stroke={2} />}
+          tone="blue"
+          change={-0.064}
+          invert
           note="Workspace API · 24 hours"
         />
-        <Metric
+        <KpiTile
           label="Storage used"
           value="42.8 GB"
-          note="100 GB available on this plan"
+          icon={<IconDatabase stroke={2} />}
+          tone="amber"
+          delta="43%"
+          sentiment="positive"
+          note="of 100 GB on this plan"
         />
-      </MetricGroup>
+      </KpiTileGroup>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           <div className="scene-telemetry-panel">
-            <div className="scene-toolbar">
-              <span>Workspace API · Simulated telemetry</span>
+            <div className="scene-toolbar di-telemetry-bar">
+              <span className="di-live" data-paused={paused || undefined}>
+                <i aria-hidden="true" />
+                Workspace API · Simulated telemetry
+              </span>
               <Action onClick={() => setPaused(!paused)}>
+                {paused ? (
+                  <IconPlayerPlay size={15} />
+                ) : (
+                  <IconPlayerPause size={15} />
+                )}
                 {paused ? "Resume stream" : "Pause stream"}
               </Action>
             </div>
@@ -494,10 +603,15 @@ export function Operations() {
           <ServiceStatus
             title="Service health"
             actions={
-              <FilterTabs
-                items={["All regions", "Europe", "Asia"]}
+              <SegmentedControl
+                aria-label="Region"
+                size="sm"
                 value={region}
-                onChange={setRegion}
+                onValueChange={setRegion}
+                options={["All regions", "Europe", "Asia"].map((item) => ({
+                  value: item,
+                  label: item,
+                }))}
               />
             }
             services={services.map((service, index) => ({

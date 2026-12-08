@@ -36,6 +36,24 @@ import stackedAreaChart from "./live-catalog/stacked-area-chart.ts";
 import experimentResult from "./live-catalog/experiment-result.ts";
 import dateRangePicker from "./live-catalog/date-range-picker.ts";
 import filterBar from "./live-catalog/filter-bar.ts";
+import kpiTile from "./live-catalog/kpi-tile.ts";
+import pairedBarChart from "./live-catalog/paired-bar-chart.ts";
+import categoryTicks from "./live-catalog/category-ticks.ts";
+import agentTimeline from "./live-catalog/agent-timeline.ts";
+import contextWindow from "./live-catalog/context-window.ts";
+import inferenceStats from "./live-catalog/inference-stats.ts";
+import runSteps from "./live-catalog/run-steps.ts";
+import financeOverview from "./live-catalog/finance-overview.ts";
+import agentRun from "./live-catalog/agent-run.ts";
+import spendingAnalysis from "./live-catalog/spending-analysis.ts";
+import cashForecast from "./live-catalog/cash-forecast.ts";
+import budgetTracker from "./live-catalog/budget-tracker.ts";
+import goalProgress from "./live-catalog/goal-progress.ts";
+import accountBalances from "./live-catalog/account-balances.ts";
+import recurringPayments from "./live-catalog/recurring-payments.ts";
+import helpCenter from "./live-catalog/help-center.ts";
+import segmentedControl from "./live-catalog/segmented-control.ts";
+import statRow from "./live-catalog/stat-row.ts";
 
 export const liveCatalog = [
   numberTicker,
@@ -74,4 +92,22 @@ export const liveCatalog = [
   experimentResult,
   dateRangePicker,
   filterBar,
+  kpiTile,
+  pairedBarChart,
+  categoryTicks,
+  agentTimeline,
+  contextWindow,
+  inferenceStats,
+  runSteps,
+  financeOverview,
+  agentRun,
+  spendingAnalysis,
+  cashForecast,
+  budgetTracker,
+  goalProgress,
+  accountBalances,
+  recurringPayments,
+  helpCenter,
+  segmentedControl,
+  statRow,
 ] as const;

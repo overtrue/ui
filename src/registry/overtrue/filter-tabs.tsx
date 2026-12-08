@@ -94,7 +94,7 @@ export function FilterTabs<T extends string>({
       role="group"
       aria-label={label}
       className={cn(
-        "group/filters relative isolate flex flex-wrap items-center gap-1",
+        "group/filters relative isolate inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-xl bg-muted/80 p-[3px] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-border)_60%,transparent)] dark:bg-white/[0.04]",
         className,
       )}
     >
@@ -103,7 +103,7 @@ export function FilterTabs<T extends string>({
           aria-hidden="true"
           data-slot="filter-tabs-indicator"
           className={cn(
-            "pointer-events-none absolute top-0 left-0 -z-10 rounded-lg bg-primary/10 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_22%,transparent)] dark:bg-primary/15",
+            "pointer-events-none absolute top-0 left-0 -z-10 rounded-[9px] bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_color-mix(in_oklab,var(--color-border)_70%,transparent)] dark:bg-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]",
             glide &&
               "transition-[translate,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           )}
@@ -126,10 +126,10 @@ export function FilterTabs<T extends string>({
             aria-pressed={selected}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              "h-8 gap-2 rounded-lg border-0 px-3 text-xs font-medium shadow-none transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-primary/30 motion-reduce:transition-none",
+              "h-7 gap-1.5 rounded-[9px] border-0 px-3 text-[13px] font-medium shadow-none transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-primary/30 motion-reduce:transition-none",
               selected
-                ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/15 dark:hover:bg-primary/20 group-data-[indicator]/filters:bg-transparent group-data-[indicator]/filters:hover:bg-transparent dark:group-data-[indicator]/filters:bg-transparent dark:group-data-[indicator]/filters:hover:bg-transparent"
-                : "text-muted-foreground hover:bg-muted/70 hover:text-foreground dark:hover:bg-muted/50",
+                ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)] hover:bg-card hover:text-foreground dark:bg-white/10 dark:hover:bg-white/10 group-data-[indicator]/filters:shadow-none group-data-[indicator]/filters:bg-transparent group-data-[indicator]/filters:hover:bg-transparent dark:group-data-[indicator]/filters:bg-transparent dark:group-data-[indicator]/filters:hover:bg-transparent"
+                : "text-muted-foreground hover:bg-transparent hover:text-foreground dark:hover:bg-transparent",
             )}
           >
             {item.label}
@@ -139,8 +139,8 @@ export function FilterTabs<T extends string>({
                 className={cn(
                   "-me-1 min-w-5 rounded-full px-1.5 text-center text-[11px] leading-[18px] font-medium tabular-nums transition-colors duration-150 motion-reduce:transition-none",
                   selected
-                    ? "bg-primary/15 text-primary dark:bg-primary/20"
-                    : "bg-muted text-muted-foreground dark:bg-muted/70",
+                    ? "bg-foreground/[0.07] text-foreground dark:bg-white/10"
+                    : "bg-foreground/[0.05] text-muted-foreground dark:bg-white/[0.06]",
                 )}
               >
                 {item.count}

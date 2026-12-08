@@ -49,18 +49,18 @@ function IntegrationRow({
   }
 
   return (
-    <li className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-3 gap-y-3 py-5 sm:grid-cols-[2.25rem_minmax(0,1fr)_auto]">
+    <li className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-3 gap-y-3 py-4 sm:grid-cols-[2.25rem_minmax(0,1fr)_auto]">
       <span
         aria-hidden="true"
-        className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground [&_svg]:size-5"
+        className="flex size-9 items-center justify-center rounded-lg bg-muted/60 text-foreground ring-1 ring-border ring-inset [&_svg]:size-[18px]"
       >
         {icon ?? <IconPlug />}
       </span>
       <div className="min-w-0">
-        <p className="m-0 text-sm font-medium leading-5 [overflow-wrap:anywhere]">
+        <p className="m-0 text-[13px] font-medium leading-5 [overflow-wrap:anywhere]">
           {name}
         </p>
-        <p className="m-0 mt-1 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+        <p className="m-0 mt-0.5 text-[12.5px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
           {description}
         </p>
         <div
@@ -88,7 +88,7 @@ function IntegrationRow({
           type="button"
           size="sm"
           variant="outline"
-          className="col-start-2 w-fit shadow-none sm:col-start-3"
+          className="col-start-2 w-fit sm:col-start-3"
           aria-label={`${action} ${name}`}
           aria-busy={pending}
           disabled={pending}
@@ -121,7 +121,7 @@ export function IntegrationList({
       title={
         <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span>Integrations</span>
-          <span className="text-xs font-normal text-muted-foreground">
+          <span className="text-xs font-normal text-muted-foreground tabular-nums">
             {connectedCount} connected
           </span>
         </span>
@@ -131,7 +131,7 @@ export function IntegrationList({
       contentClassName="p-0"
     >
       {integrations.length ? (
-        <ul className="m-0 list-none divide-y divide-border px-5">
+        <ul className="m-0 list-none divide-y divide-border px-5 pb-1">
           {integrations.map((integration) => (
             <IntegrationRow
               key={integration.id}

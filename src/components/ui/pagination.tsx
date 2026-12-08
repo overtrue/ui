@@ -57,9 +57,9 @@ function Pagination({
               aria-label="First page"
               disabled={page <= 1}
               onClick={() => onPageChange?.(1)}
-              className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-transparent px-1.5 text-[#374151] hover:bg-[#f3f4f6] disabled:opacity-40"
+              className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-transparent px-1.5 text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/[0.07]"
             >
-              <IconChevronsLeft className="h-4 w-4" />
+              <IconChevronsLeft className="size-4" stroke={1.75} />
             </button>
           </li>
         ) : null}
@@ -69,14 +69,14 @@ function Pagination({
             aria-label="Previous page"
             disabled={page <= 1}
             onClick={() => onPageChange?.(Math.max(1, page - 1))}
-            className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-transparent px-1.5 text-[#374151] hover:bg-[#f3f4f6] disabled:opacity-40"
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-transparent px-1.5 text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/[0.07]"
           >
-            <IconChevronLeft className="h-4 w-4" />
+            <IconChevronLeft className="size-4" stroke={1.75} />
           </button>
         </li>
         {items.map((item, idx) =>
           item === "…" ? (
-            <li key={`e-${idx}`} className="px-1 text-sm text-[#6b7280]">
+            <li key={`e-${idx}`} className="px-1 text-[13px] text-muted-foreground">
               …
             </li>
           ) : (
@@ -86,10 +86,10 @@ function Pagination({
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => onPageChange?.(item)}
                 className={cn(
-                  "inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-sm font-medium",
+                  "inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-[13px] font-medium tabular-nums outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/20",
                   item === page
-                    ? "border-transparent bg-[#066fd1] text-[#f9fafb]"
-                    : "border-transparent bg-transparent text-[#374151] hover:bg-[#f3f4f6]",
+                    ? "border-border bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:bg-white/[0.08] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]"
+                    : "border-transparent bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.07]",
                 )}
               >
                 {item}
@@ -103,9 +103,9 @@ function Pagination({
             aria-label="Next page"
             disabled={page >= pageCount}
             onClick={() => onPageChange?.(Math.min(pageCount, page + 1))}
-            className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-transparent px-1.5 text-[#374151] hover:bg-[#f3f4f6] disabled:opacity-40"
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-transparent px-1.5 text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/[0.07]"
           >
-            <IconChevronRight className="h-4 w-4" />
+            <IconChevronRight className="size-4" stroke={1.75} />
           </button>
         </li>
         {showEdges ? (
@@ -115,9 +115,9 @@ function Pagination({
               aria-label="Last page"
               disabled={page >= pageCount}
               onClick={() => onPageChange?.(pageCount)}
-              className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-transparent px-1.5 text-[#374151] hover:bg-[#f3f4f6] disabled:opacity-40"
+              className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-transparent px-1.5 text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/[0.07]"
             >
-              <IconChevronsRight className="h-4 w-4" />
+              <IconChevronsRight className="size-4" stroke={1.75} />
             </button>
           </li>
         ) : null}

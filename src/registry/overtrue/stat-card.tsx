@@ -86,20 +86,20 @@ export function StatCard({
       data-trend={trend}
       data-tone={tone}
       className={cn(
-        "min-w-0 gap-0 rounded-2xl border border-border/70 bg-card py-0 text-card-foreground ring-0 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.10)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.5)]",
+        "min-w-0 gap-0 rounded-2xl border bg-card py-0 text-card-foreground ring-0 shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]",
         className,
       )}
     >
       <CardContent className="p-5">
         <p
           data-slot="stat-card-title"
-          className="flex min-h-7 items-center justify-between gap-3 text-sm leading-5 font-medium text-muted-foreground"
+          className="flex min-h-7 items-center justify-between gap-3 text-[13px] leading-5 font-medium text-muted-foreground"
         >
           {title}
           {icon && (
             <span
               aria-hidden="true"
-              className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted/60 text-muted-foreground ring-1 ring-border/60 ring-inset [&>svg]:size-4"
+              className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border/70 ring-inset [&>svg]:size-4 [&>svg]:stroke-[1.75]"
             >
               {icon}
             </span>
@@ -107,7 +107,7 @@ export function StatCard({
         </p>
         <p
           data-slot="stat-card-value"
-          className="mt-2 text-3xl leading-9 font-semibold tracking-[-0.035em] wrap-anywhere text-card-foreground tabular-nums"
+          className="mt-2 text-[28px] leading-9 font-medium tracking-[-0.03em] wrap-anywhere text-card-foreground tabular-nums"
         >
           {typeset(
             typeof value === "number" ? value.toLocaleString("en-US") : value,

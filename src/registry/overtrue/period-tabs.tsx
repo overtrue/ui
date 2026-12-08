@@ -66,7 +66,7 @@ interface IndicatorRect {
 
 // The raised pill shared by the static active tab and the sliding indicator.
 const pill =
-  "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:bg-foreground/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_1px_2px_rgb(0_0_0/0.5),0_6px_18px_-10px_color-mix(in_oklab,var(--color-primary)_70%,transparent)]";
+  "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.03)] dark:bg-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.4)]";
 
 /** Small segmented control for switching a chart's time range. */
 function PeriodTabs({
@@ -142,9 +142,9 @@ function PeriodTabs({
         <TabsList
           data-animated={animated || undefined}
           className={cn(
-            "relative isolate h-9 gap-0.5 rounded-xl bg-muted/60 p-1 text-muted-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-border)_70%,transparent)] dark:bg-muted/40",
+            "relative isolate h-9 gap-0.5 rounded-xl bg-muted p-1 text-muted-foreground dark:bg-muted/70",
             size === "sm" &&
-              "h-8 rounded-[10px] p-1 group-data-[orientation=horizontal]/tabs:h-8",
+              "h-8 rounded-[11px] p-[3px] group-data-[orientation=horizontal]/tabs:h-8",
           )}
         >
           {animated && rect ? (
@@ -153,7 +153,7 @@ function PeriodTabs({
               data-slot="period-tabs-indicator"
               className={cn(
                 "pointer-events-none absolute top-0 left-0 -z-10",
-                size === "sm" ? "rounded-md" : "rounded-lg",
+                size === "sm" ? "rounded-[8px]" : "rounded-lg",
                 pill,
                 glide &&
                   "transition-[translate,width,height] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
@@ -170,13 +170,13 @@ function PeriodTabs({
               key={option.value}
               value={option.value}
               className={cn(
-                "h-7 rounded-lg border-0 px-3 text-[13px] font-medium text-muted-foreground tabular-nums transition-[color,background-color,box-shadow] duration-150 hover:text-foreground focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-primary/30 motion-reduce:transition-none data-[state=active]:text-foreground",
-                size === "sm" && "h-6 rounded-md px-2.5 text-xs",
+                "h-7 rounded-lg border-0 px-3 text-[13px] font-medium text-muted-foreground tabular-nums transition-[color,background-color,box-shadow] duration-150 ease-out hover:text-foreground focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-primary/30 motion-reduce:transition-none data-[state=active]:text-foreground",
+                size === "sm" && "h-[26px] rounded-[8px] px-2.5 text-xs",
                 animated
                   ? "data-[state=active]:bg-transparent data-[state=active]:shadow-none group-data-[variant=default]/tabs-list:data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent"
                   : cn(
-                      "data-[state=active]:bg-card data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)]",
-                      "dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-foreground/10 dark:data-[state=active]:shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_1px_2px_rgb(0_0_0/0.5),0_6px_18px_-10px_color-mix(in_oklab,var(--color-primary)_70%,transparent)]",
+                      "data-[state=active]:bg-card data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.03)]",
+                      "dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-white/10 dark:data-[state=active]:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.4)]",
                     ),
               )}
             >

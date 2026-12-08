@@ -97,7 +97,7 @@ function BarList({
           <div
             key={item.key ?? item.name}
             data-slot="bar-list-row"
-            className="group/row flex items-center gap-3 text-sm"
+            className="group/row flex items-center gap-3 text-[13px]"
           >
             <div className="relative flex h-8 min-w-0 flex-1 items-center rounded-md transition-colors duration-150 group-hover/row:bg-foreground/[0.035] motion-reduce:transition-none">
               <div
@@ -127,7 +127,7 @@ function BarList({
                 )}
               >
                 {item.icon ? (
-                  <span className="text-muted-foreground shrink-0 [&>svg]:size-4">
+                  <span className="text-muted-foreground shrink-0 [&>svg]:size-4 [&>svg]:stroke-[1.75]">
                     {item.icon}
                   </span>
                 ) : null}

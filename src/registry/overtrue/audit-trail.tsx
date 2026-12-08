@@ -55,7 +55,15 @@ export function AuditTrail({
                   className="absolute start-[15px] top-9 bottom-1 w-px bg-border"
                 />
               )}
-              <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card text-muted-foreground">
+              <span className={cn(
+                  "relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-card text-muted-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
+                  !event.image &&
+                    event.outcome === "success" &&
+                    "border-transparent bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300",
+                  !event.image &&
+                    event.outcome === "warning" &&
+                    "border-transparent bg-amber-500/10 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300",
+                )}>
                 {event.image ? (
                   <img
                     src={event.image}
@@ -63,12 +71,12 @@ export function AuditTrail({
                     className="size-full object-cover"
                   />
                 ) : (
-                  <Icon size={15} stroke={1.5} aria-hidden="true" />
+                  <Icon size={15} stroke={1.75} aria-hidden="true" />
                 )}
               </span>
               <div className="min-w-0 flex-1 pt-0.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p className="m-0 text-sm leading-5 [overflow-wrap:anywhere]">
+                  <p className="m-0 text-[13px] leading-5 [overflow-wrap:anywhere]">
                     <strong className="font-medium">{event.actor}</strong>{" "}
                     <span className="text-muted-foreground">
                       {event.action}
@@ -82,21 +90,21 @@ export function AuditTrail({
                   </p>
                   <time
                     dateTime={event.dateTime}
-                    className="shrink-0 text-[11px] text-muted-foreground"
+                    className="shrink-0 text-xs tabular-nums text-muted-foreground"
                   >
                     {event.time}
                   </time>
                 </div>
                 {event.context && (
-                  <div className="mt-1 text-xs leading-5 text-muted-foreground">
+                  <div className="mt-0.5 text-xs leading-5 text-muted-foreground">
                     {event.context}
                   </div>
                 )}
                 {event.changes?.length ? (
-                  <details className="group/audit mt-2 rounded-lg border border-border bg-card">
-                    <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 py-2 text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                  <details className="group/audit mt-2.5 rounded-xl border bg-muted/40">
+                    <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
                       <IconChevronRight
-                        className="size-3.5 transition-transform group-open/audit:rotate-90"
+                        className="size-3.5 transition-transform duration-150 ease-out group-open/audit:rotate-90 motion-reduce:transition-none"
                         aria-hidden="true"
                       />
                       {event.changes.length}{" "}
@@ -105,21 +113,23 @@ export function AuditTrail({
                     </summary>
                     <dl
                       aria-label={`Changes in ${event.id}`}
-                      className="m-0 border-t border-border px-3 py-1"
+                      className="m-0 border-t px-3 py-1"
                     >
                       {event.changes.map((change, changeIndex) => (
                         <div
                           key={`${id}-${index}-${changeIndex}`}
-                          className="grid gap-1 border-b border-border py-2 text-xs last:border-0 sm:grid-cols-[100px_minmax(0,1fr)]"
+                          className="grid gap-1 border-b py-2 text-xs last:border-0 sm:grid-cols-[100px_minmax(0,1fr)]"
                         >
-                          <dt className="font-medium">{change.field}</dt>
+                          <dt className="font-medium text-muted-foreground">{change.field}</dt>
                           <dd className="m-0 flex min-w-0 flex-wrap gap-x-2 gap-y-1 [overflow-wrap:anywhere]">
-                            <span className="text-muted-foreground line-through">
+                            <span className="text-muted-foreground line-through decoration-muted-foreground/50">
                               {change.before || "Empty"}
                             </span>
-                            <span aria-hidden="true">→</span>
+                            <span aria-hidden="true" className="text-muted-foreground">
+                              →
+                            </span>
                             <span className="sr-only">changed to</span>
-                            <span>{change.after || "Empty"}</span>
+                            <span className="font-medium">{change.after || "Empty"}</span>
                           </dd>
                         </div>
                       ))}

@@ -7,6 +7,25 @@ import { FileBrowser } from "@/registry/overtrue/file-browser";
 import { AuditTrail } from "@/registry/overtrue/audit-trail";
 import { projectActivity } from "@/data/workspace/operations";
 import { useWorkData } from "../workspace/work-data";
+import { KpiTile, KpiTileGroup } from "@/registry/overtrue/kpi-tile";
+import { Sparkline } from "@/registry/overtrue/sparkline";
+import { SegmentedControl } from "@/registry/overtrue/segmented-control";
+import { StatRow } from "@/registry/overtrue/stat-row";
+import {
+  IconActivityHeartbeat,
+  IconAlertTriangle,
+  IconArrowDown,
+  IconArrowUp,
+  IconArrowsSort,
+  IconCalendarDue,
+  IconChecklist,
+  IconChevronRight,
+  IconClock,
+  IconCurrencyDollar,
+  IconFolder,
+  IconProgress,
+  IconRefresh,
+} from "@tabler/icons-react";
 
 import {
   Scene,
@@ -18,14 +37,64 @@ import {
   Action,
   DownloadButton,
   Go,
-  FilterTabs,
 } from "./shared";
+type RegisterSortKey = "name" | "budget" | "due" | "progress";
+type RegisterSort = { key: RegisterSortKey; dir: "asc" | "desc" };
+const REPORT_DAY = Date.parse("Sep 21, 2026");
+/** Turns a short delivery date like "Sep 18" into a sortable timestamp; unscheduled work sorts last. */
+const dueTime = (due: string) => {
+  const time = Date.parse(`${due}, 2026`);
+  return Number.isNaN(time) ? Number.POSITIVE_INFINITY : time;
+};
+const money = (value: number) => "$" + value.toLocaleString("en-US");
+
+function SortHeader({
+  label,
+  column,
+  sort,
+  onSort,
+  numeric = false,
+}: {
+  label: string;
+  column: RegisterSortKey;
+  sort: RegisterSort;
+  onSort: (column: RegisterSortKey) => void;
+  numeric?: boolean;
+}) {
+  const active = sort.key === column;
+  const Icon = !active
+    ? IconArrowsSort
+    : sort.dir === "asc"
+      ? IconArrowUp
+      : IconArrowDown;
+  return (
+    <th
+      className={numeric ? "scene-number" : undefined}
+      aria-sort={
+        active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"
+      }
+    >
+      <button
+        type="button"
+        className="di-sort"
+        data-active={active || undefined}
+        onClick={() => onSort(column)}
+      >
+        {label}
+        <Icon aria-hidden="true" size={13} stroke={2} />
+      </button>
+    </th>
+  );
+}
+
 export function Records({ id = "datatables" }: { id?: string }) {
   const { projects } = useWorkData();
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get("q") ?? "");
-  const [sort, setSort] = useState(false);
+  const [sort, setSort] = useState<RegisterSort>({ key: "budget", dir: "asc" });
   const [status, setStatus] = useState("All projects");
+  const [selected, setSelected] = useState<string[]>([]);
+  const statuses = ["All projects", "In progress", "In review", "Complete"];
   const rows = projects
     .filter(
       (project) =>
@@ -34,26 +103,57 @@ export function Records({ id = "datatables" }: { id?: string }) {
           .toLowerCase()
           .includes(query.trim().toLowerCase()),
     )
-    .sort((a, b) => (sort ? b.budget - a.budget : a.budget - b.budget));
+    .sort((a, b) => {
+      const order =
+        sort.key === "name"
+          ? a.name.localeCompare(b.name)
+          : sort.key === "due"
+            ? dueTime(a.due) - dueTime(b.due)
+            : a[sort.key] - b[sort.key];
+      return sort.dir === "asc" ? order : -order;
+    });
+  const onSort = (key: RegisterSortKey) =>
+    setSort((current) =>
+      current.key === key
+        ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: "asc" },
+    );
+  const contracted = projects.reduce((sum, project) => sum + project.budget, 0);
+  const active = projects.filter((project) => project.status !== "Complete");
+  const nextDelivery = [...active].sort(
+    (a, b) => dueTime(a.due) - dueTime(b.due),
+  )[0];
+  const averageProgress = Math.round(
+    active.reduce((sum, project) => sum + project.progress, 0) /
+      (active.length || 1),
+  );
+  const visibleIds = rows.map((project) => project.id);
+  const selectedRows = rows.filter((project) => selected.includes(project.id));
+  const allSelected =
+    rows.length > 0 && rows.every((project) => selected.includes(project.id));
+  const csv = (list: typeof rows) => [
+    ["Project", "Client", "Budget", "Status", "Delivery"],
+    ...list.map((project) => [
+      project.name,
+      project.client,
+      String(project.budget),
+      project.status,
+      project.due,
+    ]),
+  ];
   return (
     <Scene
       id={id}
+      eyebrow="Projects"
       title="Project register"
       description="Agreed budgets, accountable owners, and upcoming delivery dates."
       actions={
-        <DownloadButton
-          name="project-register"
-          rows={[
-            ["Project", "Client", "Budget", "Status", "Delivery"],
-            ...rows.map((project) => [
-              project.name,
-              project.client,
-              String(project.budget),
-              project.status,
-              project.due,
-            ]),
-          ]}
-        />
+        <>
+          <DownloadButton name="project-register" rows={csv(rows)} />
+          <Go to="/wizard" primary>
+            New project
+          </Go>
+        </>
       }
     >
       <div className="scene-page-tabs">
@@ -64,75 +164,212 @@ export function Records({ id = "datatables" }: { id?: string }) {
           {projects.length} engagements
         </span>
       </div>
-      <div className="scene-toolbar">
-        <FilterTabs
-          items={["All projects", "In progress", "In review", "Complete"]}
-          value={status}
-          onChange={setStatus}
+      <KpiTileGroup className="mb-5">
+        <KpiTile
+          label="Contracted budget"
+          value={money(contracted)}
+          icon={<IconCurrencyDollar stroke={2} />}
+          tone="blue"
+          change={0.124}
+          note="vs. last quarter"
         />
-        <SearchField
-          value={query}
-          onChange={setQuery}
-          placeholder="Search projects or clients…"
+        <KpiTile
+          label="In delivery"
+          value={String(
+            projects.filter((project) => project.status === "In progress")
+              .length,
+          )}
+          icon={<IconFolder stroke={2} />}
+          tone="violet"
+          delta={`${projects.filter((project) => project.status === "In review").length} in review`}
+          sentiment="neutral"
+          note="Awaiting client sign-off"
         />
-      </div>
-      <SceneCard className="scene-table-card">
+        <KpiTile
+          label="Average progress"
+          value={`${averageProgress}%`}
+          icon={<IconProgress stroke={2} />}
+          tone="teal"
+          delta={`${active.length} active`}
+          sentiment="positive"
+          note="Open engagements only"
+        />
+        <KpiTile
+          label="Next delivery"
+          value={nextDelivery?.due ?? "—"}
+          icon={<IconCalendarDue stroke={2} />}
+          tone="amber"
+          delta={
+            nextDelivery
+              ? `${Math.round((dueTime(nextDelivery.due) - REPORT_DAY) / 86400000)} days`
+              : undefined
+          }
+          sentiment="neutral"
+          note={nextDelivery?.name}
+        />
+      </KpiTileGroup>
+      <section className="di-grid-card" aria-label="Project register">
+        <div className="di-grid-toolbar">
+          {selected.length > 0 ? (
+            <div className="di-grid-bulk" role="status">
+              <strong>{selected.length} selected</strong>
+              <span>
+                {money(
+                  selectedRows.reduce(
+                    (sum, project) => sum + project.budget,
+                    0,
+                  ),
+                )}{" "}
+                in budget
+              </span>
+              <DownloadButton
+                name="project-register-selection"
+                rows={csv(selectedRows)}
+              />
+              <Action onClick={() => setSelected([])}>Clear</Action>
+            </div>
+          ) : (
+            <SegmentedControl
+              aria-label="Filter by status"
+              value={status}
+              onValueChange={setStatus}
+              options={statuses.map((value) => ({
+                value,
+                label: (
+                  <>
+                    {value === "All projects" ? "All" : value}
+                    <span className="di-seg-count">
+                      {value === "All projects"
+                        ? projects.length
+                        : projects.filter((project) => project.status === value)
+                            .length}
+                    </span>
+                  </>
+                ),
+              }))}
+            />
+          )}
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder="Search projects or clients…"
+          />
+        </div>
         <div
           className="scene-table-wrap"
           tabIndex={0}
           role="region"
           aria-label="Project register, scroll to see all columns"
         >
-          <table className="scene-table">
+          <table className="scene-table di-grid">
             <thead>
               <tr>
-                <th>Project</th>
+                <th className="di-check">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all projects in this view"
+                    checked={allSelected}
+                    ref={(node) => {
+                      if (node)
+                        node.indeterminate =
+                          !allSelected && selectedRows.length > 0;
+                    }}
+                    onChange={(event) =>
+                      setSelected(event.target.checked ? visibleIds : [])
+                    }
+                  />
+                </th>
+                <SortHeader
+                  label="Project"
+                  column="name"
+                  sort={sort}
+                  onSort={onSort}
+                />
                 <th>Owner</th>
                 <th>Status</th>
-                <th
-                  className="scene-number"
-                  aria-sort={sort ? "descending" : "ascending"}
-                >
-                  <button
-                    className="scene-table-sort"
-                    onClick={() => setSort(!sort)}
-                  >
-                    Budget {sort ? "↓" : "↑"}
-                  </button>
+                <SortHeader
+                  label="Budget"
+                  column="budget"
+                  sort={sort}
+                  onSort={onSort}
+                  numeric
+                />
+                <SortHeader
+                  label="Delivery"
+                  column="due"
+                  sort={sort}
+                  onSort={onSort}
+                />
+                <SortHeader
+                  label="Progress"
+                  column="progress"
+                  sort={sort}
+                  onSort={onSort}
+                />
+                <th className="di-row-action">
+                  <span className="sr-only">Open</span>
                 </th>
-                <th>Delivery</th>
-                <th>Progress</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((project) => (
-                <tr key={project.id}>
-                  <td>
-                    <Link to={`/datagrid?project=${project.id}`}>
-                      <strong>{project.name}</strong>
-                    </Link>
-                    <small>
-                      {project.id} · {project.client}
-                    </small>
-                  </td>
-                  <td>
-                    <Person name={project.owner} />
-                  </td>
-                  <td>
-                    <Pill>{project.status}</Pill>
-                  </td>
-                  <td className="scene-number">
-                    ${project.budget.toLocaleString("en-US")}
-                  </td>
-                  <td>{project.due}</td>
-                  <td>
-                    <div className="scene-progress-cell">
-                      <Progress value={project.progress} />
-                      <small>{project.progress}%</small>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {rows.map((project) => {
+                const checked = selected.includes(project.id);
+                return (
+                  <tr key={project.id} data-selected={checked || undefined}>
+                    <td className="di-check">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${project.name}`}
+                        checked={checked}
+                        onChange={(event) =>
+                          setSelected((current) =>
+                            event.target.checked
+                              ? [...current, project.id]
+                              : current.filter((item) => item !== project.id),
+                          )
+                        }
+                      />
+                    </td>
+                    <td>
+                      <span className="di-project-cell">
+                        <img src={project.image} alt="" loading="lazy" />
+                        <span>
+                          <Link to={`/datagrid?project=${project.id}`}>
+                            <strong>{project.name}</strong>
+                          </Link>
+                          <small>
+                            {project.id} · {project.client}
+                          </small>
+                        </span>
+                      </span>
+                    </td>
+                    <td>
+                      <Person name={project.owner} />
+                    </td>
+                    <td>
+                      <Pill>{project.status}</Pill>
+                    </td>
+                    <td className="scene-number">{money(project.budget)}</td>
+                    <td>
+                      <span className="di-due">{project.due}</span>
+                    </td>
+                    <td>
+                      <div className="scene-progress-cell">
+                        <Progress value={project.progress} />
+                        <small>{project.progress}%</small>
+                      </div>
+                    </td>
+                    <td className="di-row-action">
+                      <Link
+                        to={`/datagrid?project=${project.id}`}
+                        aria-label={`Open ${project.name}`}
+                      >
+                        <IconChevronRight size={16} stroke={1.75} />
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
           {!rows.length && (
@@ -149,21 +386,30 @@ export function Records({ id = "datatables" }: { id?: string }) {
             </div>
           )}
         </div>
-        <div className="scene-table-summary" role="status">
+        <footer className="di-grid-footer" role="status">
           <span>
-            {rows.length} of {projects.length} projects
+            Showing <strong>{rows.length}</strong> of {projects.length} projects
           </span>
-          <span>
-            View budget{" "}
-            <strong>
-              $
-              {rows
-                .reduce((sum, project) => sum + project.budget, 0)
-                .toLocaleString("en-US")}
-            </strong>
-          </span>
-        </div>
-      </SceneCard>
+          <dl>
+            <div>
+              <dt>Budget in view</dt>
+              <dd>
+                {money(rows.reduce((sum, project) => sum + project.budget, 0))}
+              </dd>
+            </div>
+            <div>
+              <dt>Avg. progress</dt>
+              <dd>
+                {Math.round(
+                  rows.reduce((sum, project) => sum + project.progress, 0) /
+                    (rows.length || 1),
+                )}
+                %
+              </dd>
+            </div>
+          </dl>
+        </footer>
+      </section>
     </Scene>
   );
 }
@@ -229,11 +475,47 @@ export function ProjectDetails() {
       }
     />
   );
+  const doneCount = work.filter((task) => task.status === "Complete").length;
+  const daysLeft = Math.round((dueTime(project.due) - REPORT_DAY) / 86400000);
+  const phases = [
+    "Discovery",
+    "Design & delivery",
+    "Client review",
+    "Handover",
+  ];
+  const phase =
+    project.status === "Complete"
+      ? 4
+      : project.status === "In review"
+        ? 2
+        : project.status === "Planned"
+          ? 0
+          : 1;
+  const activity = projectActivity.filter(
+    (event) => event.actor === project.owner,
+  );
   return (
     <Scene
       id="datagrid"
+      eyebrow={project.id}
       title={project.name}
-      description={`${project.id} · ${project.client}`}
+      badge={<Pill>{project.status}</Pill>}
+      meta={
+        <>
+          <span>
+            <IconFolder size={15} stroke={1.75} />
+            {project.client}
+          </span>
+          <span>
+            <IconCalendarDue size={15} stroke={1.75} />
+            Due {project.due}
+          </span>
+          <span>
+            <IconChecklist size={15} stroke={1.75} />
+            {doneCount} of {work.length} deliverables
+          </span>
+        </>
+      }
       actions={
         <Go to={`/tasks-list?q=${encodeURIComponent(project.client)}`}>
           Open work queue
@@ -248,51 +530,67 @@ export function ProjectDetails() {
             onClick={() => setTab(label)}
           >
             {label}
+            {label === "Deliverables" && <small>{work.length}</small>}
+            {label === "Files" && <small>{files.length}</small>}
           </button>
         ))}
-        <span className="scene-tabs-context">
-          <Pill>{project.status}</Pill>
-        </span>
+        <span className="scene-tabs-context">Updated Sep 21, 2026</span>
       </div>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           {tab === "Overview" && (
             <>
-              <SceneCard title="Project brief">
+              <SceneCard
+                title="Project brief"
+                description={`${project.category} · Owned by ${project.owner}`}
+              >
                 <p className="scene-project-brief">
                   {project.brief ||
                     projectBriefs[project.id] ||
                     "The project has been created. Agree the scope with the team before starting delivery."}
                 </p>
-                <div className="scene-project-milestones">
-                  <div>
-                    <small>Current phase</small>
-                    <strong>
-                      {project.status === "Complete"
-                        ? "Delivered"
-                        : project.status === "In review"
-                          ? "Client review"
-                          : "Design & delivery"}
-                    </strong>
-                  </div>
-                  <div>
-                    <small>Next milestone</small>
-                    <strong>
-                      {project.due} ·{" "}
-                      {project.status === "Complete"
-                        ? "Final handover"
-                        : "Project review"}
-                    </strong>
-                  </div>
-                </div>
+                <ol className="di-phases" aria-label="Project phases">
+                  {phases.map((label, index) => (
+                    <li
+                      key={label}
+                      data-state={
+                        index < phase
+                          ? "done"
+                          : index === phase
+                            ? "current"
+                            : "upcoming"
+                      }
+                      aria-current={index === phase ? "step" : undefined}
+                    >
+                      <i aria-hidden="true" />
+                      <span>{label}</span>
+                      <small>
+                        {index < phase
+                          ? "Complete"
+                          : index === phase
+                            ? "In progress"
+                            : index === 3
+                              ? project.due
+                              : "Up next"}
+                      </small>
+                    </li>
+                  ))}
+                </ol>
               </SceneCard>
               {checklist}
-              <SceneCard title="Recent decisions">
-                <AuditTrail
-                  events={projectActivity.filter(
-                    (event) => event.actor === project.owner,
-                  )}
-                />
+              <SceneCard
+                title="Recent decisions"
+                action={
+                  <button
+                    type="button"
+                    className="di-link-button"
+                    onClick={() => setTab("Activity")}
+                  >
+                    View all
+                  </button>
+                }
+              >
+                <AuditTrail events={activity} />
               </SceneCard>
             </>
           )}
@@ -306,15 +604,43 @@ export function ProjectDetails() {
           )}
           {tab === "Activity" && (
             <SceneCard title="Project activity">
-              <AuditTrail
-                events={projectActivity.filter(
-                  (event) => event.actor === project.owner,
-                )}
-              />
+              <AuditTrail events={activity} />
             </SceneCard>
           )}
         </div>
         <aside className="scene-product-aside">
+          <SceneCard title="Delivery progress" className="di-progress-card">
+            <div className="di-progress-figure">
+              <strong>
+                {project.progress}
+                <span>%</span>
+              </strong>
+              <small>
+                {project.status === "Complete"
+                  ? "Delivered"
+                  : daysLeft >= 0
+                    ? `${daysLeft} days to delivery`
+                    : "Delivery date to be scheduled"}
+              </small>
+            </div>
+            <Progress value={project.progress} />
+            <StatRow
+              size="sm"
+              items={[
+                { label: "Budget", value: money(project.budget) },
+                {
+                  label: "Used",
+                  value: money(
+                    Math.round((project.budget * project.progress) / 100),
+                  ),
+                },
+                {
+                  label: "Deliverables",
+                  value: `${doneCount}/${work.length}`,
+                },
+              ]}
+            />
+          </SceneCard>
           <SceneCard title="Project details">
             <DetailList
               items={[
@@ -332,7 +658,7 @@ export function ProjectDetails() {
                 {
                   id: "budget",
                   label: "Budget",
-                  value: `$${project.budget.toLocaleString("en-US")}`,
+                  value: money(project.budget),
                 },
                 { id: "due", label: "Delivery", value: project.due + ", 2026" },
                 {
@@ -342,17 +668,6 @@ export function ProjectDetails() {
                 },
               ]}
             />
-          </SceneCard>
-          <SceneCard title="Delivery progress">
-            <div className="scene-big-number">
-              {project.progress}
-              <span>% complete</span>
-            </div>
-            <Progress value={project.progress} />
-            <p>
-              {work.filter((task) => task.status === "Complete").length} of{" "}
-              {work.length} tracked deliverables completed.
-            </p>
           </SceneCard>
         </aside>
       </div>
@@ -380,6 +695,27 @@ const events = [
   ["10:36:12", "INFO", "preview-builds", "Preview environment ready", "12.4 s"],
   ["10:35:08", "INFO", "asset-delivery", "Image variants generated", "326 ms"],
 ];
+const durationMs = (value: string) =>
+  value.endsWith(" s") ? parseFloat(value) * 1000 : parseFloat(value);
+const levelTone: Record<string, string> = {
+  INFO: "info",
+  WARN: "warning",
+  ERROR: "danger",
+};
+const eventNotes: Record<string, string> = {
+  ERROR:
+    "The request was deferred and a retry is scheduled. Check the next delivery event before taking action.",
+  WARN: "The build queue is nearing capacity. Review active jobs and worker availability.",
+  INFO: "The service completed the operation successfully.",
+};
+function LevelBadge({ level }: { level: string }) {
+  return (
+    <span className="di-level" data-tone={levelTone[level] ?? "info"}>
+      <i aria-hidden="true" />
+      {level}
+    </span>
+  );
+}
 export function EventLog() {
   const [filter, setFilter] = useState("All events");
   const [query, setQuery] = useState("");
@@ -389,11 +725,34 @@ export function EventLog() {
       (filter === "All events" || event[1] === filter) &&
       event.join(" ").toLowerCase().includes(query.toLowerCase()),
   );
+  const slowest = Math.max(...events.map((event) => durationMs(event[4])));
+  const sorted = events
+    .map((event) => durationMs(event[4]))
+    .sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)];
+  const count = (level: string) =>
+    events.filter((event) => event[1] === level).length;
   return (
     <Scene
       id="logs"
+      eyebrow="Operations"
       title="Event log"
-      description="September 21, 2026 · UTC · Sample service records"
+      description="Structured service events for the studio workspace."
+      meta={
+        <>
+          <span>
+            <IconCalendarDue size={15} stroke={1.75} />
+            September 21, 2026
+          </span>
+          <span>
+            <IconClock size={15} stroke={1.75} />
+            10:35–10:42 UTC
+          </span>
+          <span>
+            <IconActivityHeartbeat size={15} stroke={1.75} />4 services
+          </span>
+        </>
+      }
       actions={
         <DownloadButton
           name="workspace-events"
@@ -409,75 +768,164 @@ export function EventLog() {
           Availability
         </NavLink>
         <span aria-current="page">Event log</span>
+        <span className="scene-tabs-context">Sample service records</span>
       </nav>
-      <div className="scene-toolbar">
-        <FilterTabs
-          items={["All events", "INFO", "WARN", "ERROR"]}
-          value={filter}
-          onChange={setFilter}
-        />
-        <SearchField
-          value={query}
-          onChange={setQuery}
-          placeholder="Search events or services"
+      <div className="di-stat-card">
+        <StatRow
+          items={[
+            {
+              label: "Events",
+              value: String(events.length),
+              hint: "Last 7 minutes",
+            },
+            {
+              label: "Errors",
+              value: String(count("ERROR")),
+              delta: "1 retrying",
+              trend: "up",
+              positiveTrend: "down",
+            },
+            {
+              label: "Warnings",
+              value: String(count("WARN")),
+              hint: "preview-builds",
+            },
+            {
+              label: "Median duration",
+              value: String(median),
+              unit: "ms",
+              hint: "All services",
+            },
+            {
+              label: "Slowest",
+              value: String(slowest / 1000),
+              unit: "s",
+              hint: "Preview environment",
+            },
+          ]}
         />
       </div>
       <div className="scene-product-grid">
-        <SceneCard
-          title="Service events"
-          description={`${rows.length} matching records`}
-          className="scene-table-card"
-        >
+        <section className="di-grid-card" aria-label="Service events">
+          <div className="di-grid-toolbar">
+            <SegmentedControl
+              aria-label="Filter by level"
+              value={filter}
+              onValueChange={setFilter}
+              options={["All events", "INFO", "WARN", "ERROR"].map((value) => ({
+                value,
+                label: (
+                  <>
+                    {value === "All events" ? (
+                      "All"
+                    ) : (
+                      <i
+                        className="di-level-dot"
+                        data-tone={levelTone[value]}
+                        aria-hidden="true"
+                      />
+                    )}
+                    {value === "All events"
+                      ? ""
+                      : value.charAt(0) + value.slice(1).toLowerCase()}
+                    <span className="di-seg-count">
+                      {value === "All events" ? events.length : count(value)}
+                    </span>
+                  </>
+                ),
+              }))}
+            />
+            <SearchField
+              value={query}
+              onChange={setQuery}
+              placeholder="Search events or services"
+            />
+          </div>
           <div
             className="scene-table-wrap"
             tabIndex={0}
             role="region"
             aria-label="Scrollable records"
           >
-            <table className="scene-table">
+            <table className="scene-table di-grid di-log">
               <thead>
                 <tr>
                   <th>Time</th>
                   <th>Level</th>
                   <th>Event</th>
-                  <th>Duration</th>
+                  <th className="scene-number">Duration</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((event) => (
-                  <tr key={event[0]}>
-                    <td>
-                      <code>{event[0]}</code>
-                    </td>
-                    <td>
-                      <Pill>{event[1]}</Pill>
-                    </td>
-                    <td>
-                      <button
-                        className="scene-text-button"
-                        aria-pressed={selected[0] === event[0]}
-                        onClick={() => setSelected(event)}
-                      >
-                        {event[3]}
-                      </button>
-                      <small>{event[2]}</small>
-                    </td>
-                    <td>{event[4]}</td>
-                  </tr>
-                ))}
+                {rows.map((event) => {
+                  const ms = durationMs(event[4]);
+                  return (
+                    <tr
+                      key={event[0]}
+                      data-selected={selected[0] === event[0] || undefined}
+                      data-level={event[1]}
+                    >
+                      <td>
+                        <code>{event[0]}</code>
+                      </td>
+                      <td>
+                        <LevelBadge level={event[1]} />
+                      </td>
+                      <td>
+                        <button
+                          className="scene-text-button"
+                          aria-pressed={selected[0] === event[0]}
+                          onClick={() => setSelected(event)}
+                        >
+                          {event[3]}
+                        </button>
+                        <small>
+                          <code>{event[2]}</code>
+                        </small>
+                      </td>
+                      <td className="scene-number">
+                        <span className="di-duration">
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              width: `${Math.max(6, Math.sqrt(ms / slowest) * 100)}%`,
+                            }}
+                            data-slow={ms >= 1000 || undefined}
+                          />
+                          {event[4]}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
                 {!rows.length && (
                   <tr>
-                    <td colSpan={4}>No events match these filters.</td>
+                    <td colSpan={4} className="di-empty-row">
+                      No events match these filters.
+                    </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
-        </SceneCard>
+          <footer className="di-grid-footer">
+            <span>
+              Showing <strong>{rows.length}</strong> of {events.length} events
+            </span>
+            <span className="di-live">
+              <i aria-hidden="true" />
+              Retained for 30 days
+            </span>
+          </footer>
+        </section>
         <aside className="scene-product-aside">
-          <SceneCard title="Event details">
-            <Pill>{selected[1]}</Pill>
+          <SceneCard
+            title="Event details"
+            action={<LevelBadge level={selected[1]} />}
+            className="di-event-card"
+          >
             <h3>{selected[3]}</h3>
+            <p>{eventNotes[selected[1]] ?? eventNotes.INFO}</p>
             <DetailList
               items={[
                 { id: "service", label: "Service", value: selected[2] },
@@ -490,16 +938,34 @@ export function EventLog() {
                 { id: "level", label: "Level", value: selected[1] },
               ]}
             />
-            <p>
-              {selected[1] === "ERROR"
-                ? "The request was deferred and a retry is scheduled. Check the next delivery event before taking action."
-                : selected[1] === "WARN"
-                  ? "The build queue is nearing capacity. Review active jobs and worker availability."
-                  : "The service completed the operation successfully."}
-            </p>
+            <pre className="di-payload" aria-label="Event payload">
+              {`{
+  "service": "${selected[2]}",
+  "level": "${selected[1].toLowerCase()}",
+  "duration_ms": ${durationMs(selected[4])},
+  "region": "eu-west-2"
+}`}
+            </pre>
           </SceneCard>
           <SceneCard title="Related views">
-            <Go to="/tracking">Scheduled job history</Go>
+            <div className="di-related">
+              <Link to="/tracking">
+                <IconRefresh size={16} stroke={1.75} />
+                <span>
+                  <strong>Scheduled job history</strong>
+                  <small>Retries and cron runs</small>
+                </span>
+                <IconChevronRight size={15} stroke={1.75} />
+              </Link>
+              <Link to="/uptime">
+                <IconActivityHeartbeat size={16} stroke={1.75} />
+                <span>
+                  <strong>Service availability</strong>
+                  <small>Uptime over the last 30 days</small>
+                </span>
+                <IconChevronRight size={15} stroke={1.75} />
+              </Link>
+            </div>
           </SceneCard>
         </aside>
       </div>
@@ -508,16 +974,22 @@ export function EventLog() {
 }
 export function ServiceStatus({ id = "uptime" }: { id?: string }) {
   const [period, setPeriod] = useState("30 days");
+  const days = parseInt(period);
   return (
     <Scene
       id={id}
+      eyebrow="Operations"
       title={id === "uptime" ? "Service availability" : "Delivery history"}
       description="Current service state, uptime history, and incident notes."
       actions={
-        <FilterTabs
-          items={["7 days", "30 days", "90 days"]}
+        <SegmentedControl
+          aria-label="Reporting period"
           value={period}
-          onChange={setPeriod}
+          onValueChange={setPeriod}
+          options={["7 days", "30 days", "90 days"].map((value) => ({
+            value,
+            label: value,
+          }))}
         />
       }
     >
@@ -529,6 +1001,7 @@ export function ServiceStatus({ id = "uptime" }: { id?: string }) {
         <NavLink end to="/logs">
           Event log
         </NavLink>
+        <span className="scene-tabs-context">Illustrative records</span>
       </nav>
       <div className="scene-status-banner">
         <span className="scene-status-dot" />
@@ -538,10 +1011,47 @@ export function ServiceStatus({ id = "uptime" }: { id?: string }) {
         </div>
         <Pill>Healthy</Pill>
       </div>
+      <KpiTileGroup className="mb-5">
+        <KpiTile
+          label="Availability"
+          value={days >= 9 ? "99.99%" : "100%"}
+          icon={<IconActivityHeartbeat stroke={2} />}
+          tone="teal"
+          delta="SLO 99.9%"
+          sentiment="positive"
+          note={`Last ${period}`}
+        />
+        <KpiTile
+          label="Median response"
+          value="142 ms"
+          icon={<IconClock stroke={2} />}
+          tone="blue"
+          change={-0.064}
+          invert
+          note="Workspace API"
+        />
+        <KpiTile
+          label="Incidents"
+          value={days >= 9 ? "1" : "0"}
+          icon={<IconAlertTriangle stroke={2} />}
+          tone="amber"
+          delta={days >= 9 ? "Resolved" : "None"}
+          sentiment="positive"
+          note="Minor degradation only"
+        />
+        <KpiTile
+          label="Time to recover"
+          value="18 min"
+          icon={<IconRefresh stroke={2} />}
+          tone="violet"
+          delta="−7 min"
+          sentiment="positive"
+          note="vs. previous incident"
+        />
+      </KpiTileGroup>
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           <ServiceStatusBlock
-            className="mb-6"
             description={"Observed over the last " + period}
             services={[
               "Workspace & projects",
@@ -552,62 +1062,95 @@ export function ServiceStatus({ id = "uptime" }: { id?: string }) {
               id: name,
               name,
               status: "operational",
-              samples: Array.from({ length: parseInt(period) }, (_, j) => ({
+              samples: Array.from({ length: days }, (_, j) => ({
                 id: String(j),
-                label: `${parseInt(period) - j} days ago`,
-                status:
-                  i === 2 && j === parseInt(period) - 9
-                    ? "degraded"
-                    : "operational",
+                label: `${days - j} days ago`,
+                status: i === 2 && j === days - 9 ? "degraded" : "operational",
               })),
               startLabel: `${period} ago`,
-              endLabel: `Today · ${i === 2 && parseInt(period) >= 9 ? (100 - (18 / (parseInt(period) * 24 * 60)) * 100).toFixed(2) : "100"}%`,
+              endLabel: `Today · ${i === 2 && days >= 9 ? (100 - (18 / (days * 24 * 60)) * 100).toFixed(2) : "100"}%`,
             }))}
           />
-          <SceneCard title="Recent incident notes">
-            <div className="scene-list-row">
-              <div>
-                <small>SEPTEMBER 12 · 14:20 UTC</small>
-                <h3>Preview builds took longer than usual</h3>
-                <p>
-                  A busy build queue increased waiting time for 18 minutes.
-                  Additional workers cleared the queue and normal processing
-                  resumed.
-                </p>
-              </div>
-              <Pill>Resolved</Pill>
-            </div>
-            <div className="scene-list-row">
-              <div>
-                <small>SEPTEMBER 08 · 09:00 UTC</small>
-                <h3>Scheduled storage maintenance</h3>
-                <p>
-                  Routine maintenance completed without interruption to project
-                  files or asset delivery.
-                </p>
-              </div>
-              <Pill>Complete</Pill>
-            </div>
+          <SceneCard
+            title="Recent incident notes"
+            description="Post-incident summaries shared with clients"
+          >
+            <ol className="di-incidents">
+              <li>
+                <span className="di-incident-icon" data-tone="warning">
+                  <IconAlertTriangle size={15} stroke={1.75} />
+                </span>
+                <div>
+                  <header>
+                    <h3>Preview builds took longer than usual</h3>
+                    <Pill>Resolved</Pill>
+                  </header>
+                  <p>
+                    A busy build queue increased waiting time for 18 minutes.
+                    Additional workers cleared the queue and normal processing
+                    resumed.
+                  </p>
+                  <small>
+                    September 12 · 14:20 UTC · 18 min · Preview environments
+                  </small>
+                </div>
+              </li>
+              <li>
+                <span className="di-incident-icon" data-tone="info">
+                  <IconRefresh size={15} stroke={1.75} />
+                </span>
+                <div>
+                  <header>
+                    <h3>Scheduled storage maintenance</h3>
+                    <Pill>Complete</Pill>
+                  </header>
+                  <p>
+                    Routine maintenance completed without interruption to
+                    project files or asset delivery.
+                  </p>
+                  <small>September 08 · 09:00 UTC · Planned · Storage</small>
+                </div>
+              </li>
+            </ol>
           </SceneCard>
         </div>
         <aside className="scene-product-aside">
-          <SceneCard title="Response time">
-            <div className="scene-big-number">
-              142<span>ms median</span>
+          <SceneCard
+            title="Response time"
+            description="Workspace API · last 24 hours"
+            className="di-response-card"
+          >
+            <div className="di-progress-figure">
+              <strong>
+                142<span>ms</span>
+              </strong>
+              <small>Median across workspace requests</small>
             </div>
-            <p>
-              Measured across workspace requests. Asset downloads and preview
-              builds are reported separately.
+            <Sparkline
+              className="di-response-spark"
+              data={[
+                151, 148, 146, 149, 155, 162, 158, 147, 141, 139, 144, 150, 146,
+                141, 138, 136, 140, 145, 143, 139, 137, 140, 143, 142,
+              ]}
+              label="Median response time, hourly"
+              filled
+              endpoint
+            />
+            <StatRow
+              size="sm"
+              items={[
+                { label: "p50", value: "142", unit: "ms" },
+                { label: "p95", value: "386", unit: "ms" },
+                { label: "p99", value: "712", unit: "ms" },
+              ]}
+            />
+            <p className="di-footnote">
+              Asset downloads and preview builds are reported separately. These
+              are illustrative records for the overtrue/ui demo, not a live
+              status feed.
             </p>
             <Go to="/logs">Inspect event stream</Go>
           </SceneCard>
-          <div className="scene-note">
-            <h3>Context matters.</h3>
-            <p>
-              These are illustrative service records for the overtrue/ui demo,
-              not a live status feed.
-            </p>
-          </div>
         </aside>
       </div>
     </Scene>

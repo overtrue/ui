@@ -302,9 +302,9 @@ const keyframes =
   "@keyframes notification-center-drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}";
 
 const card =
-  "rounded-2xl border border-border/70 bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.10)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.5)]";
+  "rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]";
 const frosted =
-  "rounded-xl border border-border/70 bg-popover/90 text-popover-foreground shadow-xl backdrop-blur-md";
+  "rounded-xl border bg-popover/95 text-popover-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.02),0_4px_8px_-2px_rgb(0_0_0/0.06),0_16px_32px_-8px_rgb(0_0_0/0.12)] backdrop-blur-md dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04),0_16px_40px_-8px_rgb(0_0_0/0.6)]";
 const ring =
   "outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
@@ -782,7 +782,7 @@ function Panel({
         data-state={read ? "read" : "unread"}
         data-kind={item.kind}
         className={cn(
-          "group/item relative flex gap-3 rounded-xl py-2.5 ps-[22px] pe-3 transition-colors duration-150 hover:bg-muted/60 motion-reduce:transition-none",
+          "group/item relative flex gap-3 rounded-xl py-2.5 ps-[22px] pe-3 transition-colors duration-150 hover:bg-muted/50 motion-reduce:transition-none",
           !read && "bg-primary/[0.035] dark:bg-primary/[0.06]",
         )}
       >
@@ -855,10 +855,10 @@ function Panel({
                       "inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity] duration-150 disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none",
                       ring,
                       variant === "primary"
-                        ? "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(0_0_0/0.12)] dark:shadow-[0_4px_12px_-6px_color-mix(in_oklab,var(--color-primary)_80%,transparent),inset_0_1px_0_rgb(255_255_255/0.16)] hover:bg-primary/90"
+                        ? "bg-foreground text-background shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.12)] hover:bg-foreground/85 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_1px_2px_rgb(0_0_0/0.4)]"
                         : variant === "destructive"
-                          ? "border border-border/70 bg-card text-rose-700 shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:border-rose-500/30 hover:bg-rose-500/[0.06] dark:text-rose-400"
-                          : "border border-border/70 bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:bg-muted",
+                          ? "border bg-card text-rose-700 shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:border-rose-500/30 hover:bg-rose-500/[0.06] dark:text-rose-400"
+                          : "border bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:bg-muted",
                     )}
                   >
                     {spinning && (
@@ -925,7 +925,7 @@ function Panel({
         )}
       </span>
       <div className="space-y-1">
-        <p className="text-sm font-semibold tracking-tight">
+        <p className="text-[15px] font-medium tracking-[-0.01em]">
           {tab.emptyTitle ?? labels.emptyTitle(tab.id)}
         </p>
         <p className="mx-auto max-w-[17rem] text-[13px] leading-5 text-muted-foreground">
@@ -954,7 +954,7 @@ function Panel({
         data-slot="notification-center-header"
         className="flex shrink-0 items-center gap-2 px-4 pt-3.5 pb-3"
       >
-        <h2 id={`${uid}-heading`} className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight">
+        <h2 id={`${uid}-heading`} className="min-w-0 flex-1 truncate text-[15px] font-medium tracking-[-0.01em]">
           {heading ?? labels.heading}
         </h2>
         <button
@@ -1000,7 +1000,7 @@ function Panel({
               .querySelector<HTMLElement>(`[data-tab="${CSS.escape(next.id)}"]`)
               ?.focus();
           }}
-          className="flex h-8 w-full items-center gap-0.5 overflow-x-auto rounded-[10px] bg-muted/60 p-1 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-border)_70%,transparent)] [scrollbar-width:none] dark:bg-muted/40 [&::-webkit-scrollbar]:hidden"
+          className="flex h-9 w-full items-center gap-0.5 overflow-x-auto rounded-xl bg-muted p-1 [scrollbar-width:none] dark:bg-white/[0.06] [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((entry) => {
             const selected = entry.id === tab.id;
@@ -1018,10 +1018,10 @@ function Panel({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => changeTab(entry.id)}
                 className={cn(
-                  "inline-flex h-6 flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none",
+                  "inline-flex h-7 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none",
                   ring,
                   selected
-                    ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:bg-foreground/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_1px_2px_rgb(0_0_0/0.5)]"
+                    ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_0.5px_rgb(0_0_0/0.04)] dark:bg-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >

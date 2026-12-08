@@ -1,0 +1,3348 @@
+/* Workspace polish: content-library pages. Owned by one page group; loaded after workspace-refined.css.
+ *
+ * Pages: dropzone, fullcalendar, stars-rating, steps, wysiwyg (content workbench); editorial-story, faq,
+ * license, prose, scroll-spy, search-results, terms-of-service, typography (knowledge); artwork-review,
+ * cards-masonry, carousel, creative-review, gallery, illustrations, lightbox, photogrid (library);
+ * map-fullsize, maps, maps-vector (locations).
+ *
+ * New markup uses the `cl-` prefix, which only these pages render. Overrides of shared `scene-*` classes are
+ * scoped to `.scene[data-workspace-page=…]`.
+ */
+
+/* Tokens ----------------------------------------------------------------- */
+:root .overtrue-workspace .scene {
+  --cl-ink: hsl(var(--foreground));
+  --cl-muted: hsl(var(--muted-foreground));
+  --cl-line: hsl(var(--border));
+  --cl-line-soft: color-mix(in oklab, hsl(var(--border)) 65%, transparent);
+  --cl-card: hsl(var(--card));
+  --cl-well: color-mix(in oklab, hsl(var(--muted)) 62%, hsl(var(--card)));
+  --cl-hover: color-mix(in oklab, hsl(var(--foreground)) 4%, transparent);
+  --cl-accent: hsl(var(--primary));
+  --cl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --cl-prose-ink: color-mix(in oklab, hsl(var(--foreground)) 82%, hsl(var(--background)));
+  --cl-shadow: 0 1px 2px rgb(16 16 16 / 0.04);
+  --cl-float: 0 0 0 1px rgb(16 16 16 / 0.04), 0 8px 24px -8px rgb(16 16 16 / 0.18);
+}
+:root.dark .overtrue-workspace .scene {
+  --cl-well: color-mix(in oklab, white 3.5%, hsl(var(--card)));
+  --cl-hover: color-mix(in oklab, white 4.5%, transparent);
+  --cl-prose-ink: color-mix(in oklab, hsl(var(--foreground)) 78%, hsl(var(--background)));
+  --cl-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  --cl-float: 0 0 0 1px rgb(255 255 255 / 0.07), 0 16px 40px -12px rgb(0 0 0 / 0.8);
+}
+
+/* Layout primitives ------------------------------------------------------- */
+:root .overtrue-workspace .cl-stack {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 20px;
+}
+:root .overtrue-workspace .cl-stack.is-tight {
+  gap: 14px;
+}
+:root .overtrue-workspace .cl-split {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  :root .overtrue-workspace .cl-split {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  }
+}
+:root .overtrue-workspace .cl-muted {
+  margin: 0;
+  color: var(--cl-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+:root .overtrue-workspace .scene .scene-card .scene-card-content > .cl-stack > :is(p, ul) {
+  margin: 0;
+}
+:root .overtrue-workspace :is(.cl-stack, .cl-read-aside, .cl-split) > :is(.scene-card, section, [data-slot]) {
+  margin: 0;
+}
+:root .overtrue-workspace .cl-stack > :is(a.scene-button, button.scene-button) {
+  justify-self: start;
+}
+:root .overtrue-workspace .scene-heading-meta img.scene-avatar {
+  align-self: center !important;
+  border-radius: 999px;
+}
+
+/* Icon tiles, chips, swatches ------------------------------------------- */
+:root .overtrue-workspace .cl-icon-tile {
+  --t1: oklch(0.74 0.14 248);
+  --t2: oklch(0.58 0.2 260);
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / 0.32), transparent 60%),
+    linear-gradient(160deg, var(--t1), var(--t2));
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 1px 2px rgb(0 0 0 / 0.14);
+}
+:root .overtrue-workspace :is(.cl-icon-tile, .cl-swatch)[data-tone="violet"] {
+  --t1: oklch(0.74 0.15 295);
+  --t2: oklch(0.56 0.22 290);
+}
+:root .overtrue-workspace :is(.cl-icon-tile, .cl-swatch)[data-tone="teal"] {
+  --t1: oklch(0.8 0.12 195);
+  --t2: oklch(0.64 0.13 210);
+}
+:root .overtrue-workspace :is(.cl-icon-tile, .cl-swatch)[data-tone="amber"] {
+  --t1: oklch(0.86 0.15 88);
+  --t2: oklch(0.75 0.17 65);
+}
+:root .overtrue-workspace :is(.cl-icon-tile, .cl-swatch)[data-tone="lime"] {
+  --t1: oklch(0.88 0.18 128);
+  --t2: oklch(0.72 0.19 140);
+}
+:root .overtrue-workspace :is(.cl-icon-tile, .cl-swatch)[data-tone="rose"] {
+  --t1: oklch(0.76 0.15 12);
+  --t2: oklch(0.6 0.21 15);
+}
+:root .overtrue-workspace :is(.cl-icon-tile, .cl-swatch)[data-tone="ink"] {
+  --t1: color-mix(in oklab, hsl(var(--foreground)) 55%, hsl(var(--background)));
+  --t2: hsl(var(--foreground));
+}
+:root .overtrue-workspace .cl-icon-tile.is-soft {
+  background: var(--cl-well);
+  color: var(--cl-ink);
+  box-shadow: inset 0 0 0 1px var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-swatch {
+  --t1: oklch(0.74 0.14 248);
+  --t2: oklch(0.58 0.2 260);
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: linear-gradient(160deg, var(--t1), var(--t2));
+}
+:root .overtrue-workspace .cl-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 999px;
+  background: var(--cl-well);
+  color: var(--cl-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-count {
+  margin-inline-start: auto;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--cl-well);
+  color: var(--cl-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vertical nav list (collections, calendars) ----------------------------- */
+:root .overtrue-workspace .cl-nav-list {
+  display: grid;
+  gap: 2px;
+  margin: -4px -8px;
+}
+:root .overtrue-workspace .cl-nav-list > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px 0 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cl-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: start;
+  transition:
+    background-color 140ms var(--cl-ease),
+    color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-nav-list > button:hover {
+  background: var(--cl-hover);
+  color: var(--cl-ink);
+}
+:root .overtrue-workspace .cl-nav-list > button[aria-pressed="true"] {
+  border-color: var(--cl-line-soft);
+  background: var(--cl-well);
+  color: var(--cl-ink);
+}
+:root .overtrue-workspace .cl-nav-list > button[aria-pressed="true"] .cl-count {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+:root .overtrue-workspace :is(.cl-nav-list > button, .cl-link-list > a, .cl-doc-list > a, .cl-files > a):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+}
+
+/* Link list (related guides) --------------------------------------------- */
+:root .overtrue-workspace .cl-link-list {
+  display: grid;
+  margin: -6px -8px;
+}
+:root .overtrue-workspace .cl-link-list > a {
+  display: grid;
+  gap: 2px;
+  padding: 9px 8px;
+  border-radius: 10px;
+  color: var(--cl-ink);
+  text-decoration: none;
+  transition: background-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-link-list > a + a {
+  box-shadow: 0 -1px 0 var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-link-list > a:hover {
+  background: var(--cl-hover);
+}
+:root .overtrue-workspace .cl-link-list > a span {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+:root .overtrue-workspace .cl-link-list > a small {
+  color: var(--cl-muted);
+  font-size: 12px;
+}
+
+/* List card with header (handbook, FAQ) --------------------------------- */
+:root .overtrue-workspace .cl-list-card {
+  overflow: hidden;
+  margin: 0;
+}
+:root .overtrue-workspace .cl-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-list-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+:root .overtrue-workspace .cl-list-head p {
+  margin: 2px 0 0;
+  color: var(--cl-muted);
+  font-size: 13px;
+}
+:root .overtrue-workspace .cl-list-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--cl-line-soft);
+  background: color-mix(in oklab, var(--cl-well) 60%, transparent);
+}
+:root .overtrue-workspace .cl-list-foot > div {
+  flex: 1 1 200px;
+}
+:root .overtrue-workspace .cl-list-foot strong {
+  font-size: 13.5px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-list-foot p {
+  margin: 0;
+  color: var(--cl-muted);
+  font-size: 12.5px;
+}
+:root .overtrue-workspace .scene mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in oklab, oklch(0.86 0.15 88) 45%, transparent);
+  color: inherit;
+}
+
+/* Handbook rows ---------------------------------------------------------- */
+:root .overtrue-workspace .cl-doc-list {
+  display: grid;
+}
+:root .overtrue-workspace .cl-doc-list > a {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  color: var(--cl-ink);
+  text-decoration: none;
+  transition: background-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-doc-list > a + a {
+  border-top: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-doc-list > a:hover {
+  background: color-mix(in oklab, var(--cl-well) 55%, transparent);
+}
+:root .overtrue-workspace .cl-doc-body {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+:root .overtrue-workspace .cl-doc-kicker {
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+:root .overtrue-workspace .cl-doc-body strong {
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+:root .overtrue-workspace .cl-doc-summary {
+  max-width: 68ch;
+  color: var(--cl-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+:root .overtrue-workspace .cl-doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-doc-meta img {
+  align-self: center !important;
+  border-radius: 999px;
+}
+:root .overtrue-workspace .cl-doc-meta > i {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.5;
+}
+:root .overtrue-workspace .cl-doc-chevron {
+  align-self: center;
+  flex: none;
+  color: var(--cl-muted);
+  opacity: 0.5;
+  transition:
+    transform 160ms var(--cl-ease),
+    opacity 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-doc-list > a:hover .cl-doc-chevron {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* FAQ accordion ---------------------------------------------------------- */
+:root .overtrue-workspace .cl-faq {
+  display: grid;
+}
+:root .overtrue-workspace .cl-faq details + details {
+  border-top: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-faq summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 14px 20px;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-faq summary::-webkit-details-marker {
+  display: none;
+}
+:root .overtrue-workspace .cl-faq summary:hover {
+  background: color-mix(in oklab, var(--cl-well) 55%, transparent);
+}
+:root .overtrue-workspace .cl-faq summary:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+}
+:root .overtrue-workspace .cl-faq-index {
+  flex: none;
+  width: 22px;
+  color: var(--cl-muted);
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 12px;
+  opacity: 0.7;
+}
+:root .overtrue-workspace .cl-faq-question {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 520;
+  letter-spacing: -0.012em;
+}
+:root .overtrue-workspace .cl-faq-chevron {
+  flex: none;
+  color: var(--cl-muted);
+  transition: transform 200ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-faq details[open] .cl-faq-chevron {
+  transform: rotate(180deg);
+}
+:root .overtrue-workspace .cl-faq details[open] summary {
+  padding-bottom: 6px;
+}
+:root .overtrue-workspace .cl-faq details p {
+  max-width: 68ch;
+  margin: 0;
+  padding: 0 20px 20px 56px;
+  color: var(--cl-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+@media (max-width: 640px) {
+  :root .overtrue-workspace .cl-faq .cl-chip {
+    display: none;
+  }
+  :root .overtrue-workspace .cl-faq details p {
+    padding-left: 20px;
+  }
+}
+
+/* Empty state ------------------------------------------------------------ */
+:root .overtrue-workspace .cl-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 44px 20px;
+  text-align: center;
+}
+:root .overtrue-workspace .cl-empty h3 {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-empty p {
+  margin: 0 0 10px;
+  color: var(--cl-muted);
+  font-size: 13.5px;
+}
+
+/* Reading layout --------------------------------------------------------- */
+:root .overtrue-workspace .cl-read {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  :root .overtrue-workspace .cl-read {
+    grid-template-columns: minmax(0, 1fr) 272px;
+    gap: 28px;
+  }
+  :root .overtrue-workspace .cl-read-aside {
+    position: sticky;
+    top: 80px;
+  }
+}
+:root .overtrue-workspace .cl-read-aside {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+:root .overtrue-workspace .cl-paper {
+  min-width: 0;
+  padding: clamp(24px, 5vw, 64px) clamp(20px, 6vw, 72px);
+  border: 1px solid var(--cl-line);
+  border-radius: calc(var(--radius) * 1.6);
+  background: var(--cl-card);
+  box-shadow: var(--cl-shadow);
+}
+
+/* Editorial prose -------------------------------------------------------- */
+:root .overtrue-workspace .cl-prose {
+  --measure: 41rem;
+  color: var(--cl-prose-ink);
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: -0.005em;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "ss01" 1;
+  hanging-punctuation: first;
+  text-wrap: pretty;
+}
+:root .overtrue-workspace .cl-prose > * {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+:root .overtrue-workspace .cl-prose p {
+  margin: 0 0 1.1em;
+}
+:root .overtrue-workspace .cl-prose > p {
+  margin-inline: auto;
+}
+:root .overtrue-workspace .cl-prose .cl-lead {
+  margin-bottom: 2.2rem;
+  color: var(--cl-ink);
+  font-size: clamp(19px, 1.6vw, 22px);
+  font-weight: 420;
+  line-height: 1.5;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+:root .overtrue-workspace .cl-prose[data-variant="specimen"] .cl-lead {
+  font-size: clamp(22px, 2.2vw, 28px);
+  letter-spacing: -0.028em;
+  line-height: 1.35;
+}
+:root .overtrue-workspace .cl-prose .cl-section + .cl-section,
+:root .overtrue-workspace .cl-prose .cl-pullquote + .cl-section {
+  margin-top: 2.4rem;
+}
+:root .overtrue-workspace .cl-prose h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 0.7rem;
+  color: var(--cl-ink);
+  font-size: clamp(20px, 1.7vw, 23px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+  scroll-margin-top: 88px;
+}
+:root .overtrue-workspace .cl-prose h3 {
+  margin: 0 0 0.6rem;
+  color: var(--cl-ink);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+:root .overtrue-workspace .cl-section-no {
+  flex: none;
+  color: var(--cl-muted);
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transform: translateY(-2px);
+  opacity: 0.8;
+}
+:root .overtrue-workspace .cl-prose code {
+  padding: 1px 5px;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 6px;
+  background: var(--cl-well);
+  color: var(--cl-ink);
+  font-size: 0.86em;
+}
+:root .overtrue-workspace .cl-prose kbd {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0 5px;
+  border: 1px solid var(--cl-line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  font-size: 12px;
+  line-height: 1;
+}
+:root .overtrue-workspace .cl-prose ol {
+  margin: 1.2rem auto 0;
+  padding-left: 1.4em;
+}
+:root .overtrue-workspace .cl-prose ol li {
+  margin-bottom: 0.4em;
+  padding-left: 0.3em;
+}
+:root .overtrue-workspace .cl-prose ol li::marker {
+  color: var(--cl-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Drop cap and cover for the editorial story. */
+:root .overtrue-workspace .cl-prose[data-variant="editorial"] .cl-section:first-of-type > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.08em 0.12em 0 0;
+  color: var(--cl-ink);
+  font-size: 3.6em;
+  font-weight: 600;
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+}
+:root .overtrue-workspace .cl-cover {
+  max-width: none !important;
+  margin: calc(clamp(24px, 5vw, 64px) * -1 + 8px) calc(clamp(20px, 6vw, 72px) * -1 + 8px) 2.4rem;
+}
+:root .overtrue-workspace .cl-cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+  border-radius: calc(var(--radius) * 1.6 - 8px);
+}
+:root .overtrue-workspace .cl-cover figcaption {
+  max-width: 66ch;
+  margin: 10px auto 0;
+  padding-inline: clamp(12px, 5vw, 64px);
+  color: var(--cl-muted);
+  font-size: 12.5px;
+}
+
+/* Pull quote. */
+:root .overtrue-workspace .cl-pullquote {
+  margin: 2.6rem auto;
+  padding: 1.8rem 0 1.6rem;
+  border-block: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-pullquote > svg {
+  color: var(--cl-accent);
+  opacity: 0.9;
+}
+:root .overtrue-workspace .cl-pullquote blockquote {
+  margin: 0.6rem 0 1rem;
+  padding: 0;
+  border: 0;
+  color: var(--cl-ink);
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+:root .overtrue-workspace .cl-pullquote figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cl-muted);
+  font-size: 13px;
+}
+:root .overtrue-workspace .cl-pullquote figcaption img {
+  align-self: center !important;
+  border-radius: 999px;
+}
+
+/* Code block. */
+:root .overtrue-workspace .cl-code {
+  overflow: hidden;
+  margin-top: 1.2rem;
+  border: 1px solid var(--cl-line);
+  border-radius: 12px;
+  background: var(--cl-well);
+}
+:root .overtrue-workspace .cl-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--cl-line-soft);
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--cl-ink);
+}
+:root .overtrue-workspace .cl-code-bar small {
+  color: var(--cl-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+}
+:root .overtrue-workspace .cl-code pre {
+  margin: 0;
+  padding: 14px 16px 16px;
+  background: transparent;
+  color: var(--cl-ink);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+:root .overtrue-workspace .cl-code pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+/* Table inside prose. */
+:root .overtrue-workspace .cl-table-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+  border: 1px solid var(--cl-line);
+  border-radius: 12px;
+}
+:root .overtrue-workspace .cl-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+:root .overtrue-workspace .cl-table-wrap th {
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--cl-line-soft);
+  background: var(--cl-well);
+  color: var(--cl-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+}
+:root .overtrue-workspace .cl-table-wrap td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--cl-line-soft);
+  color: var(--cl-ink);
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-table-wrap tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Summary callout. */
+:root .overtrue-workspace .cl-callout {
+  margin-top: 2.6rem;
+  padding: 18px 20px;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 12px;
+  background: var(--cl-well);
+}
+:root .overtrue-workspace .cl-callout strong {
+  color: var(--cl-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+:root .overtrue-workspace .cl-callout ul {
+  display: grid;
+  gap: 6px 20px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (min-width: 640px) {
+  :root .overtrue-workspace .cl-callout ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+:root .overtrue-workspace .cl-callout li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--cl-ink);
+}
+:root .overtrue-workspace .cl-callout li svg {
+  flex: none;
+  color: hsl(var(--success));
+  transform: translateY(2px);
+}
+
+/* Article footer: feedback and pager. */
+:root .overtrue-workspace .cl-article-foot {
+  display: grid;
+  gap: 20px;
+  margin-top: 2.6rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-helpful {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--cl-muted);
+  font-size: 13.5px;
+}
+:root .overtrue-workspace .cl-helpful > div {
+  display: inline-flex;
+  gap: 6px;
+}
+:root .overtrue-workspace .cl-helpful button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--cl-line);
+  border-radius: 10px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--cl-shadow);
+  transition:
+    background-color 140ms var(--cl-ease),
+    border-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-helpful button:hover {
+  background: var(--cl-hover);
+}
+:root .overtrue-workspace .cl-helpful button[aria-pressed="true"] {
+  border-color: transparent;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+:root .overtrue-workspace .cl-helpful button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-pager {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  :root .overtrue-workspace .cl-pager {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+:root .overtrue-workspace .cl-pager a {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--cl-line);
+  border-radius: 12px;
+  color: var(--cl-ink);
+  font-size: 14px;
+  font-weight: 520;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  text-decoration: none;
+  transition:
+    border-color 140ms var(--cl-ease),
+    background-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-pager a[data-align="end"] {
+  text-align: right;
+  justify-items: end;
+}
+:root .overtrue-workspace .cl-pager a:hover {
+  border-color: color-mix(in oklab, hsl(var(--foreground)) 18%, hsl(var(--border)));
+  background: var(--cl-hover);
+}
+:root .overtrue-workspace .cl-pager a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-pager small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Table of contents ------------------------------------------------------ */
+:root .overtrue-workspace .cl-toc {
+  padding: 18px 18px 14px;
+  border: 1px solid var(--cl-line);
+  border-radius: calc(var(--radius) * 1.6);
+  background: var(--cl-card);
+  box-shadow: var(--cl-shadow);
+}
+:root .overtrue-workspace .cl-toc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+:root .overtrue-workspace .cl-toc-head strong {
+  font-size: 13px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-toc-head small {
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-toc-progress {
+  height: 3px;
+  margin: 10px 0 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, hsl(var(--foreground)) 8%, transparent);
+  overflow: hidden;
+}
+:root .overtrue-workspace .cl-toc-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cl-accent);
+  transition: width 160ms linear;
+}
+:root .overtrue-workspace .cl-toc ol {
+  display: grid;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--cl-line);
+}
+:root .overtrue-workspace .cl-toc a {
+  position: relative;
+  display: block;
+  padding: 6px 0 6px 14px;
+  color: var(--cl-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-toc a::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: -1px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-toc a:hover {
+  color: var(--cl-ink);
+}
+:root .overtrue-workspace .cl-toc a[aria-current="location"] {
+  color: var(--cl-ink);
+  font-weight: 520;
+}
+:root .overtrue-workspace .cl-toc a[aria-current="location"]::before {
+  background: hsl(var(--foreground));
+}
+:root .overtrue-workspace .cl-toc a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+
+/* Legal: at-a-glance grid and download rows ------------------------------ */
+:root .overtrue-workspace .cl-glance {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 2.4rem !important;
+}
+@media (min-width: 720px) {
+  :root .overtrue-workspace .cl-glance {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+:root .overtrue-workspace .cl-glance > div {
+  padding: 14px 16px;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 12px;
+  background: var(--cl-well);
+}
+:root .overtrue-workspace .cl-glance strong {
+  color: var(--cl-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+:root .overtrue-workspace .cl-glance ul {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.45;
+}
+:root .overtrue-workspace .cl-glance li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--cl-ink);
+}
+:root .overtrue-workspace .cl-glance li svg {
+  flex: none;
+  transform: translateY(2px);
+}
+:root .overtrue-workspace .cl-glance [data-tone="success"] svg {
+  color: hsl(var(--success));
+}
+:root .overtrue-workspace .cl-glance [data-tone="info"] svg {
+  color: hsl(var(--primary));
+}
+:root .overtrue-workspace .cl-glance [data-tone="danger"] svg {
+  color: hsl(var(--destructive));
+}
+:root .overtrue-workspace .cl-files {
+  display: grid;
+  gap: 10px;
+  margin-top: 2.4rem !important;
+}
+@media (min-width: 720px) {
+  :root .overtrue-workspace .cl-files {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+:root .overtrue-workspace .cl-files > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--cl-line);
+  border-radius: 12px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  text-decoration: none;
+  box-shadow: var(--cl-shadow);
+  transition:
+    border-color 140ms var(--cl-ease),
+    background-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-files > a:hover {
+  border-color: color-mix(in oklab, hsl(var(--foreground)) 18%, hsl(var(--border)));
+  background: var(--cl-hover);
+}
+:root .overtrue-workspace .cl-files > a > span:not(.cl-icon-tile) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+:root .overtrue-workspace .cl-files strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-files small {
+  color: var(--cl-muted);
+  font-size: 12px;
+}
+:root .overtrue-workspace .cl-files > a > svg {
+  flex: none;
+  color: var(--cl-muted);
+}
+:root .overtrue-workspace .cl-files .cl-icon-tile {
+  width: 32px;
+  height: 32px;
+}
+
+/* ======================================================================= */
+/* Library                                                                  */
+/* ======================================================================= */
+
+/* Toolbar ---------------------------------------------------------------- */
+:root .overtrue-workspace .cl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+:root .overtrue-workspace .cl-toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+:root .overtrue-workspace .cl-toolbar .scene-tabs {
+  margin: 0;
+}
+:root .overtrue-workspace .cl-result-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 16px;
+  color: var(--cl-ink);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-result-line > span {
+  color: var(--cl-muted);
+  font-weight: 400;
+}
+@media (max-width: 640px) {
+  :root .overtrue-workspace .cl-toolbar-end,
+  :root .overtrue-workspace .cl-toolbar-end > :first-child {
+    width: 100%;
+  }
+  :root .overtrue-workspace .cl-toolbar-end > :first-child {
+    flex: 1;
+  }
+  :root .overtrue-workspace .cl-result-line > span {
+    display: none;
+  }
+}
+
+/* Segmented control ------------------------------------------------------ */
+:root .overtrue-workspace .cl-segmented {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in oklab, hsl(var(--muted)) 85%, transparent);
+}
+:root .overtrue-workspace .cl-segmented > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--cl-muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 150ms var(--cl-ease),
+    color 150ms var(--cl-ease),
+    box-shadow 150ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-segmented > button:hover {
+  color: var(--cl-ink);
+}
+:root .overtrue-workspace .cl-segmented > button[aria-pressed="true"] {
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.02);
+}
+:root.dark .overtrue-workspace .cl-segmented > button[aria-pressed="true"] {
+  background: color-mix(in oklab, white 10%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+:root .overtrue-workspace .cl-segmented > button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+/* Icon buttons ----------------------------------------------------------- */
+:root .overtrue-workspace .cl-icon-button {
+  display: inline-grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--cl-line);
+  border-radius: 10px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  box-shadow: var(--cl-shadow);
+  transition:
+    background-color 140ms var(--cl-ease),
+    border-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-icon-button:hover {
+  background: color-mix(in oklab, var(--cl-card) 92%, hsl(var(--foreground)));
+  color: var(--cl-ink);
+}
+:root .overtrue-workspace .cl-icon-button[aria-pressed="false"] {
+  color: var(--cl-muted);
+}
+:root .overtrue-workspace .cl-icon-button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+:root .overtrue-workspace .cl-text-button:hover {
+  color: var(--cl-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root .overtrue-workspace .cl-text-button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+:root .overtrue-workspace .cl-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:root .overtrue-workspace .cl-button-row.is-fill > * {
+  flex: 1 1 0;
+  justify-content: center;
+}
+:root .overtrue-workspace .cl-muted.is-small {
+  font-size: 12.5px;
+}
+:root .overtrue-workspace .cl-chip.is-success {
+  border-color: transparent;
+  background: color-mix(in oklab, hsl(var(--success)) 12%, transparent);
+  color: color-mix(in oklab, hsl(var(--success)) 85%, hsl(var(--foreground)));
+}
+:root .overtrue-workspace .cl-chip.is-glass,
+:root .overtrue-workspace .cl-counter.is-glass {
+  border-color: rgb(255 255 255 / 0.18);
+  background: rgb(16 16 16 / 0.42);
+  color: #fff;
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+}
+:root .overtrue-workspace .cl-counter {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 999px;
+  background: var(--cl-well);
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Asset grid ------------------------------------------------------------- */
+:root .overtrue-workspace .cl-assets {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+:root .overtrue-workspace .cl-assets[data-layout="masonry"] {
+  display: block;
+  columns: 3 260px;
+  column-gap: 16px;
+}
+:root .overtrue-workspace .cl-assets[data-layout="masonry"] > .cl-asset {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] {
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  grid-auto-flow: dense;
+}
+@media (min-width: 900px) {
+  :root .overtrue-workspace .cl-assets[data-layout="photo"] > .cl-asset:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  :root .overtrue-workspace .cl-assets[data-layout="photo"] > .cl-asset:first-child .cl-asset-media {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+:root .overtrue-workspace .cl-asset {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--cl-line);
+  border-radius: 14px;
+  background: var(--cl-card);
+  box-shadow: var(--cl-shadow);
+  transition:
+    border-color 160ms var(--cl-ease),
+    box-shadow 160ms var(--cl-ease),
+    transform 200ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-asset:hover {
+  border-color: color-mix(in oklab, hsl(var(--foreground)) 16%, hsl(var(--border)));
+  box-shadow: var(--cl-float);
+}
+:root .overtrue-workspace .cl-asset[data-selected] {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--primary)) 22%, transparent);
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] .cl-asset {
+  border-radius: 12px;
+}
+:root .overtrue-workspace .cl-asset-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--cl-well);
+}
+:root .overtrue-workspace .cl-assets[data-layout="masonry"] .cl-asset[data-tall] .cl-asset-media {
+  aspect-ratio: 4 / 5;
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] .cl-asset-media {
+  aspect-ratio: 1 / 1;
+}
+:root .overtrue-workspace .cl-asset-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-asset:hover .cl-asset-media img {
+  transform: scale(1.035);
+}
+:root .overtrue-workspace .cl-asset-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.28), transparent 32%),
+    linear-gradient(0deg, rgb(0 0 0 / 0.5), transparent 45%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-asset:is(:hover, :focus-within, [data-selected]) .cl-asset-media::after {
+  opacity: 1;
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] .cl-asset-media::after {
+  opacity: 0.85;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.55), transparent 42%);
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] .cl-asset:is(:hover, :focus-within, [data-selected]) .cl-asset-media::after {
+  opacity: 1;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.3), transparent 30%),
+    linear-gradient(0deg, rgb(0 0 0 / 0.6), transparent 45%);
+}
+:root .overtrue-workspace .cl-asset-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+:root .overtrue-workspace .cl-asset-open:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 4px hsl(var(--ring));
+}
+:root .overtrue-workspace .cl-asset-check {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1.5px solid rgb(255 255 255 / 0.9);
+  border-radius: 7px;
+  background: rgb(0 0 0 / 0.18);
+  color: transparent;
+  cursor: pointer;
+  opacity: 0;
+  backdrop-filter: blur(6px);
+  transition:
+    opacity 160ms var(--cl-ease),
+    background-color 160ms var(--cl-ease),
+    border-color 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-asset-check input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+:root .overtrue-workspace .cl-asset:is(:hover, :focus-within, [data-selected]) .cl-asset-check {
+  opacity: 1;
+}
+:root .overtrue-workspace .cl-asset-check:has(input:checked) {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+:root .overtrue-workspace .cl-asset-check:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--ring)) 55%, transparent);
+}
+:root .overtrue-workspace .cl-asset-format {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: rgb(16 16 16 / 0.45);
+  color: #fff;
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+:root .overtrue-workspace .cl-asset-actions {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition:
+    opacity 180ms var(--cl-ease),
+    transform 180ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-asset:is(:hover, :focus-within) .cl-asset-actions {
+  opacity: 1;
+  transform: none;
+}
+:root .overtrue-workspace .cl-asset-actions > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+:root .overtrue-workspace .cl-asset-actions a {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.92);
+  color: #111;
+  pointer-events: auto;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+  transition: background-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-asset-actions a:hover {
+  background: #fff;
+}
+:root .overtrue-workspace .cl-asset-actions a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] .cl-asset-actions {
+  top: 10px;
+  bottom: auto;
+  left: auto;
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] .cl-asset-actions > span {
+  display: none;
+}
+:root .overtrue-workspace .cl-assets[data-layout="photo"] .cl-asset-format {
+  display: none;
+}
+:root .overtrue-workspace .cl-asset-caption {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  left: 14px;
+  z-index: 2;
+  display: grid;
+  gap: 1px;
+  color: #fff;
+  pointer-events: none;
+}
+:root .overtrue-workspace .cl-asset-caption strong {
+  font-size: 13.5px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+:root .overtrue-workspace .cl-asset-caption small {
+  color: rgb(255 255 255 / 0.75);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-asset-meta {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+:root .overtrue-workspace .cl-asset-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+:root .overtrue-workspace .cl-asset-title strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-asset-title img {
+  align-self: center !important;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--cl-card);
+}
+:root .overtrue-workspace .cl-asset-meta p {
+  margin: 0;
+  color: var(--cl-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+:root .overtrue-workspace .cl-asset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .overtrue-workspace .cl-asset-media img,
+  :root .overtrue-workspace .cl-asset-actions {
+    transition: none;
+  }
+  :root .overtrue-workspace .cl-asset:hover .cl-asset-media img {
+    transform: none;
+  }
+}
+
+/* Floating selection bar ------------------------------------------------- */
+:root .overtrue-workspace .cl-selection-bar {
+  position: sticky;
+  bottom: 20px;
+  z-index: 20;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  margin: 20px auto 0;
+  padding: 6px 6px 6px 8px;
+  border-radius: 14px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 32px -10px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06) inset;
+  animation: cl-rise 220ms var(--cl-ease);
+}
+@keyframes cl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .overtrue-workspace .cl-selection-bar {
+    animation: none;
+  }
+}
+:root .overtrue-workspace .cl-selection-count {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-selection-bar > i {
+  width: 1px;
+  height: 18px;
+  background: color-mix(in oklab, hsl(var(--background)) 22%, transparent);
+}
+:root .overtrue-workspace .cl-selection-bar :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-selection-bar a {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+:root .overtrue-workspace .cl-selection-bar button:hover {
+  background: color-mix(in oklab, hsl(var(--background)) 12%, transparent);
+}
+:root .overtrue-workspace .cl-selection-bar .is-icon {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+:root .overtrue-workspace .cl-selection-bar :is(button, a):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+/* Lightbox dialog -------------------------------------------------------- */
+:root .overtrue-workspace dialog.cl-lightbox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(1080px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cl-line);
+  border-radius: 18px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  box-shadow: var(--rf-shadow-float, 0 24px 60px -16px rgb(0 0 0 / 0.5));
+}
+:root .overtrue-workspace dialog.cl-lightbox::backdrop {
+  background: rgb(10 10 10 / 0.6);
+  backdrop-filter: blur(6px);
+}
+:root .overtrue-workspace dialog.cl-lightbox > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px 14px 20px;
+  border-bottom: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace dialog.cl-lightbox h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+:root .overtrue-workspace dialog.cl-lightbox header p {
+  margin: 1px 0 0;
+  color: var(--cl-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-lightbox-tools {
+  display: flex;
+  gap: 6px;
+}
+:root .overtrue-workspace .cl-lightbox-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, hsl(var(--foreground)) 9%, transparent) 1px, transparent 0) 0 0 / 16px 16px,
+    var(--cl-well);
+}
+:root .overtrue-workspace .cl-lightbox-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 200px);
+  object-fit: contain;
+}
+:root .overtrue-workspace dialog.cl-lightbox > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 12px 20px;
+  border-top: 1px solid var(--cl-line-soft);
+  color: var(--cl-muted);
+  font-size: 12.5px;
+}
+:root .overtrue-workspace .cl-lightbox-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cl-ink);
+  font-weight: 500;
+}
+:root .overtrue-workspace .cl-lightbox-owner img {
+  align-self: center !important;
+  border-radius: 999px;
+}
+:root .overtrue-workspace .cl-lightbox-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+:root .overtrue-workspace :is(.cl-lightbox-hint, .cl-prose) kbd {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px solid var(--cl-line);
+  border-radius: 6px;
+  background: var(--cl-card);
+  font-size: 11px;
+}
+@media (max-width: 640px) {
+  :root .overtrue-workspace .cl-lightbox-hint {
+    display: none;
+  }
+}
+
+/* Stage nav buttons (lightbox + carousel) ------------------------------- */
+:root .overtrue-workspace .cl-stage-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.9);
+  color: #111;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  transform: translateY(-50%);
+  transition:
+    background-color 140ms var(--cl-ease),
+    transform 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-stage-nav[data-side="prev"] {
+  left: 14px;
+}
+:root .overtrue-workspace .cl-stage-nav[data-side="next"] {
+  right: 14px;
+}
+:root .overtrue-workspace .cl-stage-nav:hover {
+  background: #fff;
+  transform: translateY(-50%) scale(1.05);
+}
+:root .overtrue-workspace .cl-stage-nav:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Carousel --------------------------------------------------------------- */
+:root .overtrue-workspace .cl-stage-card {
+  overflow: hidden;
+  padding: 8px;
+}
+:root .overtrue-workspace .cl-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--cl-well);
+  aspect-ratio: 16 / 10;
+}
+:root .overtrue-workspace .cl-stage:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-stage > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: cl-fade 320ms var(--cl-ease);
+}
+@keyframes cl-fade {
+  from {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .overtrue-workspace .cl-stage > img {
+    animation: none;
+  }
+}
+:root .overtrue-workspace .cl-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.55), transparent 42%);
+  pointer-events: none;
+}
+:root .overtrue-workspace .cl-stage-caption {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  color: #fff;
+}
+:root .overtrue-workspace .cl-stage-caption strong {
+  margin-top: 6px;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+:root .overtrue-workspace .cl-stage-caption small {
+  color: rgb(255 255 255 / 0.78);
+  font-size: 13px;
+}
+:root .overtrue-workspace .cl-stage > .cl-counter {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  z-index: 1;
+}
+:root .overtrue-workspace .cl-thumbs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(64px, 1fr));
+  gap: 8px;
+  padding: 8px 0 0;
+  overflow-x: auto;
+}
+:root .overtrue-workspace .cl-thumbs > button {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--cl-well);
+  aspect-ratio: 4 / 3;
+  opacity: 0.6;
+  transition: opacity 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-thumbs > button:hover {
+  opacity: 0.9;
+}
+:root .overtrue-workspace .cl-thumbs > button[aria-pressed="true"] {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--cl-card), 0 0 0 4px hsl(var(--foreground));
+}
+:root .overtrue-workspace .cl-thumbs > button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-thumbs img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:root .overtrue-workspace .cl-progress-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: -6px;
+  color: var(--cl-muted);
+  font-size: 12.5px;
+}
+:root .overtrue-workspace .cl-progress-row strong {
+  color: var(--cl-ink);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Illustrations ---------------------------------------------------------- */
+:root .overtrue-workspace .cl-illus-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+}
+:root .overtrue-workspace .cl-illus-grid > button {
+  display: grid;
+  gap: 2px;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--cl-line);
+  border-radius: 14px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  text-align: start;
+  transition:
+    border-color 160ms var(--cl-ease),
+    box-shadow 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-illus-grid > button:hover {
+  border-color: color-mix(in oklab, hsl(var(--foreground)) 16%, hsl(var(--border)));
+  box-shadow: var(--cl-float);
+}
+:root .overtrue-workspace .cl-illus-grid > button[aria-pressed="true"] {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--primary)) 20%, transparent);
+}
+:root .overtrue-workspace .cl-illus-grid > button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-illus-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, hsl(var(--foreground)) 8%, transparent) 1px, transparent 0) 0 0 / 14px 14px,
+    var(--cl-well);
+  aspect-ratio: 4 / 3;
+}
+:root .overtrue-workspace .cl-illus-art img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  transition: transform 300ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-illus-grid > button:hover .cl-illus-art img {
+  transform: translateY(-2px) scale(1.03);
+}
+:root .overtrue-workspace .cl-illus-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 160ms var(--cl-ease),
+    transform 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-illus-grid > button[aria-pressed="true"] .cl-illus-check {
+  opacity: 1;
+  transform: none;
+}
+:root .overtrue-workspace .cl-illus-grid strong {
+  padding-inline: 4px;
+  font-size: 13.5px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+:root .overtrue-workspace .cl-illus-grid small {
+  padding-inline: 4px;
+  color: var(--cl-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+:root .overtrue-workspace .cl-illus-preview {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, hsl(var(--foreground)) 9%, transparent) 1px, transparent 0) 0 0 / 16px 16px,
+    var(--cl-well);
+  aspect-ratio: 4 / 3;
+}
+:root .overtrue-workspace .cl-illus-preview img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+
+/* Review: project switcher ----------------------------------------------- */
+:root .overtrue-workspace .cl-review-projects {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+}
+:root .overtrue-workspace .cl-review-projects > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--cl-line);
+  border-radius: 12px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  text-align: start;
+  box-shadow: var(--cl-shadow);
+  transition:
+    border-color 160ms var(--cl-ease),
+    background-color 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-review-projects > button:hover {
+  border-color: color-mix(in oklab, hsl(var(--foreground)) 16%, hsl(var(--border)));
+}
+:root .overtrue-workspace .cl-review-projects > button[aria-pressed="true"] {
+  border-color: hsl(var(--foreground));
+  box-shadow: 0 0 0 1px hsl(var(--foreground));
+}
+:root .overtrue-workspace .cl-review-projects > button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-review-projects img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+:root .overtrue-workspace .cl-review-projects span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+:root .overtrue-workspace .cl-review-projects strong {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-review-projects small {
+  overflow: hidden;
+  color: var(--cl-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Review: canvas card ---------------------------------------------------- */
+:root .overtrue-workspace .cl-review-card {
+  overflow: hidden;
+}
+:root .overtrue-workspace .cl-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+}
+:root .overtrue-workspace .cl-review-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+:root .overtrue-workspace .cl-review-head p {
+  margin: 1px 0 0;
+  color: var(--cl-muted);
+  font-size: 13px;
+}
+:root .overtrue-workspace .cl-review-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px 8px 20px;
+  border-block: 1px solid var(--cl-line-soft);
+  background: color-mix(in oklab, var(--cl-well) 55%, transparent);
+}
+:root .overtrue-workspace .cl-review-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cl-muted);
+  font-size: 12.5px;
+}
+:root .overtrue-workspace .cl-review-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:root .overtrue-workspace .cl-zoom {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 2px;
+  border: 1px solid var(--cl-line);
+  border-radius: 10px;
+  background: var(--cl-card);
+  box-shadow: var(--cl-shadow);
+}
+:root .overtrue-workspace .cl-zoom button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cl-ink);
+}
+:root .overtrue-workspace .cl-zoom button:hover:not(:disabled) {
+  background: var(--cl-hover);
+}
+:root .overtrue-workspace .cl-zoom button:disabled {
+  color: var(--cl-muted);
+  opacity: 0.5;
+}
+:root .overtrue-workspace .cl-zoom button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+}
+:root .overtrue-workspace .cl-zoom output {
+  min-width: 44px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-canvas {
+  overflow: auto;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, hsl(var(--foreground)) 9%, transparent) 1px, transparent 0) 0 0 / 18px 18px,
+    var(--cl-well);
+}
+:root .overtrue-workspace .cl-canvas[data-proof] {
+  padding: 40px;
+}
+:root .overtrue-workspace .cl-canvas-art {
+  position: relative;
+  transform-origin: top left;
+  cursor: crosshair;
+  transition: transform 200ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-canvas-art > img {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 12px 32px -12px rgb(0 0 0 / 0.3);
+}
+:root .overtrue-workspace .cl-safe-area {
+  position: absolute;
+  inset: 6%;
+  border: 1px dashed rgb(255 255 255 / 0.85);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  pointer-events: none;
+}
+:root .overtrue-workspace .cl-crop {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--cl-ink);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.55;
+  pointer-events: none;
+}
+:root .overtrue-workspace .cl-crop[data-c="tl"] {
+  top: -24px;
+  left: -24px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+:root .overtrue-workspace .cl-crop[data-c="tr"] {
+  top: -24px;
+  right: -24px;
+  border-left-width: 1px;
+  border-bottom-width: 1px;
+}
+:root .overtrue-workspace .cl-crop[data-c="bl"] {
+  bottom: -24px;
+  left: -24px;
+  border-right-width: 1px;
+  border-top-width: 1px;
+}
+:root .overtrue-workspace .cl-crop[data-c="br"] {
+  right: -24px;
+  bottom: -24px;
+  border-left-width: 1px;
+  border-top-width: 1px;
+}
+:root .overtrue-workspace .cl-pin {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 999px 999px 999px 4px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.28);
+  transform: translate(-4px, -22px);
+  transition: transform 160ms var(--cl-ease);
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-pin:hover,
+:root .overtrue-workspace .cl-pin[data-active] {
+  transform: translate(-4px, -22px) scale(1.15);
+}
+:root .overtrue-workspace .cl-pin[data-resolved] {
+  background: hsl(var(--success));
+}
+:root .overtrue-workspace .cl-pin.is-pending {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  animation: cl-pulse 1.4s ease-in-out infinite;
+}
+@keyframes cl-pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, hsl(var(--foreground)) 18%, transparent), 0 4px 12px rgb(0 0 0 / 0.28);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .overtrue-workspace .cl-pin.is-pending {
+    animation: none;
+  }
+  :root .overtrue-workspace .cl-canvas-art {
+    transition: none;
+  }
+}
+:root .overtrue-workspace .cl-pin:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-review-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--cl-line-soft);
+  color: var(--cl-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+:root .overtrue-workspace .cl-swatches > span {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 10px;
+}
+:root .overtrue-workspace .cl-swatches i {
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+:root .overtrue-workspace .cl-swatches strong {
+  font-size: 12.5px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-swatches small {
+  color: var(--cl-muted);
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 10.5px;
+}
+
+/* Review: reviewers & notes ---------------------------------------------- */
+:root .overtrue-workspace .cl-reviewers {
+  display: grid;
+  gap: 10px;
+}
+:root .overtrue-workspace .cl-reviewers > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+:root .overtrue-workspace .cl-reviewers img {
+  align-self: center !important;
+  border-radius: 999px;
+}
+:root .overtrue-workspace .cl-reviewers span {
+  display: grid;
+  flex: 1;
+  line-height: 1.3;
+}
+:root .overtrue-workspace .cl-reviewers strong {
+  font-size: 13px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-reviewers small {
+  color: var(--cl-muted);
+  font-size: 12px;
+}
+:root .overtrue-workspace .cl-reviewers i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, hsl(var(--foreground)) 22%, transparent);
+}
+:root .overtrue-workspace .cl-reviewers i[data-state="ok"] {
+  background: hsl(var(--success));
+  box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--success)) 18%, transparent);
+}
+:root .overtrue-workspace .cl-reviewers i[data-state="warn"] {
+  background: hsl(var(--warning));
+  box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--warning)) 20%, transparent);
+}
+:root .overtrue-workspace .cl-notes {
+  display: grid;
+  gap: 2px;
+  margin: -4px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+:root .overtrue-workspace .cl-notes > li {
+  display: flex;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  transition: background-color 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-notes > li[data-active] {
+  background: color-mix(in oklab, hsl(var(--primary)) 7%, transparent);
+}
+:root .overtrue-workspace .cl-notes > li[data-resolved] p {
+  color: var(--cl-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, hsl(var(--foreground)) 30%, transparent);
+}
+:root .overtrue-workspace .cl-note-no {
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 999px 999px 999px 3px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-notes > li[data-resolved] .cl-note-no {
+  background: hsl(var(--success));
+}
+:root .overtrue-workspace .cl-notes > li > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  justify-items: start;
+}
+:root .overtrue-workspace .cl-note-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+:root .overtrue-workspace .cl-note-head img {
+  align-self: center !important;
+  border-radius: 999px;
+}
+:root .overtrue-workspace .cl-note-head strong {
+  font-size: 12.5px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-note-head small {
+  margin-inline-start: auto;
+  color: var(--cl-muted);
+  font-size: 11.5px;
+}
+:root .overtrue-workspace .cl-notes p {
+  margin: 0;
+  color: var(--cl-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+:root .overtrue-workspace .cl-notes-empty {
+  justify-content: center;
+  color: var(--cl-muted);
+  font-size: 13px;
+}
+:root .overtrue-workspace .cl-composer {
+  overflow: hidden;
+  border: 1px solid var(--cl-line);
+  border-radius: 12px;
+  background: var(--cl-card);
+  box-shadow: var(--cl-shadow);
+  transition:
+    border-color 140ms var(--cl-ease),
+    box-shadow 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-composer:focus-within {
+  border-color: color-mix(in oklab, hsl(var(--ring)) 70%, hsl(var(--border)));
+  box-shadow: var(--rf-ring);
+}
+:root .overtrue-workspace .cl-composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 0 !important;
+  background: transparent;
+  color: var(--cl-ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+  resize: vertical;
+  box-shadow: none !important;
+  outline: none;
+}
+:root .overtrue-workspace .cl-composer > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-top: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-composer > div > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-composer .scene-button {
+  min-height: 30px;
+  padding-inline: 11px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+/* ======================================================================= */
+/* Content workbench                                                        */
+/* ======================================================================= */
+
+/* Registry cards inside these pages match the 16px card chrome. */
+:root .overtrue-workspace .scene:is([data-workspace-page="wysiwyg"], [data-workspace-page="steps"]) [data-slot="task-checklist"] {
+  border-color: var(--cl-line);
+  border-radius: calc(var(--radius) * 1.6);
+  box-shadow: var(--cl-shadow);
+}
+:root .overtrue-workspace .scene:is([data-workspace-page="wysiwyg"], [data-workspace-page="steps"]) [data-slot="task-checklist"] h2 {
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+/* Form field ------------------------------------------------------------- */
+:root .overtrue-workspace .cl-field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+:root .overtrue-workspace .cl-field > span {
+  color: var(--cl-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+:root .overtrue-workspace .cl-field :is(select, textarea, input) {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--cl-line);
+  border-radius: 10px;
+  background-color: var(--cl-card);
+  color: var(--cl-ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+  box-shadow: var(--cl-shadow);
+  transition:
+    border-color 140ms var(--cl-ease),
+    box-shadow 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-field select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 11px center;
+  background-repeat: no-repeat;
+}
+:root .overtrue-workspace .cl-field textarea {
+  resize: vertical;
+}
+:root .overtrue-workspace .cl-field :is(select, textarea, input):focus {
+  border-color: color-mix(in oklab, hsl(var(--ring)) 70%, hsl(var(--border)));
+  box-shadow: var(--rf-ring);
+  outline: none;
+}
+:root .overtrue-workspace .cl-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+:root .overtrue-workspace .cl-form-foot small {
+  color: var(--cl-muted);
+  font-size: 12.5px;
+}
+
+/* Check list ------------------------------------------------------------- */
+:root .overtrue-workspace .cl-checks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+:root .overtrue-workspace .cl-checks li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+:root .overtrue-workspace .cl-checks svg {
+  flex: none;
+  padding: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: color-mix(in oklab, hsl(var(--success)) 14%, transparent);
+  color: hsl(var(--success));
+  transform: translateY(3px);
+}
+:root .overtrue-workspace .cl-checks code {
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--cl-well);
+  font-size: 12px;
+}
+
+/* Dropzone & recent uploads --------------------------------------------- */
+:root .overtrue-workspace .cl-dropzone [data-slot="file-upload"] > :first-child,
+:root .overtrue-workspace .cl-dropzone [data-slot="file-upload-dropzone"] {
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, hsl(var(--foreground)) 8%, transparent) 1px, transparent 0) 0 0 / 16px 16px,
+    color-mix(in oklab, var(--cl-well) 70%, transparent);
+}
+:root .overtrue-workspace .cl-file-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .overtrue-workspace .cl-file-rows li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  transition: background-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-file-rows li + li {
+  border-top: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-file-rows li:hover {
+  background: color-mix(in oklab, var(--cl-well) 55%, transparent);
+}
+:root .overtrue-workspace .cl-file-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+:root .overtrue-workspace .cl-file-name strong {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 520;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-file-name small {
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-file-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: 140px;
+  color: var(--cl-muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-file-owner img {
+  align-self: center !important;
+  border-radius: 999px;
+}
+@media (max-width: 720px) {
+  :root .overtrue-workspace .cl-file-owner {
+    display: none;
+  }
+}
+
+/* Calendar --------------------------------------------------------------- */
+:root .overtrue-workspace .cl-calendar {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  :root .overtrue-workspace .cl-calendar {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+}
+:root .overtrue-workspace .scene[data-workspace-page="fullcalendar"] [data-slot="event-calendar"] {
+  border-color: var(--cl-line);
+  border-radius: calc(var(--radius) * 1.6);
+  box-shadow: var(--cl-shadow);
+  overflow: hidden;
+}
+:root .overtrue-workspace .cl-week-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 16px 4px;
+}
+:root .overtrue-workspace .cl-week-stats > div {
+  display: grid;
+  gap: 2px;
+  padding: 0 14px;
+}
+:root .overtrue-workspace .cl-week-stats > div + div {
+  border-left: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-week-stats small {
+  color: var(--cl-muted);
+  font-size: 12px;
+}
+:root .overtrue-workspace .cl-week-stats strong {
+  font-size: 22px;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-agenda {
+  display: grid;
+  gap: 2px;
+  margin: -6px -8px;
+}
+:root .overtrue-workspace .cl-agenda > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cl-ink);
+  text-align: start;
+  transition: background-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-agenda > button:hover {
+  background: var(--cl-hover);
+}
+:root .overtrue-workspace .cl-agenda > button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+}
+:root .overtrue-workspace .cl-agenda > button > span:not(.cl-date-tile) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+:root .overtrue-workspace .cl-agenda strong {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 520;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-agenda small {
+  overflow: hidden;
+  color: var(--cl-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-agenda > button > i {
+  flex: none;
+  width: 3px;
+  height: 28px;
+  border-radius: 3px;
+  background: var(--color-chart-2, hsl(var(--success)));
+}
+:root .overtrue-workspace .cl-agenda > button > i[data-review] {
+  background: hsl(var(--primary));
+}
+:root .overtrue-workspace .cl-date-tile {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 42px;
+  place-content: center;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 10px;
+  background: var(--cl-well);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-date-tile small {
+  color: var(--cl-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Brief editor ----------------------------------------------------------- */
+:root .overtrue-workspace .cl-doc {
+  overflow: hidden;
+}
+:root .overtrue-workspace .cl-doc-sheet {
+  padding: 28px clamp(16px, 4vw, 40px) 20px;
+}
+:root .overtrue-workspace input.cl-doc-title {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 4px 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cl-ink);
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  box-shadow: none !important;
+  outline: none;
+}
+:root .overtrue-workspace input.cl-doc-title:focus-visible {
+  box-shadow: 0 2px 0 hsl(var(--ring)) !important;
+}
+:root .overtrue-workspace .cl-doc-editor > * {
+  border-radius: 12px;
+}
+:root .overtrue-workspace .cl-doc-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--cl-line-soft);
+  background: color-mix(in oklab, var(--cl-well) 55%, transparent);
+  color: var(--cl-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-doc-status > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+:root .overtrue-workspace .cl-doc-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: hsl(var(--success));
+}
+:root .overtrue-workspace .cl-doc-status i[data-dirty] {
+  background: hsl(var(--warning));
+}
+:root .overtrue-workspace .cl-presence {
+  display: grid;
+  gap: 10px;
+}
+:root .overtrue-workspace .cl-presence > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+:root .overtrue-workspace .cl-presence-avatar {
+  position: relative;
+  display: inline-flex;
+}
+:root .overtrue-workspace .cl-presence-avatar img {
+  border-radius: 999px;
+}
+:root .overtrue-workspace .cl-presence-avatar i {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--cl-card);
+  border-radius: 999px;
+  background: hsl(var(--success));
+}
+:root .overtrue-workspace .cl-presence-avatar i[data-state="Viewing"] {
+  background: color-mix(in oklab, hsl(var(--foreground)) 30%, hsl(var(--card)));
+}
+:root .overtrue-workspace .cl-presence > div > span:last-child {
+  display: grid;
+  line-height: 1.3;
+}
+:root .overtrue-workspace .cl-presence strong {
+  font-size: 13px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-presence small {
+  color: var(--cl-muted);
+  font-size: 12px;
+}
+
+/* Feedback / rating ------------------------------------------------------ */
+:root .overtrue-workspace .cl-rating,
+:root .overtrue-workspace .cl-tags {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root .overtrue-workspace :is(.cl-rating, .cl-tags) legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--cl-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+:root .overtrue-workspace .cl-rating {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  padding: 16px 18px;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 14px;
+  background: var(--cl-well);
+}
+:root .overtrue-workspace .cl-rating legend {
+  float: left;
+  grid-column: 1 / -1;
+  width: 100%;
+}
+:root .overtrue-workspace .cl-stars {
+  display: inline-flex;
+  gap: 4px;
+}
+:root .overtrue-workspace .cl-stars label {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+  border-radius: 8px;
+}
+:root .overtrue-workspace .cl-stars input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+:root .overtrue-workspace .cl-stars label:has(input:focus-visible) {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-stars svg {
+  color: color-mix(in oklab, hsl(var(--foreground)) 22%, transparent);
+  transition:
+    color 140ms var(--cl-ease),
+    transform 160ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-stars svg[data-on] {
+  color: oklch(0.79 0.16 75);
+}
+:root .overtrue-workspace .cl-stars label:hover svg {
+  transform: scale(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .overtrue-workspace .cl-stars label:hover svg {
+    transform: none;
+  }
+}
+:root .overtrue-workspace .cl-rating-label {
+  justify-self: end;
+  color: var(--cl-ink);
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+}
+:root .overtrue-workspace .cl-tags > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+:root .overtrue-workspace .cl-tags button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--cl-line);
+  border-radius: 999px;
+  background: var(--cl-card);
+  color: var(--cl-ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background-color 140ms var(--cl-ease),
+    border-color 140ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-tags button:hover {
+  background: var(--cl-hover);
+}
+:root .overtrue-workspace .cl-tags button[aria-pressed="true"] {
+  border-color: transparent;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+:root .overtrue-workspace .cl-tags button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:root .overtrue-workspace .cl-feedback-done {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px 12px 12px;
+  text-align: center;
+}
+:root .overtrue-workspace .cl-feedback-done h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+:root .overtrue-workspace .cl-feedback-done p {
+  max-width: 52ch;
+  margin: 0 0 6px;
+  color: var(--cl-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+:root .overtrue-workspace .cl-done-mark {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, hsl(var(--success)) 14%, transparent);
+  color: hsl(var(--success));
+  box-shadow: 0 0 0 6px color-mix(in oklab, hsl(var(--success)) 6%, transparent);
+}
+:root .overtrue-workspace .cl-project-card {
+  overflow: hidden;
+  padding: 8px 8px 20px;
+}
+:root .overtrue-workspace .cl-project-card > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+:root .overtrue-workspace .cl-project-card > .cl-stack {
+  padding: 0 12px;
+}
+:root .overtrue-workspace .cl-project-card h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+:root .overtrue-workspace .cl-rating-summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 20px;
+}
+:root .overtrue-workspace .cl-rating-score {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-right: 20px;
+  border-right: 1px solid var(--cl-line-soft);
+}
+:root .overtrue-workspace .cl-rating-score strong {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-rating-summary ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .overtrue-workspace .cl-rating-summary li {
+  display: grid;
+  grid-template-columns: 10px 1fr 20px;
+  align-items: center;
+  gap: 8px;
+  color: var(--cl-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-rating-summary li > span:last-child {
+  text-align: right;
+}
+:root .overtrue-workspace .cl-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, hsl(var(--foreground)) 7%, transparent);
+}
+:root .overtrue-workspace .cl-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: oklch(0.79 0.16 75);
+}
+
+/* Launch ----------------------------------------------------------------- */
+:root .overtrue-workspace .cl-ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+  padding: 18px 20px;
+}
+:root .overtrue-workspace .cl-ready > div {
+  flex: 1 1 200px;
+}
+:root .overtrue-workspace .cl-ready h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-activity {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .overtrue-workspace .cl-activity li {
+  position: relative;
+  display: flex;
+  gap: 10px;
+}
+:root .overtrue-workspace .cl-activity li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 30px;
+  bottom: -12px;
+  left: 11.5px;
+  width: 1px;
+  background: var(--cl-line);
+}
+:root .overtrue-workspace .cl-activity img {
+  border-radius: 999px;
+}
+:root .overtrue-workspace .cl-activity p {
+  margin: 0;
+  color: var(--cl-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+:root .overtrue-workspace .cl-activity strong {
+  color: var(--cl-ink);
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-activity small {
+  color: var(--cl-muted);
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
+/* ======================================================================= */
+/* Locations                                                                */
+/* ======================================================================= */
+:root .overtrue-workspace .cl-kpis {
+  margin-bottom: 20px;
+}
+:root .overtrue-workspace .scene:is([data-workspace-page="maps"], [data-workspace-page="maps-vector"]) [data-slot="geo-map"] {
+  border-color: var(--cl-line);
+  border-radius: calc(var(--radius) * 1.6);
+  box-shadow: var(--cl-shadow);
+}
+:root .overtrue-workspace .cl-table-scroll {
+  overflow-x: auto;
+}
+:root .overtrue-workspace .cl-table-scroll:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+}
+:root .overtrue-workspace .cl-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+:root .overtrue-workspace .cl-table th {
+  height: 38px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--cl-line-soft);
+  background: color-mix(in oklab, var(--cl-well) 60%, transparent);
+  color: var(--cl-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-table th:first-child,
+:root .overtrue-workspace .cl-table td:first-child {
+  padding-left: 20px;
+}
+:root .overtrue-workspace .cl-table th:last-child,
+:root .overtrue-workspace .cl-table td:last-child {
+  padding-right: 20px;
+}
+:root .overtrue-workspace .cl-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--cl-line-soft);
+  color: var(--cl-ink);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+:root .overtrue-workspace .cl-table tr:last-child td {
+  border-bottom: 0;
+}
+:root .overtrue-workspace .cl-table tbody tr {
+  transition: background-color 120ms var(--cl-ease);
+}
+:root .overtrue-workspace .cl-table tbody tr:hover {
+  background: color-mix(in oklab, var(--cl-well) 55%, transparent);
+}
+:root .overtrue-workspace .cl-table tbody tr[data-selected] {
+  background: color-mix(in oklab, hsl(var(--primary)) 6%, transparent);
+}
+:root .overtrue-workspace .cl-table .is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-muted-cell {
+  color: var(--cl-muted) !important;
+}
+:root .overtrue-workspace .cl-row-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cl-ink);
+  text-align: start;
+}
+:root .overtrue-workspace .cl-row-button > span:last-child {
+  display: grid;
+  line-height: 1.3;
+}
+:root .overtrue-workspace .cl-row-button strong {
+  font-size: 13.5px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-row-button small {
+  color: var(--cl-muted);
+  font-size: 12px;
+}
+:root .overtrue-workspace .cl-row-button .cl-icon-tile {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+:root .overtrue-workspace .cl-row-button[aria-pressed="true"] .cl-icon-tile {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: none;
+}
+:root .overtrue-workspace .cl-row-button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+:root .overtrue-workspace .cl-inline-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+:root .overtrue-workspace .cl-inline-person img {
+  align-self: center !important;
+  border-radius: 999px;
+}
+:root .overtrue-workspace .cl-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+:root .overtrue-workspace .cl-time i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, hsl(var(--foreground)) 25%, transparent);
+}
+:root .overtrue-workspace .cl-time[data-working] i {
+  background: hsl(var(--success));
+  box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--success)) 16%, transparent);
+}
+:root .overtrue-workspace .cl-clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--cl-line-soft);
+  border-radius: 12px;
+  background: var(--cl-well);
+}
+:root .overtrue-workspace .cl-clock strong {
+  font-size: 28px;
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+:root .overtrue-workspace .cl-clock span {
+  color: var(--cl-muted);
+  font-size: 12px;
+}
+
+/* Berlin studio map ------------------------------------------------------ */
+:root .overtrue-workspace .cl-map-card {
+  overflow: hidden;
+}
+:root .overtrue-workspace .cl-map {
+  position: relative;
+  height: clamp(360px, 62vh, 620px);
+  margin: 8px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--cl-well);
+}
+:root .overtrue-workspace .cl-map > :first-child {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+:root .overtrue-workspace .cl-map-address {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 28px);
+  padding: 8px 8px 8px 10px;
+  border: 1px solid var(--cl-line);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--cl-card) 88%, transparent);
+  box-shadow: var(--cl-float);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+:root .overtrue-workspace .cl-map-address > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+:root .overtrue-workspace .cl-map-address strong {
+  font-size: 13.5px;
+  font-weight: 560;
+}
+:root .overtrue-workspace .cl-map-address small {
+  overflow: hidden;
+  color: var(--cl-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .overtrue-workspace .cl-route {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .overtrue-workspace .cl-route li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:root .overtrue-workspace .cl-route .cl-icon-tile {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+:root .overtrue-workspace .cl-route li > span:last-child {
+  display: grid;
+  line-height: 1.3;
+}
+:root .overtrue-workspace .cl-route strong {
+  font-size: 13.5px;
+  font-weight: 520;
+}
+:root .overtrue-workspace .cl-route small {
+  color: var(--cl-muted);
+  font-size: 12px;
+}
+:root .overtrue-workspace .cl-agenda.is-static > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+}
+:root .overtrue-workspace .cl-agenda.is-static > div > span:last-child {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  :root .overtrue-workspace .cl-map {
+    height: 440px;
+  }
+  :root .overtrue-workspace .cl-rating {
+    grid-template-columns: 1fr;
+  }
+  :root .overtrue-workspace .cl-rating-label {
+    justify-self: start;
+  }
+  :root .overtrue-workspace .cl-illus-grid {
+    gap: 8px;
+  }
+  :root .overtrue-workspace .cl-illus-grid small {
+    display: none;
+  }
+  :root .overtrue-workspace .cl-stage {
+    aspect-ratio: 4 / 3;
+  }
+  :root .overtrue-workspace .cl-stage-nav {
+    top: 38%;
+    width: 32px;
+    height: 32px;
+  }
+  :root .overtrue-workspace .cl-canvas {
+    padding: 14px;
+  }
+  :root .overtrue-workspace .cl-canvas[data-proof] {
+    padding: 28px;
+  }
+}
+:root .overtrue-workspace .cl-composer textarea {
+  resize: none;
+}

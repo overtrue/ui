@@ -47,7 +47,7 @@ export function RankedList({
       data-slot="ranked-list"
       aria-label={label}
       className={cn(
-        "@container/ranking m-0 list-none space-y-2 p-0",
+        "@container/ranking m-0 list-none space-y-1.5 p-0",
         // While one row is hovered, the other bars step back.
         "[&:has(>li:hover)>li:not(:hover)_[data-slot=ranked-list-bar]]:opacity-45",
         className,
@@ -73,7 +73,7 @@ export function RankedList({
                 "pointer-events-none absolute inset-y-0 left-0 origin-left rounded-lg",
                 // The fill deepens toward its end, so its length reads without a hard rule through the label.
                 "bg-[linear-gradient(to_right,color-mix(in_oklab,var(--ranked-list-color)_8%,transparent),color-mix(in_oklab,var(--ranked-list-color)_22%,transparent))]",
-                "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ranked-list-color)_7%,transparent)]",
+                "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ranked-list-color)_6%,transparent)]",
                 "dark:bg-[linear-gradient(to_right,color-mix(in_oklab,var(--ranked-list-color)_8%,transparent),color-mix(in_oklab,var(--ranked-list-color)_28%,transparent))]",
                 "dark:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ranked-list-color)_10%,transparent),inset_0_1px_0_rgb(255_255_255/0.05)]",
                 "transition-[width,opacity,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/row:brightness-[1.06] group-hover/row:saturate-150 motion-reduce:transition-none",
@@ -96,7 +96,7 @@ export function RankedList({
               {item.icon && (
                 <span
                   aria-hidden="true"
-                  className="shrink-0 text-muted-foreground transition-colors duration-150 group-hover/row:text-foreground motion-reduce:transition-none [&>svg]:size-4"
+                  className="shrink-0 text-muted-foreground transition-colors duration-150 group-hover/row:text-foreground motion-reduce:transition-none [&>svg]:size-4 [&>svg]:stroke-[1.75]"
                 >
                   {item.icon}
                 </span>
@@ -119,7 +119,7 @@ export function RankedList({
           </>
         );
         const rowClass =
-          "group/row relative grid grid-cols-1 items-center gap-1.5 rounded-lg px-3 py-3 text-sm text-foreground transition-colors duration-150 hover:bg-muted/50 motion-reduce:transition-none @min-[18rem]/ranking:grid-cols-[minmax(0,1fr)_auto] @min-[18rem]/ranking:gap-3";
+          "group/row relative grid grid-cols-1 items-center gap-1.5 rounded-lg px-3 py-2.5 text-[13px] text-foreground transition-colors duration-150 ease-out hover:bg-muted/40 motion-reduce:transition-none @min-[18rem]/ranking:grid-cols-[minmax(0,1fr)_auto] @min-[18rem]/ranking:gap-3";
         return (
           <li key={item.id}>
             {item.href ? (

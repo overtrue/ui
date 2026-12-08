@@ -51,11 +51,11 @@ function ApprovalRow({
   return (
     <li
       data-slot="approval-request"
-      className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4"
+      className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 transition-colors duration-150 ease-out hover:bg-muted/40 motion-reduce:transition-none"
     >
       <div className="min-w-0 flex-[1_1_220px]">
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-          <span className="font-mono">{request.id}</span>
+        <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] leading-4 text-muted-foreground">
+          <span className="font-mono tabular-nums">{request.id}</span>
           {request.category && (
             <>
               <span aria-hidden="true">·</span>
@@ -63,7 +63,7 @@ function ApprovalRow({
             </>
           )}
         </div>
-        <h3 className="m-0 text-sm font-medium leading-5 [overflow-wrap:anywhere]">
+        <h3 className="m-0 text-sm leading-5 font-medium tracking-[-0.005em] [overflow-wrap:anywhere]">
           {request.href ? (
             <a
               href={request.href}
@@ -76,11 +76,11 @@ function ApprovalRow({
           )}
         </h3>
         {request.description && (
-          <p className="m-0 mt-1 text-xs leading-5 text-muted-foreground">
+          <p className="m-0 mt-1 text-[13px] leading-5 text-muted-foreground">
             {request.description}
           </p>
         )}
-        <p className="m-0 mt-2 text-xs text-muted-foreground">
+        <p className="m-0 mt-2 text-xs tabular-nums text-muted-foreground">
           {request.requestedBy} <span aria-hidden="true">·</span> {request.date}
         </p>
         {request.detail && (
@@ -131,18 +131,18 @@ function ApprovalRow({
         <span
           role="status"
           className={cn(
-            "inline-flex items-center gap-1.5 text-xs font-medium",
+            "inline-flex shrink-0 items-center gap-1 rounded-full py-0.5 pr-2.5 pl-2 text-[12px] leading-[18px] font-medium",
             request.status === "approved"
-              ? "text-emerald-700 dark:text-emerald-400"
+              ? "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300"
               : request.status === "changes-requested"
-                ? "text-amber-700 dark:text-amber-300"
-                : "text-muted-foreground",
+                ? "bg-amber-500/10 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300"
+                : "bg-muted text-muted-foreground",
           )}
         >
           {request.status === "approved" ? (
-            <IconCheck size={14} aria-hidden="true" />
+            <IconCheck size={13} stroke={2.25} aria-hidden="true" />
           ) : request.status === "changes-requested" ? (
-            <IconArrowBackUp size={14} aria-hidden="true" />
+            <IconArrowBackUp size={13} stroke={2} aria-hidden="true" />
           ) : null}
           {request.status === "approved"
             ? "Approved"
@@ -177,27 +177,30 @@ export function ApprovalQueue({
       data-slot="approval-queue"
       aria-labelledby={id}
       className={cn(
-        "min-w-0 overflow-hidden rounded-xl border border-border bg-card text-card-foreground",
+        "min-w-0 overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]",
         className,
       )}
     >
-      <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+      <header className="flex items-start justify-between gap-4 border-b px-5 pt-5 pb-4">
         <div>
-          <h2 id={id} className="m-0 text-sm font-semibold">
+          <h2
+            id={id}
+            className="m-0 text-[15px] leading-6 font-medium tracking-[-0.01em]"
+          >
             {title}
           </h2>
           {description && (
-            <p className="m-0 mt-1 text-xs leading-5 text-muted-foreground">
+            <p className="m-0 mt-0.5 text-[13px] leading-5 text-muted-foreground">
               {description}
             </p>
           )}
         </div>
-        <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
+        <span className="mt-0.5 shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[12px] leading-[18px] font-medium tabular-nums text-muted-foreground">
           {pending} pending
         </span>
       </header>
       {requests.length ? (
-        <ul className="m-0 list-none divide-y divide-border p-0">
+        <ul className="m-0 list-none divide-y p-0">
           {requests.map((request) => (
             <ApprovalRow
               key={request.id}
@@ -208,12 +211,11 @@ export function ApprovalQueue({
         </ul>
       ) : (
         <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
-          <IconChecks
-            className="size-6 text-muted-foreground"
-            aria-hidden="true"
-          />
+          <span className="mb-1 grid size-10 place-items-center rounded-xl bg-muted text-muted-foreground ring-1 ring-border/70 ring-inset">
+            <IconChecks className="size-5" stroke={1.75} aria-hidden="true" />
+          </span>
           <p className="m-0 text-sm font-medium">You’re all caught up</p>
-          <p className="m-0 text-xs text-muted-foreground">
+          <p className="m-0 text-[13px] text-muted-foreground">
             New requests will appear here.
           </p>
         </div>

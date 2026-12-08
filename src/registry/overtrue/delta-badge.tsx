@@ -69,10 +69,10 @@ const toneSoft: Record<Tone, string> = {
 
 const toneOutline: Record<Tone, string> = {
   positive:
-    "bg-emerald-500/[0.06] ring-emerald-600/20 dark:bg-emerald-400/[0.07] dark:ring-emerald-400/25",
+    "bg-emerald-500/[0.07] ring-emerald-600/15 dark:bg-emerald-400/[0.08] dark:ring-emerald-400/20",
   negative:
-    "bg-rose-500/[0.06] ring-rose-600/20 dark:bg-rose-400/[0.07] dark:ring-rose-400/25",
-  neutral: "bg-muted/40 ring-border",
+    "bg-rose-500/[0.07] ring-rose-600/15 dark:bg-rose-400/[0.08] dark:ring-rose-400/20",
+  neutral: "bg-muted/60 ring-border/70",
 };
 
 export interface DeltaBadgeProps extends React.ComponentProps<"span"> {
@@ -127,7 +127,7 @@ function DeltaBadge({
         <Icon
           data-slot="delta-badge-icon"
           className="size-3 shrink-0"
-          stroke={2.5}
+          stroke={2.25}
           aria-hidden="true"
         />
       ) : null}

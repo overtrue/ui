@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link } from "react-router-dom";
 import {
@@ -9,7 +9,29 @@ import {
   IconArrowRight,
   IconShieldCheck,
   IconAlertTriangle,
+  IconAlignCenter,
+  IconAlignLeft,
+  IconAlignRight,
+  IconArchive,
+  IconChevronDown,
+  IconCircleCheck,
+  IconCopy,
+  IconDownload,
+  IconInfoCircle,
+  IconLayoutGrid,
+  IconLayoutKanban,
+  IconLayoutList,
+  IconLink,
+  IconPencil,
+  IconPlayerPlay,
+  IconSearch,
+  IconShare,
+  IconTrash,
+  IconUserPlus,
+  IconCircleX,
 } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
+import { SegmentedControl } from "@/registry/overtrue/segmented-control";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -43,6 +65,1179 @@ import {
   SearchField,
   DownloadButton,
 } from "./shared";
+
+/* Specimen kit ------------------------------------------------------------
+ * A contact sheet of labelled cells: each cell shows one variant or state of
+ * a primitive on a quiet stage, with its name and the knob that produces it.
+ * Exported so the other showcase modules render the same sheet.
+ */
+export function SpecimenSheet({
+  title,
+  description,
+  action,
+  columns = 3,
+  children,
+  className,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  columns?: 2 | 3 | 4;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      className={cn("scene-card ss-sheet", className)}
+      data-columns={columns}
+      aria-label={title}
+    >
+      <header>
+        <div>
+          <h2>{title}</h2>
+          {description && <p>{description}</p>}
+        </div>
+        {action}
+      </header>
+      <div className="ss-sheet-grid">{children}</div>
+    </section>
+  );
+}
+
+export function Specimen({
+  label,
+  hint,
+  span,
+  stage = "center",
+  children,
+}: {
+  label: string;
+  hint?: string;
+  span?: 2 | 3 | "full";
+  stage?: "center" | "stack" | "fill";
+  children: ReactNode;
+}) {
+  return (
+    <figure className="ss-specimen" data-span={span}>
+      <div className="ss-specimen-stage" data-stage={stage}>
+        {children}
+      </div>
+      <figcaption>
+        <span>{label}</span>
+        {hint && <code>{hint}</code>}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** A small caption under a demo inside a specimen, e.g. "Hover". */
+export function SpecimenState({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <span className="ss-state">
+      {children}
+      <small>{label}</small>
+    </span>
+  );
+}
+
+/** Separates the specimen sheet from the product composition below it. */
+export function InContext({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="ss-context">
+      <div>
+        <span className="ss-context-eyebrow">In context</span>
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+function LoadingButton() {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const timer = window.setTimeout(() => setBusy(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [busy]);
+  return (
+    <button
+      type="button"
+      className="scene-button is-primary"
+      aria-busy={busy}
+      disabled={busy}
+      onClick={() => setBusy(true)}
+    >
+      {busy ? (
+        <span className="ss-spinner" aria-hidden="true" />
+      ) : (
+        <IconDownload size={16} />
+      )}
+      {busy ? "Exporting…" : "Export package"}
+    </button>
+  );
+}
+
+function ButtonSpecimens() {
+  const [align, setAlign] = useState("left");
+  return (
+    <SpecimenSheet
+      title="Button specimens"
+      description="One ink primary per view; quiet secondary and ghost actions around it."
+    >
+      <Specimen
+        label="Variants"
+        hint="primary · secondary · ghost · danger"
+        span={2}
+      >
+        <button type="button" className="scene-button is-primary">
+          <IconCheck size={16} />
+          Approve
+        </button>
+        <button type="button" className="scene-button">
+          Save draft
+        </button>
+        <button type="button" className="scene-button ss-btn-ghost">
+          Cancel
+        </button>
+        <button type="button" className="scene-button ss-btn-danger">
+          <IconTrash size={16} />
+          Delete
+        </button>
+      </Specimen>
+      <Specimen label="Sizes" hint="sm 28 · md 34 · lg 40">
+        <button type="button" className="scene-button ss-btn-sm">
+          Small
+        </button>
+        <button type="button" className="scene-button">
+          Default
+        </button>
+        <button type="button" className="scene-button ss-btn-lg">
+          Large
+        </button>
+      </Specimen>
+      <Specimen label="With icons" hint="leading · icon only">
+        <button type="button" className="scene-button">
+          <IconPlayerPlay size={16} />
+          Replay
+        </button>
+        <button type="button" className="scene-button">
+          <IconShare size={16} />
+          Share
+        </button>
+        <button
+          type="button"
+          className="scene-button ss-btn-icon"
+          aria-label="More actions"
+        >
+          <IconDots size={16} />
+        </button>
+      </Specimen>
+      <Specimen label="States" hint="rest · hover · focus · disabled" span={2}>
+        <SpecimenState label="Rest">
+          <button type="button" className="scene-button" tabIndex={-1}>
+            Request changes
+          </button>
+        </SpecimenState>
+        <SpecimenState label="Hover">
+          <button
+            type="button"
+            className="scene-button ss-force-hover"
+            tabIndex={-1}
+          >
+            Request changes
+          </button>
+        </SpecimenState>
+        <SpecimenState label="Focus">
+          <button
+            type="button"
+            className="scene-button ss-force-focus"
+            tabIndex={-1}
+          >
+            Request changes
+          </button>
+        </SpecimenState>
+        <SpecimenState label="Disabled">
+          <button type="button" className="scene-button" disabled>
+            Request changes
+          </button>
+        </SpecimenState>
+      </Specimen>
+      <Specimen label="Loading" hint="aria-busy · click to try">
+        <LoadingButton />
+      </Specimen>
+      <Specimen label="Groups" hint="split · toggle group">
+        <div className="ss-btn-group" role="group" aria-label="Export">
+          <button type="button" className="scene-button">
+            <IconDownload size={16} />
+            Export
+          </button>
+          <button
+            type="button"
+            className="scene-button ss-btn-icon"
+            aria-label="Export options"
+          >
+            <IconChevronDown size={16} />
+          </button>
+        </div>
+        <div className="ss-btn-group" role="group" aria-label="Text alignment">
+          {(
+            [
+              ["left", IconAlignLeft],
+              ["center", IconAlignCenter],
+              ["right", IconAlignRight],
+            ] as const
+          ).map(([value, Icon]) => (
+            <button
+              key={value}
+              type="button"
+              className="scene-button ss-btn-icon"
+              aria-label={`Align ${value}`}
+              aria-pressed={align === value}
+              onClick={() => setAlign(value)}
+            >
+              <Icon size={16} />
+            </button>
+          ))}
+        </div>
+      </Specimen>
+      <Specimen label="Pill & link" hint="rounded-full · text">
+        <button type="button" className="scene-button ss-btn-pill">
+          <IconPlus size={15} />
+          Add label
+        </button>
+        <button type="button" className="ss-btn-link">
+          View changelog
+          <IconArrowRight size={14} />
+        </button>
+      </Specimen>
+    </SpecimenSheet>
+  );
+}
+
+const alertTones = [
+  {
+    tone: "info",
+    icon: IconInfoCircle,
+    title: "Concept review on Thursday",
+    copy: "Visitor experience · Sep 23, 10:00 with four participants.",
+  },
+  {
+    tone: "success",
+    icon: IconCircleCheck,
+    title: "Handover accepted",
+    copy: "Ceramics studio approved the identity package v1.4.",
+  },
+  {
+    tone: "warning",
+    icon: IconAlertTriangle,
+    title: "Leo is over capacity",
+    copy: "44 of 40 hours are allocated this week.",
+  },
+  {
+    tone: "danger",
+    icon: IconCircleX,
+    title: "Preview build failed",
+    copy: "member-portal · step 3 of 5 timed out after 2.3s.",
+  },
+] as const;
+
+function AlertSpecimens() {
+  const [toast, setToast] = useState(true);
+  return (
+    <SpecimenSheet
+      title="Alert specimens"
+      description="Four tones, each pairing color with an icon and a plain-language title."
+      columns={2}
+    >
+      {alertTones.map(({ tone, icon: Icon, title, copy }) => (
+        <Specimen
+          key={tone}
+          label={tone[0].toUpperCase() + tone.slice(1)}
+          hint={`tone="${tone}"`}
+          stage="fill"
+        >
+          <div className="ss-alert" data-tone={tone}>
+            <Icon size={18} aria-hidden="true" />
+            <div>
+              <strong>{title}</strong>
+              <p>{copy}</p>
+            </div>
+          </div>
+        </Specimen>
+      ))}
+      <Specimen label="With actions" hint="title · body · actions" stage="fill">
+        <div className="ss-alert" data-tone="warning">
+          <IconAlertTriangle size={18} aria-hidden="true" />
+          <div>
+            <strong>2 approvals are waiting on you</strong>
+            <p>Identity handover and a scope change need a decision today.</p>
+            <div className="ss-alert-actions">
+              <button
+                type="button"
+                className="scene-button ss-btn-sm is-primary"
+              >
+                Review now
+              </button>
+              <button
+                type="button"
+                className="scene-button ss-btn-sm ss-btn-ghost"
+              >
+                Remind me later
+              </button>
+            </div>
+          </div>
+        </div>
+      </Specimen>
+      <Specimen label="Toast" hint="floating · undo · dismiss" stage="fill">
+        {toast ? (
+          <div className="ss-toast" role="status">
+            <span className="ss-toast-icon" aria-hidden="true">
+              <IconArchive size={15} />
+            </span>
+            <p>
+              <strong>Project archived</strong>
+              <span>Community launch moved to the archive.</span>
+            </p>
+            <button
+              type="button"
+              className="ss-btn-link"
+              onClick={() => setToast(false)}
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              className="ss-toast-close"
+              aria-label="Dismiss notification"
+              onClick={() => setToast(false)}
+            >
+              <IconX size={14} />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="scene-button ss-btn-sm"
+            onClick={() => setToast(true)}
+          >
+            Show toast again
+          </button>
+        )}
+      </Specimen>
+      <Specimen
+        label="Banner"
+        hint="full width · inline link"
+        span="full"
+        stage="fill"
+      >
+        <div className="ss-banner">
+          <IconInfoCircle size={16} aria-hidden="true" />
+          <span>
+            Scheduled maintenance on Sunday 02:00–02:30 UTC. Previews stay
+            available.
+          </span>
+          <a href="#/uptime">Status page</a>
+        </div>
+      </Specimen>
+    </SpecimenSheet>
+  );
+}
+
+function MenuSpecimens() {
+  const [sort, setSort] = useState("Newest first");
+  return (
+    <SpecimenSheet
+      title="Menu specimens"
+      description="Triggers, item anatomy and the states a menu row can take."
+    >
+      <Specimen
+        label="Item anatomy"
+        hint="icon · label · shortcut"
+        stage="fill"
+      >
+        <div className="ss-menu" aria-hidden="true">
+          <span className="ss-menu-label">Visitor experience</span>
+          <span className="ss-menu-item">
+            <IconPencil size={15} />
+            Rename
+            <kbd>⌘R</kbd>
+          </span>
+          <span className="ss-menu-item is-active">
+            <IconCopy size={15} />
+            Duplicate
+            <kbd>⌘D</kbd>
+          </span>
+          <span className="ss-menu-item">
+            <IconLink size={15} />
+            Copy link
+          </span>
+          <span className="ss-menu-item is-disabled">
+            <IconUserPlus size={15} />
+            Invite guests
+            <small>Owner only</small>
+          </span>
+          <i className="ss-menu-sep" />
+          <span className="ss-menu-item is-danger">
+            <IconTrash size={15} />
+            Delete project
+          </span>
+        </div>
+      </Specimen>
+      <Specimen label="Selection" hint="single choice · check" stage="fill">
+        <div className="ss-menu" aria-hidden="true">
+          <span className="ss-menu-label">Sort by</span>
+          {["Newest first", "Due date", "Budget", "Project name"].map(
+            (item) => (
+              <span
+                key={item}
+                className={cn(
+                  "ss-menu-item",
+                  item === "Due date" && "is-checked",
+                )}
+              >
+                {item}
+                {item === "Due date" && (
+                  <IconCheck size={15} className="ss-menu-check" />
+                )}
+              </span>
+            ),
+          )}
+        </div>
+      </Specimen>
+      <Specimen label="Triggers" hint="live · try them" stage="stack">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" className="scene-button">
+              <span className="ss-muted">Sort:</span> {sort}
+              <IconChevronDown size={15} />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {["Newest first", "Due date", "Budget", "Project name"].map(
+              (item) => (
+                <DropdownMenuItem key={item} onSelect={() => setSort(item)}>
+                  {item}
+                  {item === sort && <IconCheck size={15} className="ml-auto" />}
+                </DropdownMenuItem>
+              ),
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <div className="ss-row">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="scene-button ss-btn-icon"
+                aria-label="Project actions"
+              >
+                <IconDots size={16} />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+              <DropdownMenuItem>Duplicate</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Archive</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="ss-avatar-trigger"
+                aria-label="Account menu"
+              >
+                <img
+                  src="/assets/overtrue/people/maya.svg"
+                  alt=""
+                  width={28}
+                  height={28}
+                />
+                <IconChevronDown size={14} />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem>Profile</DropdownMenuItem>
+              <DropdownMenuItem>Workspace settings</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Sign out</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <button
+            type="button"
+            className="ss-select-trigger"
+            tabIndex={-1}
+            aria-hidden="true"
+          >
+            Culture venue
+            <IconChevronDown size={15} />
+          </button>
+        </div>
+      </Specimen>
+    </SpecimenSheet>
+  );
+}
+
+function FieldSpecimens() {
+  const [notify, setNotify] = useState(true);
+  const [range, setRange] = useState(64);
+  return (
+    <SpecimenSheet
+      title="Field specimens"
+      description="Every control at rest, focused, filled, disabled and invalid."
+    >
+      <Specimen
+        label="Text input"
+        hint="rest · focus · filled · disabled · error"
+        span="full"
+        stage="fill"
+      >
+        <div className="ss-field-row">
+          <label className="ss-field">
+            <span>Default</span>
+            <input className="ss-input" placeholder="Project name" />
+          </label>
+          <label className="ss-field">
+            <span>Focus</span>
+            <input
+              className="ss-input ss-force-focus"
+              placeholder="Project name"
+              tabIndex={-1}
+            />
+          </label>
+          <label className="ss-field">
+            <span>Filled</span>
+            <input className="ss-input" defaultValue="Visitor experience" />
+          </label>
+          <label className="ss-field">
+            <span>Disabled</span>
+            <input className="ss-input" defaultValue="PRJ-243" disabled />
+          </label>
+          <label className="ss-field">
+            <span>Error</span>
+            <input
+              className="ss-input"
+              defaultValue="maya@acme"
+              aria-invalid="true"
+              aria-describedby="ss-email-error"
+            />
+            <small id="ss-email-error" className="ss-field-error">
+              Enter a complete email address.
+            </small>
+          </label>
+        </div>
+      </Specimen>
+      <Specimen label="Affixes" hint="prefix · suffix" stage="stack">
+        <label className="ss-field">
+          <span>Budget</span>
+          <span className="ss-affix">
+            <i>$</i>
+            <input
+              className="ss-input"
+              defaultValue="12,480.00"
+              inputMode="decimal"
+            />
+            <i>USD</i>
+          </span>
+        </label>
+        <label className="ss-field">
+          <span>Portal address</span>
+          <span className="ss-affix">
+            <i>https://</i>
+            <input className="ss-input" defaultValue="visitor" />
+            <i>.acme.studio</i>
+          </span>
+        </label>
+      </Specimen>
+      <Specimen
+        label="Select & search"
+        hint="native select · search"
+        stage="stack"
+      >
+        <label className="ss-field">
+          <span>Client</span>
+          <select
+            className="ss-input native-select"
+            defaultValue="Culture venue"
+          >
+            <option>Culture venue</option>
+            <option>Member collective</option>
+            <option>Ceramics studio</option>
+          </select>
+        </label>
+        <label className="ss-field">
+          <span className="sr-only">Search files</span>
+          <span className="ss-affix is-search">
+            <IconSearch size={15} aria-hidden="true" />
+            <input className="ss-input" placeholder="Search files…" />
+            <kbd>/</kbd>
+          </span>
+        </label>
+      </Specimen>
+      <Specimen label="Choices" hint="checkbox · radio" stage="stack">
+        <div className="ss-choice-grid">
+          <label className="ss-check">
+            <input type="checkbox" defaultChecked /> Email digest
+          </label>
+          <label className="ss-check">
+            <input type="checkbox" /> Weekly report
+          </label>
+          <label className="ss-check">
+            <input type="checkbox" disabled /> SMS alerts
+          </label>
+          <label className="ss-check">
+            <input type="radio" name="ss-cadence" defaultChecked /> Daily
+          </label>
+          <label className="ss-check">
+            <input type="radio" name="ss-cadence" /> Weekly
+          </label>
+          <label className="ss-check">
+            <input type="radio" name="ss-cadence" disabled /> Hourly
+          </label>
+        </div>
+      </Specimen>
+      <Specimen label="Switch" hint='role="switch"' stage="stack">
+        <label className="ss-switch-row">
+          <span>
+            <strong>Review reminders</strong>
+            <small>{notify ? "On · daily at 09:00" : "Off"}</small>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="ss-switch"
+            checked={notify}
+            onChange={(event) => setNotify(event.target.checked)}
+          />
+        </label>
+        <label className="ss-switch-row">
+          <span>
+            <strong>Guest uploads</strong>
+            <small>Managed by workspace admins</small>
+          </span>
+          <input type="checkbox" role="switch" className="ss-switch" disabled />
+        </label>
+      </Specimen>
+      <Specimen
+        label="Range & textarea"
+        hint="slider · counter"
+        stage="stack"
+        span={2}
+      >
+        <label className="ss-field">
+          <span className="ss-field-split">
+            Weekly capacity
+            <b>{range}%</b>
+          </span>
+          <input
+            type="range"
+            className="ss-range"
+            min={0}
+            max={100}
+            value={range}
+            onChange={(event) => setRange(Number(event.target.value))}
+            style={{ ["--ss-range" as string]: `${range}%` }}
+          />
+        </label>
+        <label className="ss-field">
+          <span className="ss-field-split">
+            Note
+            <b>42 / 280</b>
+          </span>
+          <textarea
+            className="ss-input"
+            rows={2}
+            defaultValue="Check sign legibility at five metres."
+          />
+        </label>
+      </Specimen>
+    </SpecimenSheet>
+  );
+}
+
+function DialogSpecimens({
+  onOpen,
+}: {
+  onOpen: (dialog: "invite" | "archive") => void;
+}) {
+  return (
+    <SpecimenSheet
+      title="Dialog specimens"
+      description="Confirmations, forms and side sheets, shown at rest on a dimmed stage."
+      action={
+        <div className="scene-actions">
+          <button
+            type="button"
+            className="scene-button ss-btn-sm"
+            onClick={() => onOpen("invite")}
+          >
+            Open form dialog
+          </button>
+          <button
+            type="button"
+            className="scene-button ss-btn-sm"
+            onClick={() => onOpen("archive")}
+          >
+            Open confirmation
+          </button>
+        </div>
+      }
+    >
+      <Specimen
+        label="Confirmation"
+        hint="destructive · two actions"
+        stage="fill"
+      >
+        <div className="ss-dialog-stage" aria-hidden="true">
+          <div className="ss-dialog">
+            <span className="ss-dialog-icon" data-tone="danger">
+              <IconTrash size={16} />
+            </span>
+            <strong>Delete “Member portal”?</strong>
+            <p>18 files and the review history will be removed for everyone.</p>
+            <div className="ss-dialog-footer">
+              <span className="scene-button ss-btn-sm">Cancel</span>
+              <span className="scene-button ss-btn-sm ss-btn-danger is-solid">
+                Delete
+              </span>
+            </div>
+          </div>
+        </div>
+      </Specimen>
+      <Specimen label="Form" hint="title · close · fields" stage="fill">
+        <div className="ss-dialog-stage" aria-hidden="true">
+          <div className="ss-dialog is-form">
+            <div className="ss-dialog-head">
+              <strong>Invite a collaborator</strong>
+              <IconX size={15} />
+            </div>
+            <span className="ss-fake-label">Email address</span>
+            <span className="ss-fake-input">ines@acme.example</span>
+            <span className="ss-fake-label">Role</span>
+            <span className="ss-fake-input">
+              Reviewer
+              <IconChevronDown size={14} />
+            </span>
+            <div className="ss-dialog-footer">
+              <span className="scene-button ss-btn-sm ss-btn-ghost">
+                Cancel
+              </span>
+              <span className="scene-button ss-btn-sm is-primary">
+                Send invite
+              </span>
+            </div>
+          </div>
+        </div>
+      </Specimen>
+      <Specimen label="Side sheet" hint="details · end aligned" stage="fill">
+        <div className="ss-dialog-stage is-sheet" aria-hidden="true">
+          <div className="ss-sheet-panel">
+            <div className="ss-dialog-head">
+              <strong>REQ-104</strong>
+              <IconX size={15} />
+            </div>
+            <span className="scene-pill is-warning">
+              <i />
+              In review
+            </span>
+            <p>Identity system · final handover</p>
+            <dl>
+              <dt>Requested by</dt>
+              <dd>June Park</dd>
+              <dt>Amount</dt>
+              <dd>$1,200.00</dd>
+              <dt>Due</dt>
+              <dd>Sep 28</dd>
+            </dl>
+          </div>
+        </div>
+      </Specimen>
+    </SpecimenSheet>
+  );
+}
+
+function ProgressRing({ value, label }: { value: number; label: string }) {
+  const r = 26;
+  const c = 2 * Math.PI * r;
+  return (
+    <span className="ss-ring" role="img" aria-label={`${label}: ${value}%`}>
+      <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
+        <circle cx="32" cy="32" r={r} className="ss-ring-track" />
+        <circle
+          cx="32"
+          cy="32"
+          r={r}
+          className="ss-ring-value"
+          strokeDasharray={`${(value / 100) * c} ${c}`}
+        />
+      </svg>
+      <b>{value}%</b>
+    </span>
+  );
+}
+
+function ProgressSpecimens({ done, total }: { done: number; total: number }) {
+  const pct = Math.round((done / total) * 100);
+  return (
+    <SpecimenSheet
+      title="Progress specimens"
+      description="Bars for files and checklists, rings for goals, steps for a sequence."
+    >
+      <Specimen label="Linear" hint="label · value · tone" stage="stack">
+        {(
+          [
+            ["Uploading artwork", 24, "info"],
+            ["Launch checklist", pct, "ink"],
+            ["Brand guidelines", 100, "success"],
+          ] as const
+        ).map(([label, value, tone]) => (
+          <div className="ss-meter" key={label}>
+            <span>
+              {label}
+              <b>{value}%</b>
+            </span>
+            <span
+              className="ss-meter-track"
+              role="progressbar"
+              aria-label={label}
+              aria-valuenow={value}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <i data-tone={tone} style={{ width: `${value}%` }} />
+            </span>
+          </div>
+        ))}
+      </Specimen>
+      <Specimen label="Ring" hint="goal · percent">
+        <ProgressRing value={72} label="Quarterly goal" />
+        <ProgressRing value={pct} label="Launch checks" />
+      </Specimen>
+      <Specimen label="Segmented" hint="24 ticks · usage" stage="stack">
+        <div className="ss-meter">
+          <span>
+            AI credits
+            <b>7,420 / 10k</b>
+          </span>
+          <span
+            className="ss-ticks"
+            role="img"
+            aria-label="74% of AI credits used"
+          >
+            {Array.from({ length: 24 }, (_, i) => (
+              <i key={i} data-on={i < 18 ? "" : undefined} />
+            ))}
+          </span>
+          <small>Resets Oct 1 · 74% used</small>
+        </div>
+      </Specimen>
+      <Specimen
+        label="Steps"
+        hint="complete · current · upcoming"
+        span={2}
+        stage="fill"
+      >
+        <Steps
+          steps={["Scope", "Build", "Review", "Handover"]}
+          current={done === total ? 3 : 2}
+        />
+      </Specimen>
+      <Specimen label="Indeterminate" hint="unknown duration" stage="stack">
+        <div className="ss-meter">
+          <span>
+            Rendering previews
+            <b className="ss-muted">Step 2 of 5</b>
+          </span>
+          <span
+            className="ss-meter-track is-indeterminate"
+            role="progressbar"
+            aria-label="Rendering previews"
+          >
+            <i />
+          </span>
+        </div>
+      </Specimen>
+      <Specimen
+        label="Stacked"
+        hint="share of hours · legend"
+        span="full"
+        stage="fill"
+      >
+        <div className="ss-meter">
+          <span>
+            Hours by discipline
+            <b>186 h</b>
+          </span>
+          <span
+            className="ss-stack"
+            role="img"
+            aria-label="Design 42%, Engineering 33%, Research 15%, Other 10%"
+          >
+            <i style={{ width: "42%", background: "var(--color-chart-1)" }} />
+            <i style={{ width: "33%", background: "var(--color-chart-2)" }} />
+            <i style={{ width: "15%", background: "var(--color-chart-3)" }} />
+            <i style={{ width: "10%" }} className="is-rest" />
+          </span>
+          <span className="ss-legend">
+            <span>
+              <i style={{ background: "var(--color-chart-1)" }} />
+              Design <b>78 h</b>
+            </span>
+            <span>
+              <i style={{ background: "var(--color-chart-2)" }} />
+              Engineering <b>62 h</b>
+            </span>
+            <span>
+              <i style={{ background: "var(--color-chart-3)" }} />
+              Research <b>28 h</b>
+            </span>
+            <span>
+              <i className="is-rest" />
+              Other <b>18 h</b>
+            </span>
+          </span>
+        </div>
+      </Specimen>
+    </SpecimenSheet>
+  );
+}
+
+function SegmentedSpecimens() {
+  return (
+    <SpecimenSheet
+      title="Segmented control specimens"
+      description="Two to five short options with a sliding raised indicator."
+    >
+      <Specimen label="Default" hint='size="md"'>
+        <SegmentedControl
+          aria-label="Run view"
+          defaultValue="steps"
+          options={[
+            { value: "steps", label: "Steps" },
+            { value: "messages", label: "Messages" },
+            { value: "raw", label: "Raw" },
+          ]}
+        />
+      </Specimen>
+      <Specimen label="Small" hint='size="sm"'>
+        <SegmentedControl
+          aria-label="Playback speed"
+          size="sm"
+          defaultValue="1x"
+          options={[
+            { value: "0.5x", label: "0.5x" },
+            { value: "1x", label: "1x" },
+            { value: "2x", label: "2x" },
+          ]}
+        />
+      </Specimen>
+      <Specimen label="Icon only" hint="aria-label per option">
+        <SegmentedControl
+          aria-label="Layout"
+          defaultValue="list"
+          options={[
+            { value: "list", icon: <IconLayoutList />, "aria-label": "List" },
+            { value: "grid", icon: <IconLayoutGrid />, "aria-label": "Grid" },
+            {
+              value: "board",
+              icon: <IconLayoutKanban />,
+              "aria-label": "Board",
+            },
+          ]}
+        />
+      </Specimen>
+      <Specimen label="Icon & label" hint="icon + text">
+        <SegmentedControl
+          aria-label="Board view"
+          defaultValue="board"
+          options={[
+            { value: "list", label: "List", icon: <IconLayoutList /> },
+            { value: "board", label: "Board", icon: <IconLayoutKanban /> },
+          ]}
+        />
+      </Specimen>
+      <Specimen label="Disabled option" hint="disabled: true">
+        <SegmentedControl
+          aria-label="Environment"
+          defaultValue="preview"
+          options={[
+            { value: "preview", label: "Preview" },
+            { value: "staging", label: "Staging" },
+            { value: "production", label: "Production", disabled: true },
+          ]}
+        />
+      </Specimen>
+      <Specimen label="Full width" hint="fullWidth" stage="fill">
+        <SegmentedControl
+          aria-label="Calendar range"
+          fullWidth
+          defaultValue="week"
+          options={[
+            { value: "day", label: "Day" },
+            { value: "week", label: "Week" },
+            { value: "month", label: "Month" },
+          ]}
+        />
+      </Specimen>
+    </SpecimenSheet>
+  );
+}
+
+const labelTones: Record<string, string> = {
+  design: "var(--color-chart-1)",
+  research: "var(--color-chart-3)",
+  "client-review": "var(--color-chart-4)",
+  handover: "var(--color-chart-2)",
+  blocked: "hsl(var(--destructive))",
+};
+
+function TagSpecimens() {
+  const [removable, setRemovable] = useState([
+    "Design",
+    "Client review",
+    "Handover",
+  ]);
+  const [filters, setFilters] = useState(["In progress"]);
+  const [chips, setChips] = useState(["wayfinding", "signage"]);
+  const [draft, setDraft] = useState("");
+  return (
+    <SpecimenSheet
+      title="Tag specimens"
+      description="Labels describe the work; keep them short, lowercase-friendly and few."
+    >
+      <Specimen label="Labels" hint="dot · tone">
+        {Object.entries(labelTones).map(([key, color]) => (
+          <span className="ss-tag" key={key}>
+            <i style={{ background: color }} />
+            {key.replace("-", " ").replace(/^./, (c) => c.toUpperCase())}
+          </span>
+        ))}
+      </Specimen>
+      <Specimen label="Removable" hint="× button per tag">
+        {removable.map((tag) => (
+          <span className="ss-tag" key={tag}>
+            {tag}
+            <button
+              type="button"
+              aria-label={`Remove ${tag}`}
+              onClick={() =>
+                setRemovable((items) => items.filter((item) => item !== tag))
+              }
+            >
+              <IconX size={12} />
+            </button>
+          </span>
+        ))}
+        {removable.length < 3 && (
+          <button
+            type="button"
+            className="ss-btn-link"
+            onClick={() =>
+              setRemovable(["Design", "Client review", "Handover"])
+            }
+          >
+            Reset
+          </button>
+        )}
+      </Specimen>
+      <Specimen label="Filter chips" hint="aria-pressed">
+        {["In progress", "In review", "Planned", "Complete"].map((item) => (
+          <button
+            key={item}
+            type="button"
+            className="ss-chip"
+            aria-pressed={filters.includes(item)}
+            onClick={() =>
+              setFilters((current) =>
+                current.includes(item)
+                  ? current.filter((value) => value !== item)
+                  : [...current, item],
+              )
+            }
+          >
+            {filters.includes(item) && <IconCheck size={13} />}
+            {item}
+          </button>
+        ))}
+      </Specimen>
+      <Specimen label="Sizes" hint="sm · md · count">
+        <span className="ss-tag is-sm">v1.4</span>
+        <span className="ss-tag">Identity</span>
+        <span className="ss-tag">
+          Files
+          <b>12</b>
+        </span>
+      </Specimen>
+      <Specimen label="Overflow" hint="max 3 · +n">
+        <span className="ss-tag">Design</span>
+        <span className="ss-tag">Research</span>
+        <span className="ss-tag">Signage</span>
+        <span
+          className="ss-tag is-more"
+          title="Print, Digital, Handover, Accessibility"
+        >
+          +4
+        </span>
+      </Specimen>
+      <Specimen
+        label="Tag input"
+        hint="Enter to add · Backspace to remove"
+        stage="fill"
+      >
+        <label className="ss-tag-input">
+          <span className="sr-only">Keywords</span>
+          {chips.map((chip) => (
+            <span className="ss-tag is-sm" key={chip}>
+              {chip}
+              <button
+                type="button"
+                aria-label={`Remove ${chip}`}
+                onClick={() =>
+                  setChips((items) => items.filter((item) => item !== chip))
+                }
+              >
+                <IconX size={11} />
+              </button>
+            </span>
+          ))}
+          <input
+            value={draft}
+            placeholder={chips.length ? "Add keyword…" : "Type a keyword…"}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && draft.trim()) {
+                event.preventDefault();
+                setChips((items) => [
+                  ...new Set([...items, draft.trim().toLowerCase()]),
+                ]);
+                setDraft("");
+              } else if (event.key === "Backspace" && !draft && chips.length) {
+                setChips((items) => items.slice(0, -1));
+              }
+            }}
+          />
+        </label>
+      </Specimen>
+    </SpecimenSheet>
+  );
+}
 
 export function WorkflowDialog({
   open,
@@ -115,10 +1310,15 @@ export function DeliveryActions() {
   return (
     <Scene
       id="buttons"
-      title="Prepare a delivery"
-      description="Finish the checks, review the handover, and prepare the client package."
+      title="Buttons"
+      description="Variants, sizes and states, then the same actions inside a real client handover."
       actions={<Go to="/gallery">View project files</Go>}
     >
+      <ButtonSpecimens />
+      <InContext
+        title="Prepare a delivery"
+        description="Finish the checks, review the handover, and prepare the client package."
+      />
       <div className="scene-page-tabs">
         <span aria-current="page">Handover</span>
         <Link to="/creative-review">Review</Link>
@@ -246,9 +1446,14 @@ export function RequestForm() {
   return (
     <Scene
       id="form-elements"
-      title="Purchase request"
-      description="Give approvers the context they need to make a clear decision."
+      title="Form elements"
+      description="Inputs, choices and switches in every state, then a complete purchase request."
     >
+      <FieldSpecimens />
+      <InContext
+        title="Purchase request"
+        description="Give approvers the context they need to make a clear decision."
+      />
       <form
         className="scene-product-grid scene-form"
         onChange={() => setSubmitted(false)}
@@ -407,9 +1612,14 @@ export function ProjectMenus() {
   return (
     <Scene
       id="dropdowns"
-      title="Project actions"
-      description="Keep frequent actions close to each record and secondary actions in its menu."
+      title="Dropdowns"
+      description="Menu anatomy and triggers, then row actions on the project register."
     >
+      <MenuSpecimens />
+      <InContext
+        title="Project actions"
+        description="Keep frequent actions close to each record and secondary actions in its menu."
+      />
       <div className="scene-toolbar">
         <span>{shown.length} projects</span>
         <SearchField
@@ -530,9 +1740,14 @@ export function ReviewDialogs() {
   return (
     <Scene
       id="modals"
-      title="Project sharing"
-      description="Make access and project changes with the right amount of context."
+      title="Modals"
+      description="Confirmations, form dialogs and side sheets, then a live sharing flow."
     >
+      <DialogSpecimens onOpen={setDialog} />
+      <InContext
+        title="Project sharing"
+        description="Make access and project changes with the right amount of context."
+      />
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           <SceneCard
@@ -665,9 +1880,14 @@ export function ReviewQueue() {
   return (
     <Scene
       id="alerts"
-      title="Review center"
-      description="Decisions and issues that need your attention before work can continue."
+      title="Alerts"
+      description="Inline alerts, toasts and banners, then the review center that uses them."
     >
+      <AlertSpecimens />
+      <InContext
+        title="Review center"
+        description="Decisions and issues that need your attention before work can continue."
+      />
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           {!dismissed && (
@@ -752,9 +1972,14 @@ export function ProjectLabels() {
   return (
     <Scene
       id="tags"
-      title="Project labels"
-      description="Use a small shared vocabulary to organize work across the studio."
+      title="Tags"
+      description="Labels, filter chips and tag input, then labelling real engagements."
     >
+      <TagSpecimens />
+      <InContext
+        title="Project labels"
+        description="Use a small shared vocabulary to organize work across the studio."
+      />
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           <SceneCard title="Label an engagement">
@@ -807,7 +2032,14 @@ export function ProjectLabels() {
                 <div className="scene-label-list">
                   {(labels[project.id] ?? []).length ? (
                     labels[project.id].map((value) => (
-                      <span className="scene-tag" key={value}>
+                      <span className="ss-tag" key={value}>
+                        <i
+                          style={{
+                            background:
+                              labelTones[value] ??
+                              "hsl(var(--muted-foreground))",
+                          }}
+                        />
                         {
                           options.find((option) => option.value === value)
                             ?.label
@@ -844,9 +2076,14 @@ export function DeliveryProgress() {
   return (
     <Scene
       id="progress"
-      title="Launch readiness"
-      description="Track the checks that turn a finished design into a reliable handover."
+      title="Progress"
+      description="Bars, rings, ticks and steps, then the launch checklist they summarise."
     >
+      <ProgressSpecimens done={done} total={checks.length} />
+      <InContext
+        title="Launch readiness"
+        description="Track the checks that turn a finished design into a reliable handover."
+      />
       <div className="scene-product-grid">
         <div className="scene-product-primary">
           <SceneCard
@@ -925,9 +2162,24 @@ export function ProjectPreferences({
   return (
     <Scene
       id={id}
-      title="View preferences"
-      description="Set useful defaults for the way your team reviews project work."
+      title={
+        id === "segmented-control" ? "Segmented control" : "View preferences"
+      }
+      description={
+        id === "segmented-control"
+          ? "Sizes, icons and disabled options, then the view preferences they drive."
+          : "Set useful defaults for the way your team reviews project work."
+      }
     >
+      {id === "segmented-control" && (
+        <>
+          <SegmentedSpecimens />
+          <InContext
+            title="View preferences"
+            description="Set useful defaults for the way your team reviews project work."
+          />
+        </>
+      )}
       <div className="scene-settings-surface">
         <SettingsSection
           title="Planning window"

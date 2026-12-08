@@ -9,7 +9,7 @@ const Label = React.forwardRef<
   <label
     ref={ref}
     className={cn(
-      "mb-2 block text-sm font-medium leading-5 text-foreground",
+      "mb-1.5 block text-[13px] font-medium leading-5 text-foreground",
       error && "text-destructive",
       className,
     )}

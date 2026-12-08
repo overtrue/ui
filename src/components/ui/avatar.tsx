@@ -22,16 +22,16 @@ const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
       <span
         ref={ref}
         className={cn(
-          "relative flex shrink-0 overflow-hidden rounded-full",
+          "relative flex shrink-0 overflow-hidden rounded-full bg-muted ring-1 ring-black/[0.06] ring-inset select-none dark:ring-white/10",
           sizeMap[size],
           className,
         )}
         {...props}
       >
         {src ? (
-          <img src={src} alt={alt ?? ""} className="aspect-square h-full w-full object-cover" />
+          <img src={src} alt={alt ?? ""} className="aspect-square size-full object-cover" />
         ) : (
-          <span className="flex h-full w-full items-center justify-center rounded-full bg-primary/15 font-medium text-primary">
+          <span className="flex size-full items-center justify-center rounded-full bg-muted font-medium tracking-[-0.01em] text-muted-foreground dark:bg-white/[0.08] dark:text-foreground/80">
             {fallback ?? "?"}
           </span>
         )}

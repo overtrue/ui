@@ -31,17 +31,20 @@ export function TeamWorkload({
       data-slot="team-workload"
       aria-labelledby={id}
       className={cn(
-        "min-w-0 rounded-xl border border-border bg-card text-card-foreground",
+        "min-w-0 rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]",
         className,
       )}
     >
-      <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-        <h2 id={id} className="m-0 text-sm font-semibold">
+      <header className="flex items-center justify-between gap-3 px-5 pt-5 pb-1">
+        <h2
+          id={id}
+          className="m-0 text-[15px] leading-6 font-medium tracking-[-0.01em]"
+        >
           {title}
         </h2>
-        <span className="text-xs text-muted-foreground">{period}</span>
+        <span className="text-[13px] text-muted-foreground">{period}</span>
       </header>
-      <ul className="m-0 list-none divide-y divide-border px-5">
+      <ul className="m-0 list-none divide-y px-5 pb-1">
         {members.map((member) => {
           const allocated = Number.isFinite(member.allocated)
             ? Math.max(0, member.allocated)
@@ -53,7 +56,7 @@ export function TeamWorkload({
           return (
             <li key={member.id} data-slot="workload-member" className="py-4">
               <div className="mb-2.5 flex items-center gap-2.5">
-                <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
+                <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-[11px] font-medium text-muted-foreground ring-1 ring-border/60 ring-inset">
                   {member.image ? (
                     <img
                       src={member.image}
@@ -69,7 +72,7 @@ export function TeamWorkload({
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="m-0 text-xs font-medium">
+                  <p className="m-0 text-[13px] leading-5 font-medium">
                     {member.href ? (
                       <a
                         href={member.href}
@@ -82,15 +85,15 @@ export function TeamWorkload({
                     )}
                   </p>
                   {member.role && (
-                    <p className="m-0 mt-0.5 text-[11px] text-muted-foreground">
+                    <p className="m-0 text-xs leading-4 text-muted-foreground">
                       {member.role}
                     </p>
                   )}
                 </div>
                 <span
                   className={cn(
-                    "shrink-0 text-xs tabular-nums",
-                    over ? "text-destructive" : "text-muted-foreground",
+                    "shrink-0 text-[13px] font-medium tabular-nums",
+                    over ? "text-destructive" : "text-foreground",
                   )}
                 >
                   {allocated}
@@ -108,12 +111,12 @@ export function TeamWorkload({
                 aria-valuemin={0}
                 aria-valuemax={Math.max(capacity, allocated, 1)}
                 aria-valuetext={`${allocated} of ${capacity} ${unit}${over ? ", over capacity" : ""}`}
-                className="h-1.5 overflow-hidden rounded-full bg-muted"
+                className="h-1.5 overflow-hidden rounded-full bg-muted dark:bg-white/[0.06]"
               >
                 <div
                   className={cn(
-                    "h-full rounded-full",
-                    over ? "bg-destructive/75" : "bg-primary/70",
+                    "h-full rounded-full transition-[width] duration-200 ease-out motion-reduce:transition-none",
+                    over ? "bg-destructive/80" : "bg-[var(--color-chart-1)]",
                   )}
                   style={{
                     width: `${capacity ? Math.min(100, (allocated / capacity) * 100) : allocated ? 100 : 0}%`,
@@ -121,8 +124,8 @@ export function TeamWorkload({
                 />
               </div>
               {over && (
-                <p className="mb-0 mt-2 flex items-center gap-1 text-[11px] text-destructive">
-                  <IconAlertCircle size={12} aria-hidden="true" />
+                <p className="mb-0 mt-2 flex items-center gap-1 text-xs tabular-nums text-destructive">
+                  <IconAlertCircle size={13} stroke={1.75} aria-hidden="true" />
                   {allocated - capacity}
                   {unit} over capacity
                 </p>

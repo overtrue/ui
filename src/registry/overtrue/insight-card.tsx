@@ -649,7 +649,7 @@ export function InsightCard({
     : undefined;
 
   const button = cn(
-    "inline-flex h-7 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none",
+    "inline-flex h-7 items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none",
     focusRing,
   );
 
@@ -659,7 +659,7 @@ export function InsightCard({
       data-status={status}
       aria-busy={busy || undefined}
       className={cn(
-        "@container/insight relative isolate flex min-w-0 flex-col rounded-xl border bg-card text-card-foreground shadow-xs",
+        "@container/insight relative isolate flex min-w-0 flex-col rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]",
         "[--insight-accent:var(--color-primary)] [--insight-glow:var(--color-chart-4)] [--insight-negative:var(--color-destructive)] [--insight-positive:var(--color-emerald-600)] dark:[--insight-positive:var(--color-emerald-400)]",
         className,
       )}
@@ -700,14 +700,14 @@ export function InsightCard({
         <div className="flex min-w-0 flex-1 basis-full items-center gap-2.5 @lg/insight:basis-44">
           <span
             aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-(--insight-accent)"
+            className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-(--insight-accent) ring-1 ring-border/70 ring-inset"
           >
             {icon ?? (
               <FileAnalytics className="size-4" stroke={1.75} />
             )}
           </span>
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <div className="text-sm leading-5 font-semibold tracking-tight [overflow-wrap:anywhere]">
+            <div className="text-[15px] leading-6 font-medium tracking-[-0.01em] [overflow-wrap:anywhere]">
               {title}
             </div>
             {busy && (
@@ -752,7 +752,7 @@ export function InsightCard({
           <div
             data-slot="insight-error"
             role="alert"
-            className="flex items-start gap-3 rounded-lg border border-destructive/25 bg-destructive/[0.06] p-3"
+            className="flex items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/[0.05] p-3"
           >
             <AlertTriangle
               className="mt-0.5 size-4 shrink-0 text-destructive"
@@ -770,7 +770,7 @@ export function InsightCard({
                   type="button"
                   onClick={onRegenerate}
                   className={cn(
-                    "mt-2 inline-flex h-7 items-center gap-1.5 rounded-md border bg-card px-2.5 text-xs font-medium shadow-xs transition-colors hover:bg-muted motion-reduce:transition-none",
+                    "mt-2 inline-flex h-7 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-xs font-medium shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-colors hover:bg-muted motion-reduce:transition-none",
                     focusRing,
                   )}
                 >
@@ -781,14 +781,14 @@ export function InsightCard({
             </div>
           </div>
         ) : status === "idle" ? (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed px-3 py-2.5">
-            <span className="text-sm text-muted-foreground">{labels.idle}</span>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed bg-muted/30 px-3 py-2.5">
+            <span className="text-[13px] text-muted-foreground">{labels.idle}</span>
             {onRegenerate && (
               <button
                 type="button"
                 onClick={onRegenerate}
                 className={cn(
-                  "inline-flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground shadow-xs transition-opacity hover:opacity-90 motion-reduce:transition-none",
+                  "inline-flex h-7 items-center gap-1.5 rounded-lg bg-foreground px-2.5 text-xs font-medium text-background shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(0_0_0/0.1)] transition-opacity hover:opacity-90 motion-reduce:transition-none",
                   focusRing,
                 )}
               >
@@ -854,7 +854,7 @@ export function InsightCard({
                 </>
               );
               const chip = cn(
-                "inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-card pr-2 pl-1 text-xs transition-colors motion-reduce:transition-none",
+                "inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-lg border bg-card pr-2 pl-1 text-xs transition-colors motion-reduce:transition-none",
                 hoveredSource === item.id &&
                   "border-(--insight-accent)/40 bg-(--insight-accent)/[0.06]",
               );

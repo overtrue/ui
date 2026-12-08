@@ -39,7 +39,8 @@ export function SearchField({
       </label>
       <IconSearch
         aria-hidden="true"
-        className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute start-3 top-1/2 size-[15px] -translate-y-1/2 text-muted-foreground"
+        stroke={1.75}
       />
       <Input
         {...props}
@@ -50,7 +51,7 @@ export function SearchField({
         onChange={(event) => onValueChange(event.target.value)}
         placeholder={placeholder}
         className={cn(
-          "h-10 w-full rounded-md border-input bg-card dark:bg-card ps-9 pe-9 text-base text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 sm:text-sm [&::-webkit-search-cancel-button]:appearance-none",
+          "h-[34px] w-full rounded-lg border-border hover:border-input bg-card dark:bg-white/[0.03] ps-8.5 pe-9 text-base text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] placeholder:text-muted-foreground focus-visible:border-ring/70 focus-visible:ring-[3px] focus-visible:ring-ring/20 sm:text-[13px] [&::-webkit-search-cancel-button]:appearance-none",
           className,
         )}
       />
@@ -59,7 +60,7 @@ export function SearchField({
           type="button"
           aria-label={`Clear ${label.toLowerCase()}`}
           disabled={props.disabled}
-          className="absolute end-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+          className="absolute end-1 top-1/2 flex size-6.5 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
           onClick={() => {
             onValueChange("");
             inputRef.current?.focus();

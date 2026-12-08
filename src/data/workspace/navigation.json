@@ -18,6 +18,12 @@
     "href": "./ai-usage.html"
   },
   {
+    "title": "Agent runs",
+    "section": "Workspace",
+    "icon": "route",
+    "href": "./agent-run.html"
+  },
+  {
     "title": "Inbox",
     "section": "Workspace",
     "icon": "inbox",
@@ -172,10 +178,49 @@
     ]
   },
   {
+    "title": "Finance",
+    "section": "Work",
+    "icon": "wallet",
+    "children": [
+      {
+        "title": "Overview",
+        "href": "./finance.html"
+      },
+      {
+        "title": "Spending",
+        "href": "./spending.html"
+      },
+      {
+        "title": "Forecast",
+        "href": "./forecast.html"
+      },
+      {
+        "title": "Budgets",
+        "href": "./budgets.html"
+      },
+      {
+        "title": "Goals",
+        "href": "./goals.html"
+      },
+      {
+        "title": "Accounts",
+        "href": "./accounts.html"
+      },
+      {
+        "title": "Recurring",
+        "href": "./recurring.html"
+      }
+    ]
+  },
+  {
     "title": "Knowledge",
     "section": "Studio",
     "icon": "book",
     "children": [
+      {
+        "title": "Help center",
+        "href": "./help-center.html"
+      },
       {
         "title": "Studio handbook",
         "href": "./search-results.html"

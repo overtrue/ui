@@ -35,14 +35,36 @@ function Tabs({
   )
 }
 
-/** overtrue/ui .nav-tabs — underline list, border-bottom on the strip */
-function TabsList({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+/** Segmented track: muted well with a raised chip for the active tab. */
+function TabsList({ className, children, onKeyDown, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      role="tablist"
+      data-slot="tabs-list"
       className={cn(
-        "inline-flex items-end gap-4 border-b border-[#e5e7eb] px-0",
+        "inline-flex h-9 max-w-full items-center gap-0.5 rounded-xl bg-muted p-1 text-muted-foreground dark:bg-white/[0.06]",
         className,
       )}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (event.defaultPrevented) return
+        const keys = ["ArrowLeft", "ArrowRight", "Home", "End"]
+        if (!keys.includes(event.key)) return
+        const tabs = Array.from(
+          event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'),
+        )
+        const index = tabs.indexOf(document.activeElement as HTMLButtonElement)
+        if (index < 0) return
+        event.preventDefault()
+        const next =
+          event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? tabs.length - 1
+              : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length
+        tabs[next]?.focus()
+        tabs[next]?.click()
+      }}
       {...props}
     >
       {children}
@@ -66,13 +88,18 @@ function TabsTrigger({
   return (
     <button
       type="button"
+      role="tab"
+      aria-selected={active}
+      tabIndex={active ? 0 : -1}
+      data-slot="tabs-trigger"
+      data-state={active ? "active" : "inactive"}
       disabled={disabled}
       onClick={() => ctx.setValue(value)}
       className={cn(
-        "relative -mb-px inline-flex items-center gap-1 border-b-2 px-0 pb-2.5 pt-1 text-sm font-medium transition-colors focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex h-full shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 ease-out outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none [&_svg]:size-3.5 [&_svg]:shrink-0",
         active
-          ? "border-[#066fd1] text-[#066fd1]"
-          : "border-transparent text-[#6b7280] hover:text-[#374151]",
+          ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_0.5px_rgb(0_0_0/0.04)] dark:bg-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]"
+          : "text-muted-foreground hover:text-foreground",
         className,
       )}
     >
@@ -92,7 +119,7 @@ function TabsContent({
 }) {
   const ctx = React.useContext(TabsContext)
   if (ctx.value !== value) return null
-  return <div className={cn("mt-4 focus-visible:outline-none", className)}>{children}</div>
+  return <div role="tabpanel" data-slot="tabs-content" className={cn("mt-4 focus-visible:outline-none", className)}>{children}</div>
 }
 
 export { Tabs, TabsList, TabsTrigger, TabsContent }

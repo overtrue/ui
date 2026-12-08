@@ -2115,7 +2115,7 @@ export function AssistantPanel({
       data-status={status}
       aria-busy={busy || undefined}
       className={cn(
-        "@container/assistant relative isolate flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border/70 bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.10)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.5)]",
+        "@container/assistant relative isolate flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]",
         className,
       )}
       {...props}
@@ -2142,7 +2142,7 @@ export function AssistantPanel({
         <div className="flex min-w-0 flex-1 items-baseline gap-2">
           <h2
             id={`${id}-title`}
-            className="truncate text-sm leading-5 font-semibold tracking-tight"
+            className="truncate text-[15px] leading-5 font-medium tracking-[-0.01em]"
           >
             {title ?? labels.title}
           </h2>
@@ -2215,7 +2215,7 @@ export function AssistantPanel({
                     >
                       <Message className="size-5" stroke={1.6} />
                     </span>
-                    <p className="mt-3.5 text-[15px] font-semibold tracking-tight text-foreground">
+                    <p className="mt-3.5 text-[15px] font-medium tracking-[-0.01em] text-foreground">
                       {labels.emptyTitle}
                     </p>
                     <p className="mt-1 max-w-72 text-[13px] leading-5 text-pretty text-muted-foreground">
@@ -2242,7 +2242,7 @@ export function AssistantPanel({
                                 disabled={busy || disabled}
                                 onClick={() => send(item.prompt ?? item.label)}
                                 className={cn(
-                                  "group/suggestion flex w-full items-center gap-2.5 rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-left text-[13px] leading-5 text-foreground/85 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[border-color,background-color,color,box-shadow] duration-150 hover:border-primary/25 hover:bg-card hover:text-foreground hover:shadow-[0_6px_18px_-10px_color-mix(in_oklab,var(--color-primary)_55%,transparent)] disabled:opacity-50 motion-reduce:transition-none",
+                                  "group/suggestion flex w-full items-center gap-2.5 rounded-xl border bg-card/80 px-3 py-2 text-left text-[13px] leading-5 text-foreground/85 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[border-color,background-color,color,box-shadow] duration-150 hover:border-primary/25 hover:bg-card hover:text-foreground hover:shadow-[0_6px_18px_-10px_color-mix(in_oklab,var(--color-primary)_55%,transparent)] disabled:opacity-50 motion-reduce:transition-none",
                                   focusRing,
                                 )}
                               >

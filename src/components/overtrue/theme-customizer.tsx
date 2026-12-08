@@ -34,7 +34,7 @@ export const DEFAULT_THEME: ThemeState = {
   accent: "#2a5bff",
   font: "sans",
   base: "ink",
-  radius: 0.5,
+  radius: 0.625,
   nav: "sidebar",
   container: "default",
   navbar: "default",
@@ -59,9 +59,9 @@ const ACCENTS = [
 ]
 
 const FONT_STACKS: Record<ThemeState["font"], string> = {
-  sans: '"Mona Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  sans: '"Geist Variable", "Mona Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   serif: 'Georgia, "Times New Roman", Times, serif',
-  mono: '"JetBrains Mono Variable", Menlo, Monaco, Consolas, monospace',
+  mono: '"Geist Mono Variable", "JetBrains Mono Variable", Menlo, Monaco, Consolas, monospace',
   comic: '"Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive',
 }
 

@@ -36,7 +36,7 @@ function Accordion({
   }
   return (
     <AccordionContext.Provider value={{ value, toggle, type }}>
-      <div className={cn("rounded-lg border", className)}>{children}</div>
+      <div data-slot="accordion" className={cn("overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]", className)}>{children}</div>
     </AccordionContext.Provider>
   )
 }
@@ -51,7 +51,7 @@ function AccordionItem({
   children: React.ReactNode
 }) {
   return (
-    <div data-value={value} className={cn("border-b last:border-b-0", className)}>
+    <div data-value={value} className={cn("border-b border-border/70 last:border-b-0", className)}>
       {children}
     </div>
   )
@@ -78,8 +78,9 @@ function AccordionTrigger({
     <button
       type="button"
       data-open={open}
+      aria-expanded={open}
       className={cn(
-        "accordion-trigger flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm font-medium text-[#374151] transition-all hover:text-[#066fd1]",
+        "accordion-trigger flex w-full items-center justify-between gap-2.5 px-4 py-3 text-left text-[13.5px] leading-5 font-medium text-foreground outline-none transition-colors duration-150 hover:bg-muted/40 focus-visible:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/20 focus-visible:ring-inset dark:hover:bg-white/[0.025]",
         className,
       )}
       onClick={() => ctx.toggle(parentValue)}
@@ -91,17 +92,17 @@ function AccordionTrigger({
               <path
                 d={open ? "M5 12h14" : "M12 5v14M5 12h14"}
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.75"
                 strokeLinecap="round"
               />
             </svg>
           ) : (
             <svg
-              className={cn("h-4 w-4 transition-transform", open && "rotate-180")}
+              className={cn("size-4 transition-transform duration-200 ease-out motion-reduce:transition-none", open && "rotate-180")}
               viewBox="0 0 24 24"
               fill="none"
             >
-              <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}
         </span>
@@ -109,11 +110,11 @@ function AccordionTrigger({
       <span className="flex-1">{children}</span>
       {!inverted ? (
         <svg
-          className={cn("h-4 w-4 shrink-0 transition-transform text-muted-foreground", open && "rotate-180")}
+          className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out motion-reduce:transition-none", open && "rotate-180")}
           viewBox="0 0 24 24"
           fill="none"
         >
-          <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ) : null}
       <span ref={itemRef} className="sr-only">
@@ -134,7 +135,7 @@ function AccordionContent({
 }) {
   const ctx = React.useContext(AccordionContext)
   if (!ctx.value.includes(value)) return null
-  return <div className={cn("px-4 pb-4 pt-0 text-sm text-muted-foreground", className)}>{children}</div>
+  return <div className={cn("px-4 pt-0 pb-4 text-[13px] leading-[1.6] text-muted-foreground", className)}>{children}</div>
 }
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent }

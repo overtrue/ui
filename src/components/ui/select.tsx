@@ -47,13 +47,15 @@ function SelectTrigger({
     <button
       type="button"
       id={id}
+      aria-haspopup="listbox"
+      aria-expanded={open}
       onClick={() => setOpen(!open)}
-      className={cn(controlBase, "h-10 items-center justify-between", className)}
+      className={cn(controlBase, "h-[34px] cursor-pointer items-center justify-between py-1.5 text-left aria-expanded:border-ring/70 aria-expanded:ring-[3px] aria-expanded:ring-ring/20", className)}
       {...props}
     >
       <span className="truncate text-left">{children}</span>
-      <svg className="ml-2 h-4 w-4 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none">
-        <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <svg aria-hidden="true" className={cn("ml-2 size-4 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")} viewBox="0 0 24 24" fill="none">
+        <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </button>
   )
@@ -70,7 +72,7 @@ function SelectContent({ className, children }: { className?: string; children: 
   return (
     <div
       className={cn(
-        "absolute z-50 mt-2 max-h-60 w-full overflow-auto rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-lg shadow-black/5 dark:shadow-black/20",
+        "absolute z-50 mt-1.5 max-h-60 w-full overflow-auto rounded-xl border border-border bg-popover p-1 text-[13px] text-popover-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.02),0_4px_8px_-2px_rgb(0_0_0/0.06),0_16px_32px_-8px_rgb(0_0_0/0.12)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04),0_16px_40px_-8px_rgb(0_0_0/0.6)]",
         className,
       )}
     >
@@ -84,13 +86,20 @@ function SelectItem({ value, children }: { value: string; children: React.ReactN
   return (
     <button
       type="button"
+      role="option"
+      aria-selected={current === value}
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-sm px-3 py-2 text-start outline-none hover:bg-muted focus-visible:bg-muted",
-        current === value && "bg-accent text-accent-foreground font-medium",
+        "relative flex h-8 w-full cursor-pointer select-none items-center gap-2 rounded-[calc(var(--radius)*0.85)] px-2.5 pr-8 text-start outline-none transition-colors duration-100 hover:bg-muted focus-visible:bg-muted dark:hover:bg-white/[0.07] dark:focus-visible:bg-white/[0.07]",
+        current === value && "font-medium text-foreground",
       )}
       onClick={() => setValue(value)}
     >
       {children}
+      {current === value && (
+        <svg aria-hidden="true" className="absolute right-2.5 size-3.5 text-foreground" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
     </button>
   )
 }
@@ -104,7 +113,7 @@ function FormSelect({
 }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
-      className={cn(controlBase, "native-select h-10", className)}
+      className={cn(controlBase, "native-select h-[34px] cursor-pointer py-1.5", className)}
       defaultValue={defaultValue}
       {...props}
     >

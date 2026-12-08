@@ -655,12 +655,12 @@ function DataTableSelectionBar<TData extends RowData>({
     <div
       data-slot="data-table-selection-bar"
       className={cn(
-        "bg-muted/50 flex flex-wrap items-center gap-2 rounded-md border px-3 py-2",
+        "flex flex-wrap items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 dark:bg-white/[0.03]",
         className,
       )}
       {...props}
     >
-      <span className="text-sm tabular-nums">
+      <span className="text-[13px] font-medium tabular-nums">
         {count} {count === 1 ? "row" : "rows"} selected
       </span>
       <div className="ml-auto flex items-center gap-2">
@@ -890,7 +890,7 @@ function DataTableContent<TData extends RowData>({
       data-slot="data-table-content"
       aria-busy={loading || pending || undefined}
       className={cn(
-        "relative min-w-0 overflow-hidden rounded-md border bg-card text-card-foreground",
+        "relative min-w-0 overflow-hidden rounded-xl border bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]",
         "[&>[data-slot=table-container]]:[scrollbar-width:thin] [&>[data-slot=table-container]]:[scrollbar-color:color-mix(in_oklab,var(--color-foreground)_20%,transparent)_transparent]",
         maxHeight !== undefined &&
           "[&>[data-slot=table-container]]:max-h-[var(--data-table-max-height)]",
@@ -1058,12 +1058,12 @@ function DataTableContent<TData extends RowData>({
         <div role="status" className="px-4 py-10 text-center">
           {emptyMessage ?? (
             <>
-              <p className="m-0 text-sm font-medium">
+              <p className="m-0 text-[14px] font-medium tracking-[-0.01em]">
                 {table.state.columnFilters.length
                   ? "No matching records."
                   : "No records yet."}
               </p>
-              <p className="m-0 mt-1 text-xs leading-5 text-muted-foreground">
+              <p className="m-0 mt-1 text-[13px] leading-5 text-muted-foreground">
                 {table.state.columnFilters.length
                   ? "Try changing or clearing your filters."
                   : "Records will appear here when they are available."}
@@ -1164,7 +1164,7 @@ function DataTableSkeleton({
           <Skeleton className="ml-auto h-8 w-20" />
         </div>
       ) : null}
-      <div className="overflow-hidden rounded-md border">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -1224,7 +1224,7 @@ function DataTablePagination<TData extends RowData>({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <p
-          className="m-0 whitespace-nowrap text-muted-foreground text-xs tabular-nums"
+          className="m-0 whitespace-nowrap text-[12.5px] text-muted-foreground tabular-nums"
           aria-live="polite"
         >
           {total ? `${from}–${to} of ${total}` : "0 records"}
@@ -1279,7 +1279,7 @@ function DataTablePagination<TData extends RowData>({
         >
           <ChevronLeft />
         </Button>
-        <span className="whitespace-nowrap text-muted-foreground px-2 text-xs tabular-nums">
+        <span className="whitespace-nowrap px-2 text-[12.5px] text-muted-foreground tabular-nums">
           Page {pageIndex + 1} of {Math.max(table.getPageCount(), 1)}
         </span>
         <Button

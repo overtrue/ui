@@ -46,7 +46,7 @@ export function TimelineItem({
           <span
             aria-hidden="true"
             data-slot="timeline-marker"
-            className="relative mt-1.5 size-2.5 shrink-0 rounded-full shadow-[0_0_0_4px_color-mix(in_oklab,var(--timeline-dot)_16%,transparent)] dark:shadow-[0_0_0_4px_color-mix(in_oklab,var(--timeline-dot)_18%,transparent),0_0_10px_color-mix(in_oklab,var(--timeline-dot)_55%,transparent)]"
+            className="relative mt-1.5 size-2 shrink-0 rounded-full shadow-[0_0_0_3px_color-mix(in_oklab,var(--timeline-dot)_14%,transparent)] dark:shadow-[0_0_0_3px_color-mix(in_oklab,var(--timeline-dot)_20%,transparent)]"
             style={
               {
                 backgroundColor: dot,
@@ -58,12 +58,12 @@ export function TimelineItem({
         <span
           aria-hidden="true"
           data-slot="timeline-connector"
-          className="mt-2 w-px flex-1 bg-linear-to-b from-border to-border/50 group-last:hidden"
+          className="mt-2 w-px flex-1 bg-border group-last:hidden"
         />
       </div>
       <div className="min-w-0 flex-1 pb-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <p className="m-0 text-sm font-medium tracking-tight break-words text-foreground">
+          <p className="m-0 text-[13px] leading-5 font-medium break-words text-foreground">
             {title}
           </p>
           <time
@@ -74,7 +74,7 @@ export function TimelineItem({
           </time>
         </div>
         {description && (
-          <div className="mt-1 text-[13px] leading-5 text-muted-foreground">
+          <div className="mt-0.5 text-[13px] leading-5 text-muted-foreground">
             {description}
           </div>
         )}
@@ -109,6 +109,6 @@ export function Timeline({
       ))}
     </ol>
   ) : (
-    <p className="text-sm text-muted-foreground">{emptyMessage}</p>
+    <p className="m-0 text-[13px] text-muted-foreground">{emptyMessage}</p>
   );
 }

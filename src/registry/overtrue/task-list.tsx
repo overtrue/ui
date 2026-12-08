@@ -29,7 +29,7 @@ export function TaskCard({
     <li
       data-slot="task-card"
       className={cn(
-        "flex flex-wrap items-center gap-3 border-b border-border py-3 last:border-0",
+        "flex flex-wrap items-center gap-3 border-b py-3 last:border-0",
         className,
       )}
       {...props}
@@ -43,25 +43,30 @@ export function TaskCard({
       <div className="min-w-0 flex-1">
         <p
           className={cn(
-            "m-0 break-words text-sm font-medium text-foreground",
-            done && "text-muted-foreground line-through",
+            "m-0 break-words text-[13.5px] leading-5 font-medium text-foreground transition-colors duration-150 ease-out motion-reduce:transition-none",
+            done &&
+              "text-muted-foreground line-through decoration-muted-foreground/50",
           )}
         >
           {title}
         </p>
-        {due && <p className="m-0 mt-1 text-xs text-muted-foreground">{due}</p>}
+        {due && (
+          <p className="m-0 mt-0.5 text-xs tabular-nums text-muted-foreground">
+            {due}
+          </p>
+        )}
       </div>
       {progressText && (
-        <span className="rounded bg-muted px-2 py-1 text-xs text-muted-foreground">
+        <span className="rounded-full bg-muted px-2.5 py-0.5 text-[12px] leading-[18px] font-medium tabular-nums text-muted-foreground">
           {progressText}
         </span>
       )}
       {comments > 0 && (
         <span
           aria-label={`${comments} comments`}
-          className="flex items-center gap-1 text-xs text-muted-foreground"
+          className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground"
         >
-          <IconMessage aria-hidden="true" className="size-3.5" />
+          <IconMessage aria-hidden="true" className="size-3.5" stroke={1.75} />
           {comments}
         </span>
       )}
@@ -93,7 +98,7 @@ export function TaskList({
       data-slot="task-list"
       title={title}
       className={className}
-      contentClassName="py-2"
+      contentClassName="pt-1 pb-2"
     >
       {tasks.length ? (
         <ul aria-label={title} className="m-0 list-none p-0">

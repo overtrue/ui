@@ -38,7 +38,7 @@ export function ResourceProgress({
         <span id={id} className="min-w-0 text-muted-foreground">
           {label}
         </span>
-        <span className="shrink-0 font-semibold tracking-[-0.01em] text-foreground tabular-nums">
+        <span className="shrink-0 font-medium tracking-[-0.01em] text-foreground tabular-nums">
           {valueLabel ?? `${Math.round(percent)}%`}
         </span>
       </div>
@@ -49,11 +49,11 @@ export function ResourceProgress({
         aria-valuemin={0}
         aria-valuemax={capacity}
         data-slot="resource-progress-track"
-        className="h-1.5 rounded-full bg-[color-mix(in_oklab,var(--color-foreground)_8%,transparent)]"
+        className="h-1.5 overflow-hidden rounded-full bg-muted dark:bg-white/[0.07]"
       >
         <div
           data-slot="resource-progress-indicator"
-          className="h-full origin-left rounded-full bg-[linear-gradient(90deg,color-mix(in_oklab,var(--progress-color)_72%,transparent),var(--progress-color))] transition-[width,scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] starting:scale-x-0 motion-reduce:transition-none dark:shadow-[0_0_10px_-1px_color-mix(in_oklab,var(--progress-color)_65%,transparent)]"
+          className="h-full origin-left rounded-full bg-(--progress-color) transition-[width,scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] starting:scale-x-0 motion-reduce:transition-none"
           style={{ width: `${percent}%` }}
         />
       </div>

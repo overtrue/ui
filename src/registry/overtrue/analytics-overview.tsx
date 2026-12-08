@@ -182,6 +182,7 @@ export function AnalyticsOverview({
       )}
     >
       <PageHeader
+        headingLevel={2}
         eyebrow="Analytics"
         title="Acquisition overview"
         description={

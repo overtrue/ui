@@ -1,0 +1,920 @@
+/*
+ * Workspace, refined layer (2026-12). Loaded after every other workspace sheet.
+ *
+ * Quiet neutral surfaces, hairline borders, 16px cards inside an inset canvas,
+ * ink-filled primary actions, segmented controls and soft status pills. Every
+ * value is still derived from the shadcn tokens the customizer writes, so the
+ * accent, base palette, radius and font choices keep working.
+ *
+ * Selectors are prefixed with `:root` to sit one step above the modern layer
+ * without resorting to !important.
+ */
+
+:root .overtrue-workspace {
+  --rf-canvas: hsl(var(--background));
+  --rf-frame: color-mix(in oklab, hsl(var(--card)) 55%, hsl(var(--background)));
+  --rf-card: hsl(var(--card));
+  --rf-well: color-mix(in oklab, hsl(var(--muted)) 70%, hsl(var(--card)));
+  --rf-line: hsl(var(--border));
+  --rf-line-soft: color-mix(in oklab, hsl(var(--border)) 65%, transparent);
+  --rf-line-strong: color-mix(in oklab, hsl(var(--foreground)) 14%, hsl(var(--border)));
+  --rf-ink: hsl(var(--foreground));
+  --rf-muted: hsl(var(--muted-foreground));
+  --rf-hover: color-mix(in oklab, hsl(var(--foreground)) 4.5%, transparent);
+  --rf-press: color-mix(in oklab, hsl(var(--foreground)) 8%, transparent);
+  --rf-radius-card: calc(var(--radius) * 1.6);
+  --rf-radius-panel: calc(var(--radius) * 1.2);
+  --rf-radius-control: calc(var(--radius) * 1);
+  --rf-shadow-card: 0 1px 2px rgb(16 16 16 / 0.035), 0 0 0 1px rgb(16 16 16 / 0);
+  --rf-shadow-control: 0 1px 2px rgb(16 16 16 / 0.05);
+  --rf-shadow-float:
+    0 0 0 1px rgb(16 16 16 / 0.04), 0 4px 8px -2px rgb(16 16 16 / 0.06),
+    0 18px 40px -12px rgb(16 16 16 / 0.18);
+  --rf-ring: 0 0 0 3px color-mix(in oklab, hsl(var(--ring)) 22%, transparent);
+  --rf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ws-hairline: var(--rf-line);
+  --ws-hover: var(--rf-hover);
+  --ws-raise: var(--rf-shadow-card);
+  --ws-float: var(--rf-shadow-float);
+  --pn-card-shadow: var(--rf-shadow-card);
+  --pn-border-radius: var(--rf-radius-control);
+  --pn-border-radius-lg: var(--rf-radius-card);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  font-feature-settings: "liga" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+}
+:root.dark .overtrue-workspace {
+  --rf-frame: color-mix(in oklab, hsl(var(--background)) 70%, black);
+  --rf-well: color-mix(in oklab, white 3%, hsl(var(--card)));
+  --rf-line-soft: color-mix(in oklab, hsl(var(--border)) 70%, transparent);
+  --rf-line-strong: color-mix(in oklab, white 14%, hsl(var(--border)));
+  --rf-hover: color-mix(in oklab, white 5%, transparent);
+  --rf-press: color-mix(in oklab, white 9%, transparent);
+  --rf-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  --rf-shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --rf-shadow-float:
+    0 0 0 1px rgb(255 255 255 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 24px 60px -16px rgb(0 0 0 / 0.85);
+}
+:root .overtrue-workspace :is(code, kbd, pre, .font-monospace) {
+  font-family: "Geist Mono Variable", "JetBrains Mono Variable", ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+}
+:root .overtrue-workspace :is(td, .pn-h1, .pn-h2, .pn-h3, .scene-number, [data-numeric]) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Frame ------------------------------------------------------------------ */
+/* The navigation rail sits on the frame; the page is an inset sheet. */
+:root .overtrue-workspace.workspace-sidebar-shell {
+  --ws-frame: var(--rf-frame);
+  background: var(--rf-frame);
+}
+:root .workspace-sidebar-shell .workspace-app-sidebar [data-slot="sidebar-inner"] {
+  background: var(--rf-frame);
+}
+@media (min-width: 768px) {
+  :root .overtrue-workspace.workspace-sidebar-shell .workspace-sidebar-inset {
+    margin: 8px 8px 8px 0;
+    min-height: calc(100svh - 16px);
+    border: 1px solid var(--rf-line);
+    border-radius: calc(var(--rf-radius-card) + 2px);
+    background: var(--rf-canvas);
+    box-shadow: var(--rf-shadow-card);
+  }
+  :root .overtrue-workspace.workspace-layout-vertical-right .workspace-sidebar-inset {
+    margin: 8px 0 8px 8px;
+    border: 1px solid var(--rf-line);
+  }
+  :root .overtrue-workspace.workspace-sidebar-shell .workspace-header {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+}
+:root .overtrue-workspace #workspace-content {
+  background: transparent;
+}
+
+/* Header ----------------------------------------------------------------- */
+:root .overtrue-workspace .workspace-header {
+  min-height: 56px;
+  background: color-mix(in oklab, var(--rf-canvas) 82%, transparent);
+  border-bottom: 1px solid var(--rf-line-soft);
+  backdrop-filter: saturate(1.4) blur(16px);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+}
+:root .overtrue-workspace .workspace-header-inner {
+  min-height: 56px;
+}
+:root .overtrue-workspace .workspace-sidebar-breadcrumb {
+  gap: 6px;
+  font-size: 13px;
+  color: var(--rf-muted);
+}
+:root .overtrue-workspace .workspace-sidebar-breadcrumb > span[aria-current="page"] {
+  color: var(--rf-ink);
+  font-weight: 500;
+}
+:root .overtrue-workspace .workspace-sidebar-breadcrumb > svg {
+  opacity: 0.55;
+}
+:root .overtrue-workspace .workspace-search-trigger {
+  height: 34px;
+  border-radius: 10px;
+  border-color: var(--rf-line);
+  background: var(--rf-card);
+  box-shadow: var(--rf-shadow-control);
+  font-size: 13px;
+}
+@media (min-width: 992px) {
+  :root .overtrue-workspace .workspace-search-trigger {
+    min-width: 220px;
+  }
+}
+:root .overtrue-workspace .workspace-search-trigger .page-search-trigger-text::after {
+  content: "";
+}
+:root .overtrue-workspace .workspace-search-trigger kbd {
+  border: 1px solid var(--rf-line);
+  border-radius: 6px;
+  background: var(--rf-well);
+  box-shadow: none;
+  font-size: 11px;
+}
+:root .overtrue-workspace :is(.workspace-icon-button, .workspace-header [data-slot="sidebar-trigger"]) {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+:root .overtrue-workspace .workspace-user img {
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--rf-line), 0 0 0 3px var(--rf-canvas);
+}
+
+/* Sidebar ---------------------------------------------------------------- */
+:root .workspace-app-sidebar {
+  --workspace-sidebar-ink: color-mix(in oklab, hsl(var(--sidebar-foreground)) 72%, transparent);
+}
+:root .workspace-app-sidebar [data-sidebar="group"] {
+  padding-block: 4px;
+}
+:root .workspace-app-sidebar [data-sidebar="group"] + [data-sidebar="group"] {
+  margin-top: 10px;
+}
+:root .workspace-app-sidebar [data-sidebar="group-label"] {
+  height: 26px;
+  padding-inline: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, hsl(var(--sidebar-foreground)) 45%, transparent);
+}
+:root .workspace-app-sidebar [data-sidebar="menu"] {
+  gap: 1px;
+}
+:root .workspace-app-sidebar [data-sidebar="menu-button"] {
+  height: 32px;
+  border-radius: 9px;
+  padding-inline: 10px;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 450;
+  border: 1px solid transparent;
+  transition:
+    background-color 140ms var(--rf-ease),
+    color 140ms var(--rf-ease),
+    border-color 140ms var(--rf-ease);
+}
+:root .workspace-app-sidebar [data-sidebar="menu-button"] > svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
+}
+:root .workspace-app-sidebar [data-sidebar="menu-button"]:hover {
+  background: var(--rf-hover);
+}
+:root .workspace-app-sidebar [data-sidebar="menu-button"][data-active="true"] {
+  background: hsl(var(--card));
+  border-color: var(--rf-line);
+  box-shadow: var(--rf-shadow-control);
+  color: hsl(var(--sidebar-foreground));
+  font-weight: 500;
+}
+:root.dark .workspace-app-sidebar [data-sidebar="menu-button"][data-active="true"] {
+  background: color-mix(in oklab, white 6%, transparent);
+  border-color: color-mix(in oklab, white 6%, transparent);
+}
+:root .workspace-app-sidebar [data-sidebar="menu-button"][data-active="true"] > svg {
+  color: hsl(var(--primary));
+}
+:root .workspace-app-sidebar [data-sidebar="menu-sub"] {
+  margin-inline-start: 18px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--rf-line);
+  gap: 1px;
+}
+:root .workspace-app-sidebar [data-sidebar="menu-sub-button"] {
+  height: 30px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+:root .workspace-app-sidebar [data-sidebar="menu-sub-button"][data-active="true"] {
+  background: var(--rf-hover);
+  font-weight: 500;
+}
+:root .workspace-app-sidebar [data-sidebar="menu-sub-item"]:has(> [data-active="true"])::before {
+  background: hsl(var(--foreground));
+}
+
+/* Rail chrome: no seams, the inset sheet carries the edge. */
+:root .workspace-sidebar-shell .workspace-app-sidebar [data-slot="sidebar-inner"],
+:root .workspace-sidebar-shell .workspace-app-sidebar[data-slot="sidebar-container"] {
+  border: 0;
+}
+:root .workspace-app-sidebar .workspace-sidebar-heading {
+  height: 56px;
+  padding: 0 18px;
+}
+:root .workspace-app-sidebar .workspace-sidebar-brand {
+  font-size: 15px;
+  font-weight: 650;
+  font-stretch: 100%;
+  letter-spacing: -0.03em;
+}
+:root .workspace-app-sidebar .workspace-sidebar-brand svg {
+  width: 20px;
+  height: 20px;
+}
+.workspace-sidebar-switcher {
+  padding: 0 10px 6px;
+}
+.workspace-sidebar-switcher > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 7px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  color: hsl(var(--sidebar-foreground));
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(16 16 16 / 0.04);
+  transition: border-color 140ms, background-color 140ms;
+}
+.dark .workspace-sidebar-switcher > a {
+  border-color: color-mix(in oklab, white 7%, transparent);
+  background: color-mix(in oklab, white 4%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.workspace-sidebar-switcher > a:hover {
+  border-color: color-mix(in oklab, hsl(var(--foreground)) 16%, hsl(var(--border)));
+}
+.workspace-sidebar-switcher > a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.workspace-sidebar-switcher > a > svg {
+  margin-inline-start: auto;
+  color: hsl(var(--muted-foreground));
+}
+.workspace-sidebar-switcher-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / 0.35), transparent 60%),
+    linear-gradient(160deg, #ff8a4c, #f0477a 55%, #7c4dff);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.18);
+}
+.workspace-sidebar-switcher-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.workspace-sidebar-switcher-text strong {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-sidebar-switcher-text small {
+  overflow: hidden;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .workspace-app-sidebar [data-sidebar="footer"] {
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border-top: 0;
+}
+:root .workspace-app-sidebar .workspace-sidebar-usage,
+.workspace-sidebar-usage {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding: 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  color: hsl(var(--sidebar-foreground));
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(16 16 16 / 0.04);
+}
+.dark .workspace-sidebar-usage {
+  border-color: color-mix(in oklab, white 7%, transparent);
+  background: color-mix(in oklab, white 3%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.workspace-sidebar-usage:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.workspace-sidebar-usage-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.workspace-sidebar-usage-row small,
+.workspace-sidebar-usage > small {
+  color: hsl(var(--muted-foreground));
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.workspace-sidebar-usage-meter {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 2px;
+  height: 14px;
+}
+.workspace-sidebar-usage-meter > i {
+  border-radius: 2px;
+  background: color-mix(in oklab, hsl(var(--foreground)) 9%, transparent);
+}
+.workspace-sidebar-usage-meter > i[data-on] {
+  background: hsl(var(--primary));
+}
+.workspace-sidebar-usage-meter > i[data-on]:nth-last-child(-n + 9) {
+  background: color-mix(in oklab, hsl(var(--primary)) 72%, hsl(var(--card)));
+}
+:root .workspace-app-sidebar .workspace-sidebar-account {
+  height: 44px;
+  gap: 10px;
+}
+:root .workspace-app-sidebar .workspace-sidebar-account img {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px hsl(var(--border));
+}
+:root .workspace-app-sidebar .workspace-sidebar-account span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+:root .workspace-app-sidebar .workspace-sidebar-account strong {
+  font-size: 13px;
+  font-weight: 560;
+}
+:root .workspace-app-sidebar .workspace-sidebar-account small {
+  overflow: hidden;
+  color: hsl(var(--muted-foreground));
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+}
+
+/* Page heading ----------------------------------------------------------- */
+:root .overtrue-workspace :is(.scene-heading h1, .form-workbench-heading h1, .pn-page-title) {
+  font-size: clamp(24px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+:root .overtrue-workspace .scene-heading {
+  margin-bottom: 24px;
+}
+@media (min-width: 768px) {
+  :root .overtrue-workspace .scene-heading {
+    align-items: flex-end;
+  }
+}
+:root .overtrue-workspace .scene-heading p:not(.scene-eyebrow) {
+  font-size: 14px;
+  color: var(--rf-muted);
+}
+:root .overtrue-workspace :is(.scene-eyebrow, .pn-page-pretitle) {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--rf-muted);
+}
+:root .overtrue-workspace .pn-page-wrapper {
+  padding-top: 28px;
+}
+
+/* Cards ------------------------------------------------------------------ */
+:root .overtrue-workspace :is(.pn-card, .scene-card) {
+  border: 1px solid var(--rf-line);
+  border-radius: var(--rf-radius-card);
+  background: var(--rf-card);
+  box-shadow: var(--rf-shadow-card);
+  --pn-card-inner-border-radius: calc(var(--rf-radius-card) - 1px);
+}
+:root .overtrue-workspace :is(.scene-card > header, .pn-card-header) {
+  padding-block: 18px 14px;
+  border-bottom-color: var(--rf-line-soft);
+}
+:root .overtrue-workspace
+  :is(.scene-card > header h2, .pn-card-title):not(:where([data-slot]:not([data-slot^="sidebar"])) *) {
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+:root .overtrue-workspace .scene-card > header p {
+  font-size: 13px;
+  color: var(--rf-muted);
+}
+:root .overtrue-workspace .pn-card-footer {
+  background: color-mix(in oklab, var(--rf-well) 55%, transparent);
+  border-top-color: var(--rf-line-soft);
+}
+:root .overtrue-workspace [data-slot="metric-group"] {
+  border-color: var(--rf-line);
+  border-radius: var(--rf-radius-card);
+}
+
+/* Buttons ---------------------------------------------------------------- */
+:root .overtrue-workspace :is(.pn-btn, .scene-button) {
+  --pn-btn-padding-y: 0;
+  min-height: 34px;
+  padding-inline: 13px;
+  gap: 6px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition:
+    background-color 140ms var(--rf-ease),
+    border-color 140ms var(--rf-ease),
+    box-shadow 140ms var(--rf-ease),
+    transform 120ms var(--rf-ease);
+}
+:root .overtrue-workspace :is(.pn-btn, .scene-button):active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.99);
+}
+:root .overtrue-workspace :is(.pn-btn:not([class*="pn-btn-"]), .pn-btn-outline-secondary, .pn-btn-secondary, .pn-btn-white, .scene-button:not(.is-primary)) {
+  border: 1px solid var(--rf-line);
+  background: var(--rf-card);
+  color: var(--rf-ink);
+  box-shadow: var(--rf-shadow-control);
+}
+:root .overtrue-workspace :is(.pn-btn:not([class*="pn-btn-"]), .pn-btn-outline-secondary, .pn-btn-secondary, .pn-btn-white, .scene-button:not(.is-primary)):hover {
+  border-color: var(--rf-line-strong);
+  background: color-mix(in oklab, var(--rf-card) 92%, hsl(var(--foreground)));
+}
+/* Primary actions are ink, like the reference; the accent stays for data and focus. */
+:root .overtrue-workspace :is(.pn-btn-primary, .scene-button.is-primary) {
+  border: 1px solid transparent;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 1px 2px rgb(0 0 0 / 0.16);
+}
+:root .overtrue-workspace :is(.pn-btn-primary, .scene-button.is-primary):hover {
+  background: color-mix(in oklab, hsl(var(--foreground)) 86%, hsl(var(--background)));
+  color: hsl(var(--background));
+}
+:root .overtrue-workspace :is(.pn-btn-primary, .scene-button.is-primary) > svg {
+  color: inherit;
+}
+:root .overtrue-workspace .pn-btn-ghost-secondary,
+:root .overtrue-workspace .pn-btn-ghost-primary {
+  border-color: transparent;
+  box-shadow: none;
+}
+:root .overtrue-workspace :is(.pn-btn-sm) {
+  min-height: 28px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+:root .overtrue-workspace :is(.pn-btn-lg) {
+  min-height: 40px;
+  padding-inline: 16px;
+  border-radius: 12px;
+}
+:root .overtrue-workspace .pn-btn-icon {
+  min-width: 34px;
+  padding: 0;
+}
+:root .overtrue-workspace :is(.pn-btn, .scene-button):focus-visible {
+  outline: none;
+  box-shadow: var(--rf-ring);
+}
+
+/* Page tabs: quiet pills; the current view is a small raised chip. ------- */
+:root .overtrue-workspace .scene-page-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  margin: 0 0 22px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--rf-line-soft);
+  background: transparent;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+:root .overtrue-workspace .scene-page-tabs > :is(a, span, button):not(.scene-tabs-context) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rf-muted);
+  white-space: nowrap;
+  box-shadow: none;
+  transition:
+    background-color 140ms var(--rf-ease),
+    color 140ms var(--rf-ease);
+}
+:root .overtrue-workspace .scene-page-tabs > :is(a, span, button):not(.scene-tabs-context)::after {
+  display: none;
+}
+:root .overtrue-workspace .scene-page-tabs > :is(a, button):hover {
+  background: var(--rf-hover);
+  color: var(--rf-ink);
+}
+:root .overtrue-workspace .scene-page-tabs > [aria-current="page"] {
+  border-color: var(--rf-line) !important;
+  font-weight: 500;
+  background: var(--rf-card);
+  color: var(--rf-ink);
+  box-shadow: var(--rf-shadow-control);
+}
+:root.dark .overtrue-workspace .scene-page-tabs > [aria-current="page"] {
+  border-color: color-mix(in oklab, white 7%, transparent) !important;
+  background: color-mix(in oklab, white 7%, transparent);
+}
+:root .overtrue-workspace .scene-page-tabs small {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rf-press);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+:root .overtrue-workspace .scene-page-tabs .scene-tabs-context {
+  margin-inline-start: auto;
+  padding-inline-start: 12px;
+  font-size: 12.5px;
+  color: var(--rf-muted);
+  white-space: nowrap;
+}
+
+/* Bootstrap-style tabs become the same segmented control. */
+:root .overtrue-workspace .pn-nav-tabs:not(.pn-card-header-tabs) {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rf-line-soft);
+  border-radius: 12px;
+  background: var(--rf-well);
+  width: fit-content;
+  max-width: 100%;
+}
+:root .overtrue-workspace .pn-nav-tabs:not(.pn-card-header-tabs) .pn-nav-link {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--rf-muted);
+}
+:root .overtrue-workspace .pn-nav-tabs:not(.pn-card-header-tabs) .pn-nav-link.pn-active {
+  background: var(--rf-card);
+  color: var(--rf-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 1px var(--rf-line-soft);
+}
+
+/* Pills & badges --------------------------------------------------------- */
+:root .overtrue-workspace .scene-pill {
+  height: 22px;
+  padding: 0 8px 0 7px;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+:root .overtrue-workspace .scene-pill > i {
+  width: 6px;
+  height: 6px;
+}
+:root .overtrue-workspace .scene-pill.is-success {
+  background: color-mix(in oklab, hsl(var(--success)) 12%, transparent);
+  color: color-mix(in oklab, hsl(var(--success)) 88%, hsl(var(--foreground)));
+}
+:root .overtrue-workspace .scene-pill.is-danger {
+  background: color-mix(in oklab, hsl(var(--destructive)) 11%, transparent);
+  color: color-mix(in oklab, hsl(var(--destructive)) 90%, hsl(var(--foreground)));
+}
+:root .overtrue-workspace .scene-pill.is-warning {
+  background: color-mix(in oklab, hsl(var(--warning)) 14%, transparent);
+  color: color-mix(in oklab, hsl(var(--warning)) 80%, hsl(var(--foreground)));
+}
+:root .overtrue-workspace .scene-pill.is-info {
+  background: color-mix(in oklab, hsl(var(--primary)) 10%, transparent);
+  color: color-mix(in oklab, hsl(var(--primary)) 88%, hsl(var(--foreground)));
+}
+:root .overtrue-workspace .pn-badge {
+  border-radius: 999px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+/* Tables ----------------------------------------------------------------- */
+:root .overtrue-workspace :is(.scene-table, .pn-table) {
+  font-size: 13.5px;
+}
+:root .overtrue-workspace :is(.scene-table th, .pn-table > thead > tr > th, .pn-table thead th) {
+  height: 40px;
+  padding-block: 0;
+  border-bottom: 1px solid var(--rf-line-soft);
+  background: color-mix(in oklab, var(--rf-well) 60%, transparent);
+  color: var(--rf-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: middle;
+}
+:root .overtrue-workspace :is(.scene-table td, .pn-table > tbody > tr > td) {
+  padding-block: 13px;
+  border-bottom-color: var(--rf-line-soft);
+}
+:root .overtrue-workspace :is(.scene-table, .pn-table) tbody tr {
+  transition: background-color 120ms var(--rf-ease);
+}
+:root .overtrue-workspace :is(.scene-table tbody tr:hover, .pn-table-hover > tbody > tr:hover > *) {
+  background: color-mix(in oklab, var(--rf-well) 60%, transparent);
+  --pn-table-bg-state: transparent;
+}
+
+/* Forms ------------------------------------------------------------------ */
+:root .overtrue-workspace :is(.pn-form-control, .pn-form-select, .scene-input, .scene-select) {
+  min-height: 36px;
+  border-radius: 10px;
+  background-color: var(--rf-card);
+  font-size: 13.5px;
+  box-shadow: var(--rf-shadow-control);
+  transition:
+    border-color 140ms var(--rf-ease),
+    box-shadow 140ms var(--rf-ease);
+}
+:root .overtrue-workspace :is(.pn-form-control, .pn-form-select, .scene-input, .scene-select):hover {
+  border-color: var(--rf-line-strong);
+}
+:root .overtrue-workspace :is(.pn-form-control, .pn-form-select, .scene-input, .scene-select):focus {
+  border-color: color-mix(in oklab, hsl(var(--ring)) 70%, hsl(var(--border)));
+  box-shadow: var(--rf-ring);
+}
+/* Softer field outlines; invalid and focused fields keep their own colors. */
+.overtrue-workspace
+  :where(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+    textarea,
+    select,
+    .pn-form-control,
+    .pn-form-select,
+    [data-slot="select-trigger"]
+  ):not(:focus, [aria-invalid="true"], .is-invalid) {
+  border-color: color-mix(in oklab, hsl(var(--input)) 52%, hsl(var(--border)));
+}
+.overtrue-workspace
+  :where(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+    textarea,
+    select,
+    .pn-form-control,
+    .pn-form-select,
+    [data-slot="select-trigger"]
+  ):not(:focus, [aria-invalid="true"], .is-invalid, :disabled):hover {
+  border-color: color-mix(in oklab, hsl(var(--input)) 80%, hsl(var(--border)));
+}
+:root .overtrue-workspace .pn-form-label {
+  font-size: 13px;
+  font-weight: 500;
+}
+:root .overtrue-workspace .pn-form-hint {
+  font-size: 12.5px;
+}
+
+/* Menus ------------------------------------------------------------------ */
+:root .overtrue-workspace .pn-dropdown-menu {
+  padding: 5px;
+  border: 1px solid var(--rf-line);
+  border-radius: 14px;
+  background: hsl(var(--popover));
+  box-shadow: var(--rf-shadow-float);
+  font-size: 13.5px;
+}
+:root .overtrue-workspace .pn-dropdown-item {
+  min-height: 32px;
+  border-radius: 9px;
+  padding-inline: 10px;
+}
+:root .overtrue-workspace .pn-dropdown-item:hover,
+:root .overtrue-workspace .pn-dropdown-item[data-highlighted] {
+  background: var(--rf-hover);
+}
+:root .overtrue-workspace .pn-dropdown-header {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Meters ----------------------------------------------------------------- */
+:root .overtrue-workspace :is(.scene-progress, .pn-progress) {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, hsl(var(--foreground)) 7%, transparent);
+  overflow: hidden;
+}
+:root .overtrue-workspace :is(.scene-progress > span, .pn-progress-bar) {
+  border-radius: inherit;
+}
+
+/* Avatars ---------------------------------------------------------------- */
+:root .overtrue-workspace :is(.scene-avatar, .pn-avatar) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, hsl(var(--foreground)) 8%, transparent);
+}
+
+/* Footer ----------------------------------------------------------------- */
+:root .overtrue-workspace .workspace-footer {
+  border-top-color: var(--rf-line-soft);
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--rf-muted);
+}
+
+:root .overtrue-workspace .pn-btn.workspace-docs:not(#_) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Floating customize button follows the ink primary. */
+:root .overtrue-workspace .workspace-floating-customize {
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .overtrue-workspace :is(.pn-btn, .scene-button):active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Headings with a status and a fact row (agent runs, incidents). ---------- */
+.overtrue-workspace .scene-heading-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+.overtrue-workspace .scene-heading-title > h1 {
+  margin: 0;
+}
+.overtrue-workspace .scene-heading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 10px;
+  color: hsl(var(--muted-foreground));
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.overtrue-workspace .scene-heading-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.overtrue-workspace .scene-heading-meta svg {
+  opacity: 0.75;
+}
+.overtrue-workspace .scene-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.overtrue-workspace .scene-status-pill.is-success {
+  background: color-mix(in oklab, hsl(var(--success)) 13%, transparent);
+  color: color-mix(in oklab, hsl(var(--success)) 85%, hsl(var(--foreground)));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, hsl(var(--success)) 18%, transparent);
+}
+
+/* Agent run layout ------------------------------------------------------- */
+.overtrue-workspace .scene-run {
+  display: grid;
+  gap: 20px;
+}
+.overtrue-workspace .scene-run-grid {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+.overtrue-workspace .scene-run-aside {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 1100px) {
+  .overtrue-workspace .scene-run-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.overtrue-workspace .scene-run-decision {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+}
+.overtrue-workspace .scene-run-decision > svg {
+  color: hsl(var(--success));
+}
+
+/* Overview: chart row ---------------------------------------------------- */
+.overtrue-workspace .scene-home-grid {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 20px;
+  align-items: stretch;
+}
+@media (min-width: 1100px) {
+  .overtrue-workspace .scene-home-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  }
+}
+.overtrue-workspace .scene-ticks-footer {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 34px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(16 16 16 / 0.04);
+  transition: background-color 140ms, border-color 140ms;
+}
+.overtrue-workspace .scene-ticks-footer:hover {
+  border-color: color-mix(in oklab, hsl(var(--foreground)) 16%, hsl(var(--border)));
+  color: hsl(var(--foreground));
+}
+.overtrue-workspace .scene-ticks-footer:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.overtrue-workspace .scene-finance-note {
+  margin: 12px 0 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+}

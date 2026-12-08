@@ -16,9 +16,12 @@ import {
   IconBook,
   IconSettings,
   IconSparkles,
+  IconRoute,
+  IconWallet,
   IconBrush,
   IconChevronDown,
   IconChevronRight,
+  IconSelector,
   IconX,
 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
@@ -65,6 +68,8 @@ const icons: Record<string, typeof IconHome> = {
   book: IconBook,
   settings: IconSettings,
   sparkles: IconSparkles,
+  route: IconRoute,
+  wallet: IconWallet,
   puzzle: IconPuzzle,
   layout: IconLayoutSidebar,
 };
@@ -335,6 +340,24 @@ export function WorkspaceSidebar({
           </Button>
         )}
       </SidebarHeader>
+      {!collapsed && (
+        <div className="workspace-sidebar-switcher">
+          <Link
+            to="/settings"
+            onClick={() => setOpenMobile(false)}
+            aria-label="Acme Studio workspace settings"
+          >
+            <span className="workspace-sidebar-switcher-mark" aria-hidden="true">
+              A
+            </span>
+            <span className="workspace-sidebar-switcher-text">
+              <strong>Acme Studio</strong>
+              <small>Studio plan · 12 members</small>
+            </span>
+            <IconSelector size={15} stroke={1.75} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
       <SidebarContent>
         <nav aria-label="Main navigation">
           {sections.map((group) => (
@@ -422,6 +445,33 @@ export function WorkspaceSidebar({
         </nav>
       </SidebarContent>
       <SidebarFooter>
+        {!collapsed && (
+          <Link
+            to="/ai-usage"
+            className="workspace-sidebar-usage"
+            onClick={() => setOpenMobile(false)}
+          >
+            <span className="workspace-sidebar-usage-row">
+              <span>AI credits</span>
+              <span data-numeric>
+                7,420 <small>/ 10k</small>
+              </span>
+            </span>
+            <span
+              className="workspace-sidebar-usage-meter"
+              role="meter"
+              aria-label="AI credits used"
+              aria-valuemin={0}
+              aria-valuemax={10000}
+              aria-valuenow={7420}
+            >
+              {Array.from({ length: 24 }, (_, index) => (
+                <i key={index} data-on={index < 18 ? "" : undefined} />
+              ))}
+            </span>
+            <small>Resets Oct 1 · 74% used</small>
+          </Link>
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -440,21 +490,21 @@ export function WorkspaceSidebar({
             <SidebarMenuButton
               asChild
               size="lg"
-              tooltip="Member profile"
+              tooltip="Your profile"
               className="workspace-sidebar-account"
             >
               <Link to="/profile" onClick={() => setOpenMobile(false)}>
                 <img
-                  src="/assets/overtrue/people/maya.svg"
+                  src="/assets/overtrue/people/overtrue.png"
                   alt=""
                   width="28"
                   height="28"
                 />
                 <span>
-                  <strong>Acme Studio</strong>
-                  <small>Sample workspace</small>
+                  <strong>Chris An</strong>
+                  <small>chris@acme.studio</small>
                 </span>
-                <IconChevronRight className="workspace-sidebar-chevron" />
+                <IconSelector className="workspace-sidebar-chevron" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

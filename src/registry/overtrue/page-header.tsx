@@ -6,14 +6,18 @@ export function PageHeader({
   title,
   description,
   actions,
+  headingLevel = 1,
   className,
 }: {
   eyebrow?: string;
+  /** Use 2 when the header sits inside a page that already has an h1. */
+  headingLevel?: 1 | 2;
   title: string;
   description?: string;
   actions?: ReactNode;
   className?: string;
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h1";
   return (
     <header
       data-slot="page-header"
@@ -33,16 +37,16 @@ export function PageHeader({
           >
             <span
               aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-primary)_16%,transparent)] dark:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-primary)_22%,transparent),0_0_10px_color-mix(in_oklab,var(--color-primary)_60%,transparent)]"
+              className="size-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-primary)_16%,transparent)] dark:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-primary)_24%,transparent)]"
             />
             {eyebrow}
           </p>
         )}
-        <h1 className="m-0 text-2xl leading-8 font-semibold tracking-[-0.025em] text-balance text-foreground">
+        <Heading className="m-0 text-2xl leading-8 font-medium tracking-[-0.025em] text-balance text-foreground">
           {title}
-        </h1>
+        </Heading>
         {description && (
-          <p className="m-0 mt-1.5 max-w-3xl text-sm leading-6 text-pretty text-muted-foreground">
+          <p className="m-0 mt-1 max-w-3xl text-sm leading-6 text-pretty text-muted-foreground">
             {description}
           </p>
         )}

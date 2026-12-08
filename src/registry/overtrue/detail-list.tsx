@@ -21,8 +21,8 @@ export function DetailList({
       data-slot="detail-list"
       data-divided={divided || undefined}
       className={cn(
-        "@container/details m-0 grid text-sm",
-        divided ? "divide-y divide-border/60" : "gap-3",
+        "@container/details m-0 grid text-[13px] leading-5",
+        divided ? "divide-y" : "gap-3",
         className,
       )}
       {...props}
@@ -39,7 +39,7 @@ export function DetailList({
           <dt className="min-w-0 font-normal text-muted-foreground [overflow-wrap:anywhere]">
             {item.label}
           </dt>
-          <dd className="m-0 min-w-0 break-words tabular-nums [overflow-wrap:anywhere]">
+          <dd className="m-0 min-w-0 break-words text-foreground tabular-nums [overflow-wrap:anywhere]">
             {item.value}
           </dd>
         </div>
