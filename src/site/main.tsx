@@ -64,12 +64,15 @@ import {
 } from "./theme-studio";
 import "@fontsource-variable/mona-sans/wdth.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "./site.css";
 import "./navigation-polish.css";
 import "./inner-pages.css";
 import "@/styles/native-select.css";
 import "./system.css";
 import "./home.css";
+import "./home-refined.css";
 
 const sources = import.meta.glob("../registry/overtrue/*.tsx", {
   query: "?raw",

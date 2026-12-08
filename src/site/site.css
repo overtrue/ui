@@ -21,6 +21,12 @@
   --accent-foreground: #2563eb;
   --destructive: #dc2626;
   --destructive-foreground: #fff;
+  --success: #16a34a;
+  --success-foreground: #fff;
+  --warning: #d97706;
+  --warning-foreground: #fff;
+  --info: #2563eb;
+  --info-foreground: #fff;
   --border: #e5e7eb;
   --input: #d1d5db;
   --ring: #2563eb;
@@ -54,6 +60,12 @@
   --accent-foreground: #93c5fd;
   --destructive: #f87171;
   --destructive-foreground: #030712;
+  --success: #4ade80;
+  --success-foreground: #03130a;
+  --warning: #fbbf24;
+  --warning-foreground: #1a1203;
+  --info: #60a5fa;
+  --info-foreground: #030712;
   --border: #1f2937;
   --input: #374151;
   --ring: #60a5fa;
@@ -91,6 +103,12 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -102,8 +120,8 @@
   --radius-2xl: calc(var(--radius) * 2);
   --radius-3xl: calc(var(--radius) * 3);
   --radius-4xl: calc(var(--radius) * 4);
-  --font-sans: "Mona Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Geist Variable", "Mona Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 @layer base {
   * {

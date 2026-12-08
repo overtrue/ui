@@ -107,7 +107,7 @@ const initialTasks = [
   { id: "launch", title: "Name the workspace", due: "Then ship", done: false },
 ];
 
-function ThemeLab() {
+export function ThemeLab() {
   const { theme, setTheme } = useStudio();
   const [tasks, setTasks] = useState(initialTasks);
   const [name, setName] = useState("Orbit studio");
@@ -347,7 +347,7 @@ function useRunningTotal() {
   return total;
 }
 
-function Install({ theme }: { theme: StudioTheme }) {
+export function Install({ theme }: { theme: StudioTheme }) {
   const total = useRunningTotal();
   return (
     <section className="home-band install-band" aria-labelledby="install-title">
@@ -480,7 +480,7 @@ function useSeen<T extends Element>() {
   return [ref, seen] as const;
 }
 
-function Closing() {
+export function Closing() {
   const [ledger, seen] = useSeen<HTMLDListElement>();
   const inventory = [
     { label: "Components", value: componentCount, to: "/components" },
