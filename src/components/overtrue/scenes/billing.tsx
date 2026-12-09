@@ -993,7 +993,7 @@ export function PlanComparison() {
               <tbody key={section.group}>
                 <tr className="cp-compare-group">
                   <th scope="rowgroup" colSpan={4}>
-                    {section.group}
+                    <span className="cp-compare-group-label">{section.group}</span>
                   </th>
                 </tr>
                 {section.rows.map(([label, ...values]) => (

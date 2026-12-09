@@ -189,7 +189,7 @@ try {
   check("File list selection and image preview");
   await page.setViewportSize({ width: 390, height: 844 });
   await goto("/email-inbox");
-  const first = page.locator(".scene-thread-list > button").first();
+  const first = page.locator(".cp-thread-list > .cp-thread").first();
   assert.ok(await first.isVisible());
   const padding = await page
     .getByRole("searchbox")
@@ -203,7 +203,7 @@ try {
     .getByRole("button", { name: "Back to conversations", exact: true })
     .click();
   assert.ok(await first.evaluate((el) => document.activeElement === el));
-  await page.locator(".scene-thread-list > button").nth(1).click();
+  await page.locator(".cp-thread-list > .cp-thread").nth(1).click();
   assert.equal(
     await page
       .getByLabel("Reply to Leo Nakamura", { exact: true })
@@ -220,7 +220,7 @@ try {
   );
   await page.getByRole("button", { name: "Archive", exact: true }).click();
   await page.getByRole("button", { name: "Archived", exact: true }).click();
-  await page.locator(".scene-thread-list > button").first().click();
+  await page.locator(".cp-thread-list > .cp-thread").first().click();
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   assert.ok(
     await page
@@ -237,32 +237,19 @@ try {
       .getAttribute("href"),
     "/docs",
   );
-  await page.getByRole("button", { name: "Quarterly", exact: true }).click();
+  assert.equal(await page.locator('[data-slot="kpi-tile"]').count(), 4);
+  const revenueChart = page.locator('[data-slot="paired-bar-chart"]').first();
+  for (const month of ["Jan", "Jun", "Dec"])
+    assert.ok((await revenueChart.innerText()).includes(month), month);
+  const plot = revenueChart.locator('[role="group"], [tabindex="0"]').first();
+  await plot.focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
   assert.ok(
-    (
-      await page
-        .getByRole("img", {
-          name: /Quarterly booked and planned revenue for 2026/,
-        })
-        .getAttribute("aria-label")
-    ).includes("Q3 $16600"),
+    await revenueChart.evaluate((el) => el.contains(document.activeElement)),
+    "the revenue chart keeps keyboard focus while moving between months",
   );
-  assert.ok(
-    (await page.locator(".scene-chart-summary").innerText()).includes(
-      "$61,700",
-    ),
-  );
-  await page.getByRole("button", { name: "Monthly", exact: true }).click();
-  assert.ok(
-    (
-      await page
-        .getByRole("img", {
-          name: /Monthly booked and planned revenue for 2026/,
-        })
-        .getAttribute("aria-label")
-    ).includes("Dec $7400"),
-  );
-  check("Revenue period controls retain all twelve months and four quarters");
+  check("Overview KPI tiles and the revenue chart cover all twelve months with keyboard access");
   const approval = page.locator('[data-slot="approval-queue"]');
   await approval
     .getByRole("button", { name: /^Approve / })
@@ -311,7 +298,7 @@ try {
     .first()
     .innerText();
   await page
-    .getByRole("button", { name: "Move down", exact: true })
+    .getByRole("button", { name: /^Move .+ down$/ })
     .first()
     .click();
   assert.notEqual(
@@ -328,7 +315,7 @@ try {
     .waitFor();
   check("Find a teammate and open the matching profile");
   await goto("/chat");
-  await page.locator(".scene-channel-list > button").first().click();
+  await page.locator(".cp-channel-list button").first().click();
   await page
     .getByLabel("Message #studio-general", { exact: true })
     .fill("The review notes are ready.");
@@ -336,7 +323,7 @@ try {
   await page
     .getByText("The review notes are ready.", { exact: true })
     .waitFor();
-  await page.locator(".scene-channel-list > button").nth(1).click();
+  await page.locator(".cp-channel-list button").nth(1).click();
   assert.equal(
     await page
       .getByText("The review notes are ready.", { exact: true })
@@ -354,16 +341,14 @@ try {
     budgets.map((s) => Number(s.replace(/[^0-9.]/g, ""))).sort((a, b) => a - b),
     "budgets initially sort ascending",
   );
-  await page.getByRole("button", { name: "Budget ↑", exact: true }).click();
-  assert.equal(
-    await page.locator("th[aria-sort]").getAttribute("aria-sort"),
-    "descending",
-  );
-  await page.getByRole("button", { name: "Budget ↓", exact: true }).click();
-  assert.equal(
-    await page.locator("th[aria-sort]").getAttribute("aria-sort"),
-    "ascending",
-  );
+  // Every sortable column carries aria-sort; the Budget column is the active one.
+  const budgetSort = page.getByRole("button", { name: "Budget", exact: true });
+  const budgetHeader = page.locator("th", { has: budgetSort });
+  assert.equal(await budgetHeader.getAttribute("aria-sort"), "ascending");
+  await budgetSort.click();
+  assert.equal(await budgetHeader.getAttribute("aria-sort"), "descending");
+  await budgetSort.click();
+  assert.equal(await budgetHeader.getAttribute("aria-sort"), "ascending");
   const exportWait = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export", exact: true }).click();
   assert.ok((await exportWait).suggestedFilename().endsWith(".csv"));

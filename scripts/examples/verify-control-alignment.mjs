@@ -39,6 +39,8 @@ try {
             size: style.backgroundSize,
             arrow: style.backgroundImage,
             inset: parseFloat(style.paddingInlineEnd),
+            // Selects inside an always-dark surface (such as code windows) use the dark arrow.
+            dark: Boolean(element.closest(".dark")),
           };
         }),
       );
@@ -48,7 +50,9 @@ try {
         assert.equal(state.size, "16px 16px", page.url());
         assert.ok(state.inset >= 40, page.url());
         assert.ok(
-          state.arrow.includes(theme === "dark" ? "%239ca3af" : "%236b7280"),
+          state.arrow.includes(
+            theme === "dark" || state.dark ? "%239ca3af" : "%236b7280",
+          ),
           page.url(),
         );
         checked++;

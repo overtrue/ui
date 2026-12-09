@@ -3027,7 +3027,8 @@
     align-items: center;
     gap: 10px;
   }
-  .cp-hero-id h2 {
+  .cp-hero-id :is(h2, .cp-hero-name) {
+    display: block;
     margin: 0;
     font-size: 24px;
     font-weight: 600;
@@ -3445,4 +3446,68 @@
 /* The page already ends with --ws-page-bottom; a closing status line adds nothing. */
 :root .overtrue-workspace :is([data-workspace-page="pricing"], [data-workspace-page="pricing-table"]) > .pn-container-xl > :last-child {
   margin-bottom: 0;
+}
+
+/* Profile: the banner is the visual header, so the page heading stays for
+   assistive technology only instead of repeating the name above it. */
+:root .overtrue-workspace [data-workspace-page="profile"] .scene-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* On phones the feature column narrows so at least one full plan column fits
+   beside it; the table still scrolls sideways for the rest. */
+@media (max-width: 640px) {
+  :root .overtrue-workspace [data-workspace-page="pricing-table"] .cp-compare {
+    min-width: 600px;
+  }
+  :root
+    .overtrue-workspace
+    [data-workspace-page="pricing-table"]
+    .cp-compare
+    :is(th, td):first-child:not([colspan]) {
+    width: 140px;
+    min-width: 140px;
+    max-width: 140px;
+    padding-inline: 16px 12px;
+    white-space: normal;
+  }
+  :root .overtrue-workspace [data-workspace-page="pricing-table"] .cp-compare :is(th, td) {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 640px) {
+  /* Feature names stay pinned while the plan columns scroll beneath them. */
+  :root
+    .overtrue-workspace
+    [data-workspace-page="pricing-table"]
+    .cp-compare
+    :is(th, td):first-child:not([colspan]) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--rf-card);
+    box-shadow: 1px 0 0 var(--rf-line-soft);
+  }
+}
+@media (max-width: 640px) {
+  /* Group names travel with the pinned column instead of scrolling away. */
+  :root .overtrue-workspace [data-workspace-page="pricing-table"] .cp-compare-group-label {
+    position: sticky;
+    /* Matches the feature names' 16px inset, both at rest and while pinned. */
+    left: 16px;
+    display: inline-block;
+  }
+}
+@media (max-width: 640px) {
+  :root .overtrue-workspace [data-workspace-page="pricing-table"] .cp-compare th[colspan] {
+    padding-inline-start: 16px;
+  }
 }

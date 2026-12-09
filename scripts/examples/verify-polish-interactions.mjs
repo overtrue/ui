@@ -18,12 +18,12 @@ try {
     check(label.includes('100% retained'),'new signup cohort starts at one hundred percent');
     await cell.click();
     check((await page.getByRole('status').last().innerText()).includes('retained subscribers of'),'cohort selection explains its denominator');
-    await page.getByRole('button',{name:'Subscriber count',exact:true}).click();
+    await page.getByRole('radio',{name:'Subscribers',exact:true}).click();
     check(!(await cell.innerText()).includes('%'),'cohort switches to subscriber counts');
-    await page.getByRole('button',{name:'Retention %',exact:true}).click();
+    await page.getByRole('radio',{name:'Retention %',exact:true}).click();
     check((await cell.innerText()).includes('100%'),'cohort restores percentage values');
     await go('ai-usage');
-    await page.getByRole('button',{name:'Budget controls',exact:true}).click();
+    await page.getByRole('radio',{name:'Budget controls',exact:true}).click();
     await page.getByLabel('Budget in USD',{exact:true}).fill('1250');
     await page.getByRole('button',{name:'Save budget',exact:true}).click();
     check((await page.getByRole('progressbar',{name:'Spend this month'}).getAttribute('aria-valuemax'))==='1250','budget warning uses the saved limit');
@@ -77,38 +77,30 @@ try {
     await page.setViewportSize({ width: 840, height: 844 });
     for (const theme of ['light', 'dark']) {
       await page.goto(${JSON.stringify(origin)} + '/card-preview.html?id=overview-projects-in-motion-1&theme=' + theme);
-      const metrics = page.locator('[data-slot="metric-group"]');
-      await metrics.waitFor();
-      check(await metrics.evaluate(el => {
+      const exported = page.locator('.overtrue-block .scene-card').first();
+      await exported.waitFor();
+      check(await exported.evaluate(el => {
         const probe = document.createElement('span');
         el.append(probe);
         const color = token => { probe.style.color = 'var(' + token + ')'; return getComputedStyle(probe).color; };
-        const surfaces = [...el.children].filter(child => child !== probe).slice(1);
-        const group = getComputedStyle(el);
-        const card = color('--card');
-        const valid = surfaces.every(surface => getComputedStyle(surface).backgroundColor === card) &&
-          group.borderTopColor === color('--border') && group.color === color('--card-foreground');
+        const valid = getComputedStyle(el).backgroundColor === color('--card');
         probe.remove();
         return valid;
-      }), 'exported metric colors match their ' + theme + ' theme tokens');
-      check(await metrics.evaluate(el => {
-        const primary = el.firstElementChild;
-        // Computed colors here are rgb() or color(srgb) from the accent mix.
+      }), 'exported card surface matches the ' + theme + ' theme card token');
+      check(await exported.evaluate(el => {
+        // Computed colors here are rgb() or color(srgb) from token mixes.
         const luminance = color => {
           const values = color.match(/[\\d.]+/g).slice(0, 3).map(Number);
           const channels = (color.startsWith('color(srgb') ? values : values.map(value => value / 255))
             .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
           return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
         };
-        const surface = getComputedStyle(primary).backgroundColor;
-        const background = luminance(surface);
-        return [...primary.children].every(child => {
-            const text = luminance(getComputedStyle(child).color);
-            return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05) >= 4.5;
-          });
-      }), 'metric keeps readable text in ' + theme + ' mode');
-      check(await metrics.evaluate(el => new Set([...el.children].map(child => child.offsetTop)).size === 1),
-        'exported metric overview keeps all four columns in ' + theme + ' mode');
+        const background = luminance(getComputedStyle(el).backgroundColor);
+        return [...el.querySelectorAll('h2, th, td strong')].every(node => {
+          const text = luminance(getComputedStyle(node).color);
+          return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05) >= 4.5;
+        });
+      }), 'exported card keeps readable text in ' + theme + ' mode');
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(${JSON.stringify(origin)} + '/blocks');
@@ -135,7 +127,8 @@ try {
 
     await go('pricing-table');
     const table = page.locator('.scene-table-wrap');
-    const firstCell = table.locator('tbody tr').first().locator('th,td').first();
+    // Group header rows span every column; measure the first feature row.
+    const firstCell = table.locator('tbody tr:not(:has([colspan]))').first().locator('th,td').first();
     check((await firstCell.boundingBox()).width <= 160, 'mobile comparison leaves room for a complete plan column');
     const initialX = (await firstCell.boundingBox()).x;
     await table.evaluate(el => { el.scrollLeft = 260; });

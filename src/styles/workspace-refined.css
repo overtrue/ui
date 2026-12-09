@@ -1345,3 +1345,17 @@ html[data-container="fluid"] :root .overtrue-workspace .pn-container-xl {
     padding-block: 44px 40px;
   }
 }
+
+/* On short or narrow screens the colour picker opens as a bottom sheet, so it is
+   never cut off below the field that opened it. */
+@media (max-width: 480px), (max-height: 640px) {
+  #clr-picker.clr-open {
+    position: fixed !important;
+    top: auto !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    left: 50% !important;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    transform: translateX(-50%);
+  }
+}

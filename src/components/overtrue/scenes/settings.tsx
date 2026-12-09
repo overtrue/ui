@@ -115,12 +115,15 @@ export function Settings({
                 key={label}
                 type="button"
                 aria-current={tab === label ? "page" : undefined}
+                // The section name is the button's name; the hint describes it.
+                aria-label={label}
+                aria-describedby={`settings-hint-${label.toLowerCase()}`}
                 onClick={() => setTab(label)}
               >
                 <Icon size={16} stroke={1.75} aria-hidden="true" />
                 <span>
                   {label}
-                  <small>{hint}</small>
+                  <small id={`settings-hint-${label.toLowerCase()}`}>{hint}</small>
                 </span>
               </button>
             ))}

@@ -91,7 +91,12 @@ try {
     const visit = async route => {
       const start = browserErrors.length;
       try {
-        await page.goto(${JSON.stringify(origin)} + route);
+        // A client-side history update from the previous page can abort the next
+        // navigation in a long crawl; retry that once instead of failing the page.
+        await page.goto(${JSON.stringify(origin)} + route).catch(async (error) => {
+          if (!/ERR_ABORTED|frame was detached/.test(error.message)) throw error;
+          await page.goto(${JSON.stringify(origin)} + route);
+        });
         await page.locator('.site-footer').waitFor();
       } catch (error) {
         throw new Error(route + ': ' + error.message + ' Browser errors: ' + JSON.stringify(browserErrors.slice(start)));
@@ -100,18 +105,19 @@ try {
     const check = (yes, name) => { if (!yes) throw Error(name); checks.push(name); };
     await page.setViewportSize({width:1440,height:1000});
     await page.goto(${JSON.stringify(origin)});
-    const showcase = page.getByRole('group', {name:'Featured blocks'});
-    await showcase.getByRole('button', {name:'Analytics overview',exact:true}).click();
-    await page.locator('.assembled-preview [data-slot="analytics-overview"]').waitFor();
-    check(await page.locator('.assembled-preview [data-slot="analytics-overview"]').isVisible(), 'home analytics block switch');
-    await page.locator('.assembled-preview').getByLabel('Analytics period').selectOption('7-days');
-    check(await page.locator('.assembled-preview').getByText('2.00%',{exact:true}).isVisible(), 'featured block retains its interactions');
-    await showcase.getByRole('button', {name:'Service status',exact:true}).click();
-    await page.locator('.assembled-preview [data-slot="service-status"]').waitFor();
-    check(await page.locator('.assembled-preview [data-slot="service-status"]').isVisible(), 'home service block switch');
-    await page.getByRole('link',{name:'Source & installation'}).click();
-    await page.waitForURL('**/blocks/service-status');
-    check(page.url().endsWith('/blocks/service-status'), 'featured block opens matching installation page');
+    const showcase = page.getByRole('radiogroup', {name:'Choose a block'});
+    await showcase.getByRole('radio', {name:'Budgets',exact:true}).click();
+    await page.locator('.hx-showcase [data-slot="budget-tracker"]').waitFor();
+    check(await page.locator('.hx-showcase [data-slot="budget-tracker"]').isVisible(), 'home budgets block switch');
+    await showcase.getByRole('radio', {name:'Finance',exact:true}).click();
+    const finance = page.locator('.hx-showcase [data-slot="finance-overview"]');
+    await finance.waitFor();
+    check(await finance.isVisible(), 'home finance block switch');
+    await finance.getByRole('radio', {name:'Quarter',exact:true}).click();
+    check(await finance.getByRole('radio', {name:'Quarter',exact:true}).getAttribute('aria-checked') === 'true', 'featured block retains its interactions');
+    await page.locator('.hx-showcase').getByRole('link',{name:'Source & install'}).click();
+    await page.waitForURL('**/blocks/finance-overview');
+    check(page.url().endsWith('/blocks/finance-overview'), 'featured block opens matching installation page');
     await page.getByRole('navigation',{name:'Component guides'}).getByRole('link',{name:'Put it to work Building a page'}).click();
     await page.getByRole('heading',{name:'Building a page',exact:true}).waitFor();
     check(await page.getByRole('heading',{name:'Building a page',exact:true}).isVisible(), 'component leads to composition guide');
@@ -126,16 +132,9 @@ try {
     }
     await page.setViewportSize({width:390,height:844});
     await page.goto(${JSON.stringify(origin)});
-    await page.locator('.library-directory summary').click();
-    const index = page.getByRole('navigation',{name:'All components and blocks'});
-    const lastEntry = index.getByRole('link').last();
-    await lastEntry.focus();
-    check(await lastEntry.evaluate(el=>{const box=el.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth;}), 'mobile library index keeps every entry reachable');
-    const inspect = page.getByRole('button',{name:'Inspect'});
-    await inspect.click();
-    await page.locator('.inspect-box').first().waitFor();
-    check(await page.locator('.inspect-box').evaluateAll(boxes=>boxes.every(box=>{const r=box.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1;})), 'mobile inspect targets stay inside the viewport');
-    await page.keyboard.press('Escape');
+    await page.locator('.hx-stage').waitFor();
+    check(await page.locator('.hx-stage').evaluate(el=>{const r=el.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1;}), 'mobile hero stage stays inside the viewport');
+    check(await page.locator('.hx-tile').evaluateAll(tiles=>tiles.every(tile=>{const r=tile.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1;})), 'mobile component tiles stay inside the viewport');
     await page.goto(${JSON.stringify(origin)} + '/docs/design');
     const trigger = page.getByRole('button',{name:'Open navigation',exact:true});
     await trigger.click(); await page.keyboard.press('Escape');

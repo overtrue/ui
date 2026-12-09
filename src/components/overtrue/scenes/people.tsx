@@ -583,10 +583,9 @@ export function Profile() {
   return (
     <Scene
       id="profile"
-      eyebrow="People"
-      title="Member profile"
-      description="Projects, contributions, and availability for one teammate."
-      actions={<Go to="/users">Team directory</Go>}
+      eyebrow="Member profile"
+      title={person.name}
+      description={`${person.discipline} · ${person.location}`}
     >
       <div className="scene-page-tabs">
         <span aria-current="page">Profile</span>
@@ -611,7 +610,10 @@ export function Profile() {
           </span>
           <div className="cp-hero-id">
             <span>
-              <h2 id="profile-name">{person.name}</h2>
+              {/* The page heading carries the name for assistive tech; the banner shows it. */}
+              <strong id="profile-name" className="cp-hero-name">
+                {person.name}
+              </strong>
               <RoleBadge role={person.role} />
             </span>
             <p>

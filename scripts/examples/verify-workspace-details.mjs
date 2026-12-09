@@ -164,6 +164,7 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth + 1,
         ),
       );
+      let inboxBefore = 0;
       for (const route of [
         "users",
         "gallery",
@@ -173,7 +174,8 @@ try {
         await page.goto(`${origin}/workspace/#/${route}`);
         await page.locator(`[data-workspace-page="${route}"]`).waitFor();
         if (route === "email-inbox") {
-          await page.locator(".scene-thread-list > button").first().click();
+          inboxBefore = await page.locator(".cp-thread-list > .cp-thread").count();
+          await page.locator(".cp-thread-list > .cp-thread").first().click();
           await page
             .getByRole("button", { name: "Archive", exact: true })
             .click();
@@ -202,7 +204,7 @@ try {
         );
         assert.equal(await search.inputValue(), "");
         if (route === "gallery") {
-          const preview = page.locator(".scene-library > button").first();
+          const preview = page.locator(".cl-asset-open").first();
           await preview.click();
           await page.getByRole("dialog").waitFor();
           await page
@@ -229,8 +231,8 @@ try {
         }
         if (route === "email-inbox") {
           assert.equal(
-            await page.locator(".scene-thread-list > button").count(),
-            3,
+            await page.locator(".cp-thread-list > .cp-thread").count(),
+            inboxBefore - 1,
             "clearing a search preserves archived conversations",
           );
         }
