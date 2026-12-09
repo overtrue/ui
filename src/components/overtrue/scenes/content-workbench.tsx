@@ -240,7 +240,9 @@ export function StudioCalendar() {
             onViewChange={setView}
             startHour={8}
             endHour={18}
-            height={view === "agenda" ? "auto" : 650}
+            // 64px hours give one-hour events room for a two-line title and the time.
+            hourHeight={64}
+            height={view === "agenda" ? "auto" : 790}
             weekStartsOn={1}
             locale="en-GB"
             onSlotClick={(start) => begin(start)}

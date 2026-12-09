@@ -1308,15 +1308,19 @@ function GeoMap({
                 </span>
               ))}
             {maxValue > 0 ? (
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="inline-flex items-center gap-0.5"
-                >
-                  <span className="size-1.5 rounded-full border border-muted-foreground/70" />
-                  <span className="size-2.5 rounded-full border border-muted-foreground/70" />
+              <span
+                data-slot="geo-map-size-legend"
+                className="inline-flex items-center gap-2 border-l border-border/70 ps-3.5"
+              >
+                {/* Marker size scales with the value: a small-to-large scale reads as a key, not as glyphs. */}
+                <span aria-hidden="true" className="inline-flex items-center gap-[3px]">
+                  <span className="size-[5px] rounded-full bg-muted-foreground/45" />
+                  <span className="size-[7px] rounded-full bg-muted-foreground/45" />
+                  <span className="size-[9px] rounded-full bg-muted-foreground/45" />
                 </span>
-                {valueLabel}
+                <span>
+                  Size <span aria-hidden="true">·</span> {valueLabel}
+                </span>
               </span>
             ) : null}
           </div>

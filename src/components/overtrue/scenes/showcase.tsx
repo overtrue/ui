@@ -696,10 +696,12 @@ export function Onboarding() {
   const [size, setSize] = useState("2–10 people");
   const [workflow, setWorkflow] = useState("Client projects");
   const [completed, setCompleted] = useState<string[]>(["team"]);
-  const detailsDone = done ? 1 : step / 3;
-  const total = setupTasks.length + 1;
-  const progress = Math.round(((detailsDone + completed.length) / total) * 100);
-  const finished = completed.length + (done ? 1 : 0);
+  // Progress counts what the page shows: the three setup steps and the checklist items.
+  const setupSteps = 3;
+  const stepsDone = done ? setupSteps : step;
+  const total = setupSteps + setupTasks.length;
+  const finished = stepsDone + completed.length;
+  const progress = Math.round((finished / total) * 100);
   return (
     <Scene
       id="onboarding"
@@ -725,8 +727,11 @@ export function Onboarding() {
               <i data-tone="info" style={{ width: `${progress}%` }} />
             </span>
             <small>
-              {finished} of {total} steps complete · about{" "}
-              {Math.max(1, (total - finished) * 2)} min left
+              Setup {stepsDone} of {setupSteps} · Checklist {completed.length} of{" "}
+              {setupTasks.length}
+              {finished < total
+                ? ` · about ${Math.max(1, (total - finished) * 2)} min left`
+                : " · all done"}
             </small>
           </section>
           <Steps
@@ -764,7 +769,7 @@ export function Onboarding() {
             }
             action={
               <span className="ss-step-count">
-                {done ? "Done" : `Step ${step + 1} of 3`}
+                {done ? "Done" : `Step ${step + 1} of ${setupSteps}`}
               </span>
             }
           >
