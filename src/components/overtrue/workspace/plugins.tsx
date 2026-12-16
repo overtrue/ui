@@ -666,7 +666,7 @@ export function WorkspaceVideo({
   const host = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     let disposed = false;
-    let player: import("plyr") | undefined;
+    let player: InstanceType<typeof import("plyr").default> | undefined;
     import("plyr").then(({ default: Plyr }) => {
       if (disposed || !host.current) return;
       const element = document.createElement("div");
