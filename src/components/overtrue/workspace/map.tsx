@@ -1,5 +1,5 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useState, useRef, useEffect, type HTMLAttributes } from "react";
 import "jsvectormap/dist/jsvectormap.css";
 import mapConfigs from "@/data/workspace/maps.json";
@@ -83,7 +83,7 @@ export function WorkspaceTileMap({
       .then(({ Map, NavigationControl, Marker, setWorkerUrl }) => {
         if (disposed || !host.current) return;
         try {
-          // Emit the worker and its imports through Vite instead of a missing relative URL.
+          // Ship the upstream worker module as a static asset (not a Vite worker bundle).
           setWorkerUrl(mapWorkerUrl);
           map = new Map({
             container: host.current,
