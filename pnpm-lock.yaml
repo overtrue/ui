@@ -30,8 +30,8 @@ importers:
         specifier: 6.1.22
         version: 6.1.22(@fullcalendar/core@6.1.21)
       '@fullcalendar/react':
-        specifier: ^6.1.21
-        version: 6.1.21(@fullcalendar/core@6.1.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^7.2.0
+        version: 7.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(temporal-polyfill@1.0.9)
       '@melloware/coloris':
         specifier: 0.26.0
         version: 0.26.0
@@ -465,8 +465,19 @@ packages:
   '@fontsource-variable/mona-sans@5.3.1':
     resolution: {integrity: sha512-pPgji4uOmY32JI9zfn8C0mo/l6M0BohPoUkBzE7ZjrkEogAOYzNEBTCBNOnz7Jk2I+qtypDtuYIID+AQ34H87Q==}
 
+  '@full-ui/headless-calendar@7.2.0':
+    resolution: {integrity: sha512-BL74QrAYpxuTceH2/EilmpPcLbdjsyQuDqE8ZgiZw3y8xd/odAfp6ElJn5PrRPX8/GjuekKyl1B62J5vDN9kEg==}
+    peerDependencies:
+      temporal-polyfill: ^1.0.7
+
   '@fullcalendar/core@6.1.21':
     resolution: {integrity: sha512-t3u/+sqh3Iq7TWtUnVLcGDUE6OWZh0UD3c04bI/l7lSLAgAKr3kngBmhHiQD1QXpwC8ZN5iNqG7a7gOVixhSKQ==}
+
+  '@fullcalendar/core@7.2.0':
+    resolution: {integrity: sha512-vJthiKOACvFEPNCGXt67wcsbp6IhXXJf6D2GshBLX5kkWN+fwrh+x6bbt6dvv8mlqE+fh7TfiGXZB2b7KTtFVw==}
+    peerDependencies:
+      '@full-ui/headless-calendar': 7.2.0
+      temporal-polyfill: ^1.0.7
 
   '@fullcalendar/daygrid@6.1.22':
     resolution: {integrity: sha512-cpom5+bAvsGG5nX+snsCtpMIyyhAr+QlseD9mhz5Vq7rMBTzx43mSkz6IBvQ3vz5h2idbDmT1cggEn/dzZwt9Q==}
@@ -478,12 +489,13 @@ packages:
     peerDependencies:
       '@fullcalendar/core': ~6.1.22
 
-  '@fullcalendar/react@6.1.21':
-    resolution: {integrity: sha512-TLpmGUd5k/PMdCh8XbeFC9PW9wuGvMms1oCxWgXyjK3EFPXAAd0PLfcvwKdyxoAS5eK1E4RJFkjMHvsYHpimcg==}
+  '@fullcalendar/react@7.2.0':
+    resolution: {integrity: sha512-u8z6XV4ZP75AUgidU+O107iY/1pg/WrTTihxEA49Iby0fxfNeYQZAJae5fXlyUBt+VlH5afzbh97XrACs1bVtA==}
+    hasBin: true
     peerDependencies:
-      '@fullcalendar/core': ~6.1.21
-      react: ^16.7.0 || ^17 || ^18 || ^19
-      react-dom: ^16.7.0 || ^17 || ^18 || ^19
+      react: ^17 || ^18 || ^19
+      react-dom: ^17 || ^18 || ^19
+      temporal-polyfill: ^1.0.7
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -2194,6 +2206,15 @@ packages:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
 
+  temporal-polyfill@1.0.9:
+    resolution: {integrity: sha512-DPZZyb4Q8fwVUtWCN0Ugj4ZEHC0BfNHJxqRkNKpCSC9A0m7KowVRBz6mq8SjVvafMG+f7y8uioOICCNmj+j84Q==}
+
+  temporal-spec@1.0.1:
+    resolution: {integrity: sha512-wxVoanmDeavXie1vu2JaQ3WIc3JZnWAOYFBsJyATaVsXsycKYUflGsyBmrRSnoCpZJpwPyr38VpgSUlQ8CbFxg==}
+
+  temporal-utils@1.0.5:
+    resolution: {integrity: sha512-8gRTzLbYDO3e4riWZ+wbKQ70Q8A5j8EI7fpSPgni151f/dDg26mPwfin1d/xk0TssDGuPE3hNfUwWsZf9DZi3A==}
+
   tiny-invariant@1.3.3:
     resolution: {integrity: sha512-+FbBPE1o9QAYvviau/qC5SE3caw21q3xkvWKBtja5vgqOWIHHJ3ioaq1VPfn/Szqctz2bU/oYeKd9/z5BL+PVg==}
 
@@ -2575,9 +2596,18 @@ snapshots:
 
   '@fontsource-variable/mona-sans@5.3.1': {}
 
+  '@full-ui/headless-calendar@7.2.0(temporal-polyfill@1.0.9)':
+    dependencies:
+      temporal-polyfill: 1.0.9
+
   '@fullcalendar/core@6.1.21':
     dependencies:
       preact: 10.12.1
+
+  '@fullcalendar/core@7.2.0(@full-ui/headless-calendar@7.2.0(temporal-polyfill@1.0.9))(temporal-polyfill@1.0.9)':
+    dependencies:
+      '@full-ui/headless-calendar': 7.2.0(temporal-polyfill@1.0.9)
+      temporal-polyfill: 1.0.9
 
   '@fullcalendar/daygrid@6.1.22(@fullcalendar/core@6.1.21)':
     dependencies:
@@ -2587,11 +2617,13 @@ snapshots:
     dependencies:
       '@fullcalendar/core': 6.1.21
 
-  '@fullcalendar/react@6.1.21(@fullcalendar/core@6.1.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@fullcalendar/react@7.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(temporal-polyfill@1.0.9)':
     dependencies:
-      '@fullcalendar/core': 6.1.21
+      '@full-ui/headless-calendar': 7.2.0(temporal-polyfill@1.0.9)
+      '@fullcalendar/core': 7.2.0(@full-ui/headless-calendar@7.2.0(temporal-polyfill@1.0.9))(temporal-polyfill@1.0.9)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
+      temporal-polyfill: 1.0.9
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -4287,6 +4319,15 @@ snapshots:
   tailwindcss@4.3.3: {}
 
   tapable@2.3.3: {}
+
+  temporal-polyfill@1.0.9:
+    dependencies:
+      temporal-spec: 1.0.1
+      temporal-utils: 1.0.5
+
+  temporal-spec@1.0.1: {}
+
+  temporal-utils@1.0.5: {}
 
   tiny-invariant@1.3.3: {}
 
