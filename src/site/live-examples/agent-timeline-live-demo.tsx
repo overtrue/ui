@@ -39,7 +39,7 @@ export default function AgentTimelineLiveDemo() {
   return (
     <AgentTimeline
       title="Refund request #8812"
-      description="Plays on load. Drag across the track to scrub."
+      description="Drag the playhead to pause and inspect a step."
       lanes={lanes}
       segments={segments}
       links={links}

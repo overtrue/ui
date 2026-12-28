@@ -5,27 +5,26 @@ export default {
   description:
     "An agent's plan and the steps it took, each with status and timing, expandable to its query or output, with an approval footer.",
   dependencies: [],
-  imports: "RunSteps",
+  imports: "RunSteps, RunApproval",
   usage: `<RunSteps
   title="Investigation"
-  tabs={["Steps", "Messages", "Raw"]}
-  summary="The p95 spike started after v2.41 changed the connection pool."
+  summary="Restore the previous connection limit after the v2.41 latency spike?"
   steps={[
     { id: "deploys", title: "Read deploy history", status: "done", meta: "2.6s · 3 commits" },
-    { id: "sentry", title: "Search Sentry", status: "error", meta: "Timed out after 2.3s" },
+    { id: "timeout", title: "Query PostgreSQL", status: "error", meta: "Timed out after 2.3s" },
     {
       id: "latency",
-      title: "Query p95 latency by region",
+      title: "Retry p95 by region",
       status: "done",
       meta: "2.8s · 24 rows",
       defaultOpen: true,
       detail: <pre>{"SELECT region, percentile_cont(0.95) WITHIN GROUP (ORDER BY ms) FROM request_latency GROUP BY region;"}</pre>,
     },
   ]}
-  actions={<><button>Deny</button><button>Approve</button></>}
+  actions={<RunApproval />}
 />`,
   notes:
-    "Each step shows a status icon (done, running, error, or pending), its title, and right-aligned `meta`, which turns destructive for errors. Steps with `detail` become disclosure buttons with `aria-expanded` and `aria-controls`, and open with an animated height; control them with `expanded` or seed them with `defaultExpanded` or a step's `defaultOpen`. `tabs` adds a segmented control (arrow keys move between tabs); the first tab shows the steps, and `renderTab` returns content for the others, or undefined to keep the steps. `actions` sits in a right-aligned footer. On narrow cards the meta drops under the title so titles do not truncate.",
+    "Each step shows a status icon (done, running, error, or pending), its title, and right-aligned `meta`, which turns destructive for errors. Steps with `detail` become disclosure buttons with `aria-expanded` and `aria-controls`, and open with an animated height; control them with `expanded` or seed them with `defaultExpanded` or a step's `defaultOpen`. `tabs` adds a segmented control (arrow keys move between tabs); the first tab shows the steps, and `renderTab` returns content for the others, or undefined to keep the steps. `actions` sits in a right-aligned footer. Use `RunApproval` for a local approve, deny and undo flow. Its optional `onDecision` receives `\"approved\"`, `\"denied\"` or `null` on undo. On narrow cards the meta drops under the title so titles do not truncate.",
   previewWidth: 600,
   examples: [
     {

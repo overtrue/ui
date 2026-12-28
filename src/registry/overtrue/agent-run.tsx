@@ -3,12 +3,9 @@
 import * as React from "react";
 import {
   IconAlertTriangleFilled,
-  IconArrowBackUp,
   IconArrowsMinimize,
   IconBrandSentry,
   IconCheck,
-  IconCircleCheckFilled,
-  IconCircleXFilled,
   IconClock,
   IconCode,
   IconCoins,
@@ -39,7 +36,7 @@ import {
   type ContextWindowSegment,
 } from "./context-window";
 import { InferenceStats, type InferenceStat, type InferenceUsage } from "./inference-stats";
-import { RunSteps, type RunStep } from "./run-steps";
+import { RunApproval, RunSteps, type RunDecision, type RunStep } from "./run-steps";
 
 export type AgentRunStatus = "completed" | "running" | "failed";
 
@@ -102,11 +99,13 @@ export interface AgentRunData {
   };
 }
 
-export type AgentRunDecision = "approved" | "denied";
+export type AgentRunDecision = RunDecision;
 
 export interface AgentRunProps
   extends Omit<React.ComponentProps<"section">, "title"> {
   data: AgentRunData;
+  /** Use h1 when the run is the page itself. */
+  headingAs?: "h1" | "h2" | "h3";
   /** Called after Replay rewinds the timeline. */
   onReplay?: () => void;
   /** Called by Share. Defaults to copying the page URL. */
@@ -146,11 +145,12 @@ const STATUS: Record<
 };
 
 const PILL =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border bg-card px-3 text-[13px] font-medium outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none dark:hover:bg-white/[0.06]";
+  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border bg-card px-3 text-[13px] font-medium outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none dark:hover:bg-white/[0.06] pointer-coarse:h-11";
 
 /** A full agent run: header, multi-agent timeline, steps with approval, inference stats and context window. */
 export function AgentRun({
   data,
+  headingAs: Heading = "h2",
   onReplay,
   onShare,
   onDecision,
@@ -161,19 +161,13 @@ export function AgentRun({
   const { timeline } = data;
   const [time, setTime] = React.useState(timeline.time ?? timeline.duration);
   const [playing, setPlaying] = React.useState(false);
-  const [decision, setDecision] = React.useState<AgentRunDecision | null>(null);
   const [compacted, setCompacted] = React.useState(false);
-  const [shared, setShared] = React.useState(false);
+  const copyId = React.useRef(0);
   const [menuOpen, setMenuOpen] = React.useState(false);
-  const [notice, setNotice] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<{ text: string } | null>(null);
   const menuRef = React.useRef<HTMLDivElement>(null);
+  const moreRef = React.useRef<HTMLButtonElement>(null);
   const status = STATUS[data.status];
-
-  React.useEffect(() => {
-    if (!shared) return;
-    const timer = window.setTimeout(() => setShared(false), 1800);
-    return () => window.clearTimeout(timer);
-  }, [shared]);
 
   React.useEffect(() => {
     if (!notice) return;
@@ -188,8 +182,9 @@ export function AgentRun({
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         setMenuOpen(false);
-        menuRef.current?.querySelector<HTMLElement>("button")?.focus();
+        moreRef.current?.focus();
       }
     };
     document.addEventListener("pointerdown", onPointer);
@@ -209,15 +204,15 @@ export function AgentRun({
     onReplay?.();
   };
 
-  const share = () => {
-    if (onShare) onShare();
-    else void navigator.clipboard?.writeText(window.location.href).catch(() => {});
-    setShared(true);
-  };
-
-  const decide = (next: AgentRunDecision | null) => {
-    setDecision(next);
-    onDecision?.(next);
+  const copy = async (text: string, success: string) => {
+    const request = ++copyId.current;
+    setNotice(null);
+    try {
+      await navigator.clipboard.writeText(text);
+      if (request === copyId.current) setNotice({ text: success });
+    } catch {
+      if (request === copyId.current) setNotice({ text: "Copy failed" });
+    }
   };
 
   const context =
@@ -317,9 +312,9 @@ export function AgentRun({
       <header data-slot="agent-run-header" className="flex flex-col gap-3 @3xl/run:flex-row @3xl/run:items-start @3xl/run:justify-between">
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h2 className="min-w-0 text-[22px] leading-8 font-medium tracking-tight @xl/run:text-[26px]">
+            <Heading className="min-w-0 text-[22px] leading-7 font-semibold tracking-tight text-pretty @xl/run:text-[26px] @xl/run:leading-8">
               {data.title}
-            </h2>
+            </Heading>
             <span
               data-slot="agent-run-status"
               className={cn(
@@ -355,27 +350,41 @@ export function AgentRun({
             </li>
           </ul>
         </div>
-        <div data-slot="agent-run-actions" className="flex items-center gap-2">
+        <div data-slot="agent-run-actions" className="flex flex-wrap items-center gap-2">
           <button type="button" className={PILL} onClick={replay}>
             <IconPlayerPlay aria-hidden="true" size={15} stroke={1.75} />
             Replay
           </button>
-          <button type="button" className={PILL} onClick={share} aria-live="polite">
-            {shared ? (
-              <IconCheck aria-hidden="true" size={15} stroke={2} className="text-success" />
-            ) : (
-              <IconShare2 aria-hidden="true" size={15} stroke={1.75} />
-            )}
-            {shared ? "Link copied" : "Share"}
+          <button
+            type="button"
+            className={PILL}
+            onClick={() => {
+              if (onShare) onShare();
+              else void copy(window.location.href, "Link copied");
+            }}
+          >
+            <IconShare2 aria-hidden="true" size={15} stroke={1.75} />
+            Share
           </button>
-          <div ref={menuRef} className="relative">
+          <div
+            ref={menuRef}
+            className="relative"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+            }}
+          >
             <button
+              ref={moreRef}
               type="button"
-              className={cn(PILL, "w-8 justify-center px-0")}
+              className={cn(PILL, "w-8 justify-center px-0 pointer-coarse:w-11")}
               aria-label="More actions"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((open) => !open)}
+              onClick={() => {
+                copyId.current++;
+                setNotice(null);
+                setMenuOpen((open) => !open);
+              }}
             >
               <IconDots aria-hidden="true" size={16} stroke={1.75} />
             </button>
@@ -383,16 +392,21 @@ export function AgentRun({
               <div
                 role="menu"
                 aria-label="Run actions"
-                className="absolute end-0 top-full z-20 mt-1.5 flex w-48 flex-col rounded-xl border bg-popover p-1 text-popover-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.2)]"
+                className="absolute end-0 top-full z-40 mt-1.5 flex w-48 flex-col rounded-xl border bg-popover p-1 text-popover-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.2)] transition-[opacity,translate] duration-150 starting:-translate-y-1 starting:opacity-0 motion-reduce:transition-none"
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                  event.preventDefault();
+                  const items = Array.from(event.currentTarget.querySelectorAll("button"));
+                  const index = items.indexOf(event.target as HTMLButtonElement);
+                  const delta = event.key === "ArrowDown" ? 1 : -1;
+                  items[(index + delta + items.length) % items.length]?.focus();
+                }}
               >
                 {[
                   {
                     label: "Copy run ID",
                     icon: IconCopy,
-                    run: () => {
-                      void navigator.clipboard?.writeText(data.runId).catch(() => {});
-                      setNotice(`Copied ${data.runId}`);
-                    },
+                    run: () => copy(data.runId, `Copied ${data.runId}`),
                   },
                   {
                     label: "Download trace",
@@ -415,8 +429,9 @@ export function AgentRun({
                     onClick={() => {
                       item.run();
                       setMenuOpen(false);
+                      moreRef.current?.focus();
                     }}
-                    className="flex h-8 items-center gap-2 rounded-lg px-2 text-start text-[13px] outline-none hover:bg-muted focus-visible:bg-muted"
+                    className="flex h-9 items-center gap-2 rounded-lg px-2 text-start text-[13px] outline-none hover:bg-muted focus-visible:bg-muted pointer-coarse:h-11"
                   >
                     <item.icon aria-hidden="true" size={15} stroke={1.75} className="text-muted-foreground" />
                     {item.label}
@@ -427,9 +442,9 @@ export function AgentRun({
             {notice ? (
               <span
                 role="status"
-                className="absolute end-0 top-full z-20 mt-1.5 rounded-lg bg-foreground px-2 py-1 text-[12px] whitespace-nowrap text-background"
+                className="absolute end-0 top-full z-40 mt-1.5 w-max max-w-48 rounded-lg bg-foreground px-2 py-1 text-[12px] wrap-anywhere text-background shadow-md transition-[opacity,translate] duration-150 starting:-translate-y-1 starting:opacity-0 motion-reduce:transition-none"
               >
-                {notice}
+                {notice.text}
               </span>
             ) : null}
           </div>
@@ -437,6 +452,18 @@ export function AgentRun({
       </header>
 
       <AgentTimeline
+        title={
+          <span className="flex items-baseline gap-2.5">
+            Timeline
+            <span aria-hidden="true" className="text-[13px] font-normal text-muted-foreground tabular-nums">
+              {time.toFixed(1)}s / {timeline.duration}s
+            </span>
+          </span>
+        }
+        onSelect={(segment) => {
+          setPlaying(false);
+          setTime(segment.start);
+        }}
         lanes={timeline.lanes}
         segments={timeline.segments}
         links={timeline.links}
@@ -454,50 +481,7 @@ export function AgentRun({
           renderTab={renderTab}
           summary={data.steps.summary}
           steps={steps}
-          actions={
-            data.steps.approval === false ? undefined : decision ? (
-              <div role="status" className="flex w-full items-center justify-between gap-3">
-                <span
-                  className={cn(
-                    "inline-flex min-w-0 items-center gap-1.5 text-[13px] font-medium",
-                    decision === "approved" ? "text-success" : "text-muted-foreground",
-                  )}
-                >
-                  {decision === "approved" ? (
-                    <IconCircleCheckFilled aria-hidden="true" size={16} className="shrink-0" />
-                  ) : (
-                    <IconCircleXFilled aria-hidden="true" size={16} className="shrink-0" />
-                  )}
-                  <span className="truncate">
-                    {decision === "approved"
-                      ? "Fix approved · opening a pull request"
-                      : "Fix denied · the run stops here"}
-                  </span>
-                </span>
-                <button type="button" className={PILL} onClick={() => decide(null)}>
-                  <IconArrowBackUp aria-hidden="true" size={15} stroke={1.75} />
-                  Undo
-                </button>
-              </div>
-            ) : (
-              <>
-                <button type="button" className={PILL} onClick={() => decide("denied")}>
-                  Deny
-                </button>
-                <button
-                  type="button"
-                  className={cn(
-                    PILL,
-                    "border-transparent bg-foreground text-background hover:bg-foreground/90 dark:hover:bg-foreground/90",
-                  )}
-                  onClick={() => decide("approved")}
-                >
-                  <IconCheck aria-hidden="true" size={15} stroke={2} />
-                  Approve
-                </button>
-              </>
-            )
-          }
+          actions={data.steps.approval === false ? undefined : <RunApproval onDecision={onDecision} />}
         />
         <div className="flex min-w-0 flex-col gap-4">
           <InferenceStats
@@ -513,7 +497,7 @@ export function AgentRun({
             segments={context}
             footer={
               compacted ? (
-                <span className="text-success">
+                <span role="status" className="text-success">
                   Compacted · freed {formatTokens(usedBefore - used)} tokens
                 </span>
               ) : undefined
@@ -614,12 +598,12 @@ export const sampleAgentRun: AgentRunData = {
   steps: {
     title: "Investigation",
     summary:
-      "The p95 spike started after v2.41 changed the connection pool. I will check logs, query latency by region, then propose a fix.",
+      "Checkout p95 rose from 310 ms to 1.4 s after v2.41 cut the pool from 40 to 12 connections. Restore the previous limit?",
     items: [
-      { id: "deploys", title: "Read deploy history for api-service", status: "done", meta: "2.6s · 3 commits" },
-      { id: "sentry", title: "Search Sentry for pool exhaustion", status: "error", meta: "Timed out after 2.3s" },
-      { id: "latency", title: "Query p95 latency by region", status: "done", meta: "2.8s · 24 rows", defaultOpen: true, code: query },
-      { id: "fix", title: "Draft connection pool fix", status: "done", meta: "2.3s" },
+      { id: "deploys", title: "Check the checkout deployment", status: "done", meta: "3 commits", code: "v2.41 · #4821 · db/pool.ts\n- maxConnections: 40\n+ maxConnections: 12" },
+      { id: "timeout", title: "Query PostgreSQL", status: "error", meta: "Timed out after 2.3s", detail: "The first query hit the 2s statement timeout. The retry used a 10s limit." },
+      { id: "latency", title: "Retry p95 by region", status: "done", meta: "2.8s · 24 rows", defaultOpen: true, code: query },
+      { id: "fix", title: "Draft incident summary", status: "done", meta: "4.3s" },
     ],
     messages: [
       { id: "m1", role: "user", author: "Mira Chen", time: "14:02:11", content: "Checkout p95 jumped from 310ms to 1.4s around noon. Can you find out why?" },
@@ -631,11 +615,11 @@ export const sampleAgentRun: AgentRunData = {
   model: {
     name: "Claude Opus 5.5",
     icon: <IconSparkles className="text-[#d97757]" />,
-    caption: "Final answer",
+    caption: "All agents",
     stats: [
       { label: "First token", value: "420 ms" },
-      { label: "Speed", value: "86 tok/s" },
-      { label: "Output", value: "3,412" },
+      { label: "Avg. speed", value: "329 tok/s" },
+      { label: "Output", value: "9,200" },
       { label: "Cost", value: "$0.16" },
     ],
     usage: [

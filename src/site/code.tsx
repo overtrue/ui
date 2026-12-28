@@ -1,13 +1,38 @@
-import { Fragment, useEffect, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ThemedToken } from "shiki/types";
 import type { CodeLanguage } from "./highlight-code";
 import {
   IconCheck as Check,
   IconCopy as Copy,
+  IconAlertCircle as Alert,
   IconTerminal2 as Terminal,
   IconCode as Code,
   IconBraces as Braces,
 } from "@tabler/icons-react";
+
+export function useCopy(text: string) {
+  const request = useRef(0);
+  const [result, setResult] = useState<{ text: string; ok: boolean }>();
+  useEffect(() => {
+    if (!result) return;
+    const timer = window.setTimeout(() => setResult(undefined), 2200);
+    return () => window.clearTimeout(timer);
+  }, [result]);
+
+  const copy = async () => {
+    const id = ++request.current;
+    setResult(undefined);
+    try {
+      await navigator.clipboard.writeText(text);
+      if (id === request.current) setResult({ text, ok: true });
+    } catch {
+      if (id === request.current) setResult({ text, ok: false });
+    }
+  };
+  const status = result?.text === text ? (result.ok ? "Copied" : "Copy failed") : "";
+  const Icon = status === "Copied" ? Check : status ? Alert : Copy;
+  return { copy, status, Icon };
+}
 
 export function CopyButton({
   text,
@@ -16,12 +41,7 @@ export function CopyButton({
   text: string;
   label?: string;
 }) {
-  const [status, setStatus] = useState("");
-  useEffect(() => {
-    if (!status) return;
-    const timer = setTimeout(() => setStatus(""), 2500);
-    return () => clearTimeout(timer);
-  }, [status]);
+  const { copy, status, Icon } = useCopy(text);
   return (
     <button
       className="copy-button"
@@ -29,16 +49,9 @@ export function CopyButton({
       data-copied={status === "Copied"}
       aria-label={status || label}
       title={status || label}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setStatus("Copied");
-        } catch {
-          setStatus("Select the command to copy");
-        }
-      }}
+      onClick={copy}
     >
-      {status === "Copied" ? <Check size={15} /> : <Copy size={15} />}
+      <Icon size={15} aria-hidden="true" className={status === "Copy failed" ? "text-destructive" : undefined} />
       <span className="sr-only" role="status">
         {status}
       </span>
@@ -156,32 +169,24 @@ export function CopyAction({
   label: string;
   className?: string;
 }) {
-  const [status, setStatus] = useState("");
-  useEffect(() => {
-    if (!status) return;
-    const timer = setTimeout(() => setStatus(""), 2000);
-    return () => clearTimeout(timer);
-  }, [status]);
+  const { copy, status, Icon } = useCopy(text);
   return (
     <button
       type="button"
       className={`cx-button ${className}`.trim()}
       data-copied={status === "Copied" || undefined}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setStatus("Copied");
-        } catch {
-          setStatus("Copy failed");
-        }
-      }}
+      onClick={copy}
     >
-      {status === "Copied" ? (
-        <Check size={15} aria-hidden="true" />
-      ) : (
-        <Copy size={15} aria-hidden="true" />
-      )}
-      <span aria-live="polite">{status || label}</span>
+      <Icon size={15} aria-hidden="true" />
+      <span className="inline-grid" aria-live="polite">
+        <span className="invisible col-start-1 row-start-1" aria-hidden="true">{label}</span>
+        <span
+          key={status}
+          className="col-start-1 row-start-1 text-center transition-[opacity,translate] duration-200 ease-out starting:translate-y-0.5 starting:opacity-50 motion-reduce:transition-none"
+        >
+          {status || label}
+        </span>
+      </span>
     </button>
   );
 }

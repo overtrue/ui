@@ -14,6 +14,7 @@ import {
 } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { SegmentedControl } from "./segmented-control";
 
 /**
  * What an agent was doing during a segment.
@@ -136,6 +137,7 @@ export interface AgentTimelineProps extends Omit<
   showLegend?: boolean;
 }
 
+const DEFAULT_SPEEDS = [0.5, 1, 2];
 const ROW = 40;
 const BAR = 22;
 const TOP = 14;
@@ -234,7 +236,7 @@ function AgentTimeline({
   speed: speedProp,
   defaultSpeed = 1,
   onSpeedChange,
-  speeds = [0.5, 1, 2],
+  speeds = DEFAULT_SPEEDS,
   onRetry,
   onSelect,
   renderTooltip,
@@ -265,13 +267,17 @@ function AgentTimeline({
     onSpeedChange,
   );
 
+  const speedOptions = React.useMemo(
+    () => speeds.map((rate) => ({ value: String(rate), label: `${rate}×` })),
+    [speeds],
+  );
   const rootRef = React.useRef<HTMLDivElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const trackRef = React.useRef<HTMLDivElement>(null);
   const tipRef = React.useRef<HTMLDivElement>(null);
   const segRefs = React.useRef(new Map<string, HTMLButtonElement>());
   const timeRef = React.useRef(time);
-  const scrubbing = React.useRef(false);
+  const scrubPointer = React.useRef<number | null>(null);
   const closeTimer = React.useRef<number | undefined>(undefined);
   const [trackWidth, setTrackWidth] = React.useState(0);
   const [activeId, setActiveId] = React.useState<string | null>(null);
@@ -329,6 +335,14 @@ function AgentTimeline({
   const active = activeId ? byId.get(activeId) : undefined;
 
   // --- playback -------------------------------------------------------------
+  // Suppress only the initial autoplay. Play and Restart remain explicit choices.
+  React.useLayoutEffect(() => {
+    if (!defaultPlaying || playingProp !== undefined) return;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setPlaying(false);
+    if (timeProp === undefined && defaultTimeProp === undefined) setTime(duration);
+  }, []);
+
   React.useEffect(() => {
     if (!playing) return;
     let frame = 0;
@@ -336,7 +350,7 @@ function AgentTimeline({
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (!scrubbing.current) {
+      if (scrubPointer.current === null) {
         const next = Math.min(duration, timeRef.current + dt * speed);
         timeRef.current = next;
         setTime(next);
@@ -374,32 +388,66 @@ function AgentTimeline({
     return () => observer.disconnect();
   }, []);
 
+  // A short segment keeps its shape and accessible name. Only draw whole words.
+  React.useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const labels = track.querySelectorAll<HTMLElement>(
+      "[data-slot=agent-timeline-label]",
+    );
+    const measure = () => {
+      labels.forEach((label) => {
+        const fits =
+          label.offsetLeft + label.offsetWidth <= label.parentElement!.clientWidth - 4;
+        label.style.visibility = fits ? "visible" : "hidden";
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    labels.forEach((label) => observer.observe(label));
+    return () => observer.disconnect();
+  }, [visible, trackWidth, duration]);
+
   // --- scrubbing --------------------------------------------------------------
-  const timeAt = (clientX: number) => {
+  const isTrackTouch = (event: React.PointerEvent) =>
+    event.pointerType === "touch" &&
+    !(event.target as Element).closest('button, [role="slider"]');
+  const seekToPointer = (clientX: number) => {
     const rect = trackRef.current!.getBoundingClientRect();
-    return clamp(((clientX - rect.left) / rect.width) * duration, 0, duration);
+    const next = clamp(((clientX - rect.left) / rect.width) * duration, 0, duration);
+    if (playing) setPlaying(false);
+    setActiveId(null);
+    timeRef.current = next;
+    setTime(next);
   };
   const onTrackPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || scrubPointer.current !== null) return;
     if ((event.target as HTMLElement).closest("[data-slot=agent-timeline-segment]"))
       return;
+    // Let the browser cancel a swipe. Only the handle scrubs immediately on touch.
+    if (isTrackTouch(event)) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    scrubbing.current = true;
+    scrubPointer.current = event.pointerId;
     setDragging(true);
-    setActiveId(null);
-    const next = timeAt(event.clientX);
-    timeRef.current = next;
-    setTime(next);
+    seekToPointer(event.clientX);
   };
   const onTrackPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!scrubbing.current) return;
-    const next = timeAt(event.clientX);
-    timeRef.current = next;
-    setTime(next);
+    if (scrubPointer.current !== event.pointerId) return;
+    seekToPointer(event.clientX);
   };
-  const endScrub = () => {
-    scrubbing.current = false;
+  const endScrub = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (
+      scrubPointer.current === null &&
+      event.type === "pointerup" &&
+      event.isPrimary &&
+      isTrackTouch(event)
+    ) {
+      seekToPointer(event.clientX);
+      return;
+    }
+    if (scrubPointer.current !== event.pointerId) return;
+    scrubPointer.current = null;
     setDragging(false);
   };
   const onPlayheadKey = (event: React.KeyboardEvent) => {
@@ -416,6 +464,7 @@ function AgentTimeline({
     }
     if (next === null) return;
     event.preventDefault();
+    if (playing) setPlaying(false);
     next = clamp(next, 0, duration);
     timeRef.current = next;
     setTime(next);
@@ -511,6 +560,7 @@ function AgentTimeline({
         target = row.at(-1);
         break;
       case "Escape":
+        if (activeId) event.preventDefault();
         setActiveId(null);
         return;
       case "r":
@@ -546,7 +596,7 @@ function AgentTimeline({
     >
       <div
         data-slot="agent-timeline-header"
-        className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 pt-5 pb-4"
+        className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 pt-5 pb-4 @sm/agent-timeline:px-5"
       >
         {title || description ? (
           <div className="mr-auto min-w-0">
@@ -591,14 +641,14 @@ function AgentTimeline({
             ))}
           </ul>
         ) : null}
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-1.5 @sm/agent-timeline:gap-2">
           {toolbar}
           <button
             type="button"
             aria-label="Restart"
             title="Restart"
             onClick={restart}
-            className="inline-flex size-8 items-center justify-center rounded-xl border bg-card text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+            className="inline-flex size-8 items-center justify-center rounded-xl border bg-card pointer-coarse:size-11 text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
           >
             <Restart className="size-4" stroke={1.75} />
           </button>
@@ -607,7 +657,7 @@ function AgentTimeline({
             aria-label={playing ? "Pause" : "Play"}
             title={playing ? "Pause" : "Play"}
             onClick={togglePlaying}
-            className="inline-flex size-8 items-center justify-center rounded-xl border bg-card text-foreground transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+            className="inline-flex size-8 items-center justify-center rounded-xl border bg-card pointer-coarse:size-11 text-foreground transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
           >
             {playing ? (
               <Pause className="size-3.5" />
@@ -615,36 +665,25 @@ function AgentTimeline({
               <Play className="size-3.5" />
             )}
           </button>
-          <div
-            role="radiogroup"
+          <SegmentedControl
             aria-label="Playback speed"
             data-slot="agent-timeline-speed"
-            className="inline-flex rounded-xl bg-muted p-1"
-          >
-            {speeds.map((rate) => (
-              <button
-                key={rate}
-                type="button"
-                role="radio"
-                aria-checked={rate === speed}
-                onClick={() => setSpeed(rate)}
-                className={cn(
-                  "h-6 rounded-lg px-2.5 text-[13px] tabular-nums text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                  rate === speed &&
-                    "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)] dark:bg-white/10",
-                )}
-              >
-                {rate}x
-              </button>
-            ))}
-          </div>
+            size="sm"
+            value={String(speed)}
+            onValueChange={(value) => setSpeed(Number(value))}
+            options={speedOptions}
+            className="tabular-nums [&_[role=radio]]:h-7 [&_[role=radio]]:text-[13px] pointer-coarse:[&_[role=radio]]:h-10"
+          />
         </div>
       </div>
 
       <div
         ref={scrollRef}
         data-slot="agent-timeline-scroll"
-        className="overflow-x-auto overscroll-x-contain pb-3"
+        className={cn(
+          "overflow-x-auto overscroll-x-contain pb-3",
+          showLaneLabels && "scroll-pl-28 @xl/agent-timeline:scroll-pl-32",
+        )}
       >
         <div
           className="flex min-w-[640px]"
@@ -654,7 +693,7 @@ function AgentTimeline({
             <ul
               data-slot="agent-timeline-lanes"
               aria-label="Agents"
-              className="sticky left-0 z-20 w-32 shrink-0 bg-card pr-3 pl-5"
+              className="sticky left-0 z-20 w-28 shrink-0 bg-card pr-2 pl-4 @xl/agent-timeline:w-32 @xl/agent-timeline:pl-5"
               style={{ paddingTop: TOP }}
             >
               {lanes.map((lane) => (
@@ -694,8 +733,9 @@ function AgentTimeline({
             onPointerMove={onTrackPointerMove}
             onPointerUp={endScrub}
             onPointerCancel={endScrub}
+            onLostPointerCapture={endScrub}
             className={cn(
-              "relative mr-5 min-w-0 flex-1 touch-pan-y select-none",
+              "relative mr-5 min-w-0 flex-1 select-none",
               !showLaneLabels && "ml-5",
               dragging && "cursor-ew-resize",
             )}
@@ -781,7 +821,7 @@ function AgentTimeline({
                   1,
                 );
                 const fade =
-                  progress < 1
+                  progress < 1 && segment.id !== activeId
                     ? `linear-gradient(90deg, #000 ${progress * 100}%, rgb(0 0 0 / 0.38) ${progress * 100}%)`
                     : undefined;
                 const Icon = KIND_ICON[kind];
@@ -803,7 +843,11 @@ function AgentTimeline({
                     aria-describedby={
                       activeId === segment.id ? `${uid}-tip` : undefined
                     }
-                    onClick={() => onSelect?.(segment)}
+                    onClick={() => {
+                      cancelClose();
+                      setActiveId(segment.id);
+                      onSelect?.(segment);
+                    }}
                     onKeyDown={(event) => onSegmentKey(event, segment)}
                     onFocus={() => {
                       cancelClose();
@@ -814,14 +858,16 @@ function AgentTimeline({
                       if (!tipRef.current?.contains(event.relatedTarget as Node))
                         scheduleClose();
                     }}
-                    onPointerEnter={() => {
-                      if (scrubbing.current) return;
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === "touch" || scrubPointer.current !== null) return;
                       cancelClose();
                       setActiveId(segment.id);
                     }}
-                    onPointerLeave={scheduleClose}
+                    onPointerLeave={(event) => {
+                      if (event.pointerType !== "touch") scheduleClose();
+                    }}
                     className={cn(
-                      "absolute flex items-center gap-1 overflow-hidden rounded-[5px] px-2 text-left text-[12px] leading-none font-medium whitespace-nowrap outline-none",
+                      "absolute flex items-center gap-1 overflow-hidden rounded-[5px] px-1.5 text-left text-[12px] leading-4 font-medium whitespace-nowrap outline-none",
                       "transition-[filter,box-shadow] duration-150 ease-out hover:z-10 hover:brightness-[1.04] focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card motion-reduce:transition-none dark:hover:brightness-110",
                       KIND_CLASS[kind],
                     )}
@@ -842,11 +888,8 @@ function AgentTimeline({
                     (!trackWidth || (width / 100) * trackWidth >= 20) ? (
                       <Icon className="size-3 shrink-0" stroke={2.25} />
                     ) : null}
-                    {segment.label &&
-                    (!trackWidth ||
-                      (width / 100) * trackWidth >=
-                        (kind === "failed" || kind === "done" ? 52 : 34)) ? (
-                      <span className="min-w-0 truncate">{segment.label}</span>
+                    {segment.label ? (
+                      <span data-slot="agent-timeline-label" className="shrink-0">{segment.label}</span>
                     ) : null}
                   </button>
                 );
@@ -896,7 +939,7 @@ function AgentTimeline({
                 aria-valuenow={Math.round(time * 10) / 10}
                 aria-valuetext={timeFormatter(time)}
                 onKeyDown={onPlayheadKey}
-                className="pointer-events-auto absolute -top-1 left-0 size-2.5 -translate-x-1/2 cursor-ew-resize rounded-full ring-2 ring-card outline-none before:absolute before:-inset-2 before:content-[''] focus-visible:ring-ring"
+                className="pointer-events-auto absolute -top-1 left-0 size-2.5 -translate-x-1/2 cursor-ew-resize touch-pan-y rounded-full ring-2 ring-card outline-none before:absolute before:-inset-2 before:content-[''] focus-visible:ring-ring"
                 style={{ background: PLAYHEAD }}
               />
               <span

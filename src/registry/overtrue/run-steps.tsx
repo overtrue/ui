@@ -3,8 +3,11 @@
 import * as React from "react";
 import {
   IconAlertCircleFilled as AlertCircle,
+  IconArrowBackUp,
+  IconCheck,
   IconChevronRight as ChevronRight,
   IconCircleCheckFilled as CircleCheck,
+  IconCircleXFilled,
   IconLoader2 as Loader,
 } from "@tabler/icons-react";
 
@@ -25,6 +28,70 @@ export interface RunStep {
 }
 
 export type RunStepsTab = string | { value: string; label: React.ReactNode };
+
+export type RunDecision = "approved" | "denied";
+
+const actionClass =
+  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-xl border bg-card px-3 text-[13px] font-medium outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none pointer-coarse:h-11";
+
+/** Optional local decision for the actions slot. The host handles any external work. */
+export function RunApproval({
+  onDecision,
+}: {
+  onDecision?: (decision: RunDecision | null) => void;
+}) {
+  const [decision, setDecision] = React.useState<RunDecision | null>(null);
+  const primary = React.useRef<HTMLButtonElement>(null);
+  const denied = decision === "denied";
+  const Icon = denied ? IconCircleXFilled : CircleCheck;
+  const decide = (next: RunDecision | null) => {
+    setDecision(next);
+    onDecision?.(next);
+  };
+
+  return (
+    <div data-slot="run-approval" className="flex w-full items-center justify-end gap-2">
+      <span role="status" className="mr-auto min-w-0">
+        {decision && (
+          <span
+            className={cn(
+              "flex items-center gap-1.5 text-[13px] font-medium transition-[opacity,translate] duration-200 ease-out starting:translate-y-1 starting:opacity-0 motion-reduce:transition-none",
+              denied ? "text-muted-foreground" : "text-success",
+            )}
+          >
+            <Icon aria-hidden="true" size={16} className="shrink-0" />
+            {denied ? "Fix denied" : "Fix approved"}
+          </span>
+        )}
+      </span>
+      {!decision && (
+        <button
+          type="button"
+          className={actionClass}
+          onClick={() => {
+            primary.current?.focus({ preventScroll: true });
+            decide("denied");
+          }}
+        >
+          Deny
+        </button>
+      )}
+      <button
+        type="button"
+        ref={primary}
+        className={cn(
+          actionClass,
+          "min-w-24",
+          !decision && "border-transparent bg-foreground text-background hover:bg-foreground/90",
+        )}
+        onClick={() => decide(decision ? null : "approved")}
+      >
+        {decision ? <IconArrowBackUp aria-hidden="true" size={15} /> : <IconCheck aria-hidden="true" size={15} />}
+        {decision ? "Undo" : "Approve"}
+      </button>
+    </div>
+  );
+}
 
 export interface RunStepsProps extends Omit<
   React.ComponentProps<"div">,
@@ -137,9 +204,14 @@ function RunSteps({
     if (!tabs) return;
     const delta =
       event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!delta) return;
+    if (!delta && event.key !== "Home" && event.key !== "End") return;
     event.preventDefault();
-    const next = (index + delta + tabs.length) % tabs.length;
+    const next =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? tabs.length - 1
+          : (index + delta + tabs.length) % tabs.length;
     selectTab(tabValue(tabs[next]));
     tabRefs.current[next]?.focus();
   };
@@ -149,10 +221,11 @@ function RunSteps({
       ? renderTab?.(currentTab)
       : undefined;
   const panelId = `${id}-panel`;
+  const selectedIndex = tabs?.findIndex((t) => tabValue(t) === currentTab);
 
   const body =
     custom !== undefined ? (
-      <div data-slot="run-steps-custom" className="px-5 pb-5">
+      <div data-slot="run-steps-custom" className="min-w-0 px-5 pb-5">
         {custom}
       </div>
     ) : (
@@ -173,7 +246,7 @@ function RunSteps({
               <>
                 <StatusIcon status={step.status} />
                 <span className="flex min-w-0 flex-1 flex-col text-left @md:flex-row @md:items-center @md:gap-3">
-                  <span className="min-w-0 flex-1 truncate text-[14px] leading-5">
+                  <span className="min-w-0 flex-1 text-[14px] leading-5 [overflow-wrap:anywhere]">
                     {step.title}
                   </span>
                   {step.meta != null ? (
@@ -284,7 +357,7 @@ function RunSteps({
               role="tablist"
               aria-label={typeof title === "string" ? `${title} view` : "View"}
               data-slot="run-steps-tabs"
-              className="inline-flex rounded-xl bg-muted p-1"
+              className="inline-flex max-w-full overflow-x-auto rounded-xl bg-muted p-1"
             >
               {tabs.map((t, i) => {
                 const value = tabValue(t);
@@ -296,6 +369,7 @@ function RunSteps({
                       tabRefs.current[i] = node;
                     }}
                     type="button"
+                    id={`${id}-tab-${i}`}
                     role="tab"
                     aria-selected={selected}
                     aria-controls={panelId}
@@ -303,7 +377,7 @@ function RunSteps({
                     onClick={() => selectTab(value)}
                     onKeyDown={(event) => onTabKey(event, i)}
                     className={cn(
-                      "h-7 rounded-lg px-3 text-[13px] text-muted-foreground outline-none transition-[color,background-color,box-shadow] duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                      "h-7 shrink-0 rounded-lg px-3 text-[13px] text-muted-foreground outline-none transition-[color,background-color,box-shadow] duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none pointer-coarse:h-9",
                       selected &&
                         "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)] dark:bg-white/10",
                     )}
@@ -319,7 +393,15 @@ function RunSteps({
       <div
         id={panelId}
         role={tabs?.length ? "tabpanel" : undefined}
-        className={cn("flex flex-col", !(title || tabs?.length) && "pt-5")}
+        key={custom !== undefined ? currentTab : undefined}
+        aria-labelledby={
+          selectedIndex != null && selectedIndex >= 0 ? `${id}-tab-${selectedIndex}` : undefined
+        }
+        className={cn(
+          "flex min-w-0 flex-col",
+          !(title || tabs?.length) && "pt-5",
+          tabs?.length && "transition-[opacity,translate] duration-200 ease-out starting:translate-y-1 starting:opacity-50 motion-reduce:transition-none",
+        )}
       >
         {body}
       </div>

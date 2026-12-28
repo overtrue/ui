@@ -218,10 +218,7 @@ html[data-container="fluid"] :root .overtrue-workspace .pn-container-xl {
     .scene-grid-three,
     .scene-people-grid,
     [data-slot="portfolio-grid"],
-    .scene-home-grid,
-    .scene-run,
-    .scene-run-grid,
-    .scene-run-aside
+    .scene-home-grid
   ) {
   gap: var(--ws-gap);
 }
@@ -241,10 +238,7 @@ html[data-container="fluid"] :root .overtrue-workspace .pn-container-xl {
     .scene-grid-three,
     .scene-people-grid,
     [data-slot="portfolio-grid"],
-    .scene-home-grid,
-    .scene-run,
-    .scene-run-grid,
-    .scene-run-aside
+    .scene-home-grid
   )
   > .scene-card,
 :root .overtrue-workspace .scene-card:last-child {
@@ -622,7 +616,7 @@ html[data-container="fluid"] :root .overtrue-workspace .pn-container-xl {
 }
 
 /* Page heading ----------------------------------------------------------- */
-:root .overtrue-workspace :is(.scene-heading h1, .form-workbench-heading h1, .pn-page-title) {
+:root .overtrue-workspace :is(.scene-heading h1, [data-slot="agent-run-header"] h1, .form-workbench-heading h1, .pn-page-title) {
   font-size: clamp(24px, 2vw, 28px);
   font-weight: 600;
   letter-spacing: -0.035em;
@@ -1132,37 +1126,6 @@ html[data-container="fluid"] :root .overtrue-workspace .pn-container-xl {
   background: color-mix(in oklab, hsl(var(--success)) 13%, transparent);
   color: color-mix(in oklab, hsl(var(--success)) 85%, hsl(var(--foreground)));
   box-shadow: inset 0 0 0 1px color-mix(in oklab, hsl(var(--success)) 18%, transparent);
-}
-
-/* Agent run layout ------------------------------------------------------- */
-.overtrue-workspace .scene-run {
-  display: grid;
-  gap: 20px;
-}
-.overtrue-workspace .scene-run-grid {
-  display: grid;
-  gap: 20px;
-  align-items: start;
-}
-.overtrue-workspace .scene-run-aside {
-  display: grid;
-  gap: 20px;
-}
-@media (min-width: 1100px) {
-  .overtrue-workspace .scene-run-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-.overtrue-workspace .scene-run-decision {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  color: hsl(var(--muted-foreground));
-  font-size: 13px;
-}
-.overtrue-workspace .scene-run-decision > svg {
-  color: hsl(var(--success));
 }
 
 /* Overview: chart row ---------------------------------------------------- */
