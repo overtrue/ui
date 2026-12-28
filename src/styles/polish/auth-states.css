@@ -218,6 +218,7 @@
 :root .overtrue-workspace .asx-auth-main,
 :root .overtrue-workspace .asx-state {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
 }
 :root .overtrue-workspace .asx-auth-top {
@@ -1685,6 +1686,7 @@
 }
 :root .overtrue-workspace .asx-state-details {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   max-width: 440px;
   margin-top: 22px;
@@ -1727,6 +1729,7 @@
 :root .overtrue-workspace .asx-art {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: 100%;
   max-width: 440px;
@@ -2474,6 +2477,8 @@
 
 @media (max-width: 640px) {
   :root .overtrue-workspace .asx-auth-top {
+    flex-wrap: wrap;
+    gap: 10px;
     padding: 16px 20px;
   }
   :root .overtrue-workspace .asx-auth-foot {
@@ -2953,8 +2958,10 @@
 }
 :root .overtrue-workspace .asx-banner-stage {
   position: relative;
+  display: grid;
+  align-items: end;
   min-height: 210px;
-  padding: 14px;
+  padding: 12px;
   overflow: hidden;
   border: 1px solid var(--asx-line);
   border-radius: 12px;
@@ -2963,6 +2970,9 @@
     var(--asx-well);
 }
 :root .overtrue-workspace .asx-banner-page {
+  position: absolute;
+  inset: 14px;
+  align-content: start;
   display: grid;
   gap: 8px;
 }
@@ -2979,8 +2989,7 @@
   width: 70%;
 }
 :root .overtrue-workspace .asx-banner {
-  position: absolute;
-  inset: auto 12px 12px;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -3007,6 +3016,7 @@
 }
 :root .overtrue-workspace .asx-banner-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
   margin-top: 2px;

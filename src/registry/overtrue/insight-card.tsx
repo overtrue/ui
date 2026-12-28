@@ -16,6 +16,7 @@ import {
   IconThumbUpFilled as ThumbUpFilled,
 } from "@tabler/icons-react";
 
+import { useCopyText } from "./use-copy";
 import { cn } from "@/lib/utils";
 
 export type InsightStatus =
@@ -61,6 +62,7 @@ export interface InsightCardLabels {
   stop: string;
   copy: string;
   copied: string;
+  copyFailed?: string;
   helpful: string;
   notHelpful: string;
   sources: string;
@@ -133,6 +135,7 @@ const LABELS: InsightCardLabels = {
   stop: "Stop",
   copy: "Copy",
   copied: "Copied",
+  copyFailed: "Copy failed",
   helpful: "Helpful",
   notHelpful: "Not helpful",
   sources: "Sources",
@@ -483,13 +486,6 @@ export function InsightCard({
     onFeedback?.(next);
   };
 
-  const [copied, setCopied] = React.useState(false);
-  React.useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 1600);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
   const [hoveredSource, setHoveredSource] = React.useState<string | null>(null);
 
   const plain = React.useMemo(
@@ -500,17 +496,9 @@ export function InsightCard({
     shown >= fullText.length ? fullText : fullText.slice(0, shown);
   const segments = React.useMemo(() => parse(visible), [parse, visible]);
 
-  const copy = async () => {
-    if (onCopy) onCopy(plain);
-    else {
-      try {
-        await navigator.clipboard?.writeText(plain);
-      } catch {
-        return;
-      }
-    }
-    setCopied(true);
-  };
+  const { copy, ok: copied } = useCopyText(plain, onCopy);
+  const copyLabel =
+    copied === undefined ? labels.copy : copied ? labels.copied : labels.copyFailed;
 
   const findSource = (ref: string) => {
     if (!sources) return undefined;
@@ -920,8 +908,9 @@ export function InsightCard({
             type="button"
             onClick={copy}
             disabled={busy || !plain}
-            aria-label={copied ? labels.copied : labels.copy}
-            title={labels.copy}
+            aria-label={copyLabel}
+            aria-live="polite"
+            title={copyLabel}
             className={cn(button, "px-2")}
           >
             {copied ? (
@@ -929,11 +918,14 @@ export function InsightCard({
                 className="size-3.5 text-(--insight-positive)"
                 aria-hidden="true"
               />
+            ) : copied === false ? (
+              <AlertTriangle className="size-3.5 text-destructive" aria-hidden="true" />
             ) : (
               <Copy className="size-3.5" aria-hidden="true" />
             )}
-            <span className="hidden @xs/insight:inline">
-              {copied ? labels.copied : labels.copy}
+            <span className="hidden @xs/insight:inline-grid">
+              <span className="invisible col-start-1 row-start-1" aria-hidden="true">{labels.copyFailed}</span>
+              <span className="col-start-1 row-start-1">{copyLabel}</span>
             </span>
           </button>
           {actions}

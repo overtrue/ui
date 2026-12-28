@@ -1123,7 +1123,7 @@ export const dashboardCatalog = [
     usage:
       'function ReportPeriod() {\n  const [period, setPeriod] = React.useState("month")\n  return <PeriodTabs value={period} onValueChange={setPeriod} />\n}',
     notes:
-      "Uses your application theme. Replace the sample data and connect the callbacks to your own workflow.",
+      "Keep the selected period in the report so totals and charts update together. The active period stays visible when the options overflow, including during keyboard navigation.",
     previewWidth: 560,
     examples: [
       {
@@ -1140,8 +1140,9 @@ export const dashboardCatalog = [
       },
     ],
     api: [
-      ["options?", "PeriodOption[]", ""],
-      ["size?", '"sm" | "default"', ""],
+      ["options?", "PeriodOption[]", "Time windows in display order."],
+      ["aria-label?", "string", "Accessible label for the list of periods."],
+      ["size?", '"sm" | "default"', "Compact by default, with larger touch targets."],
       [
         "animated?",
         "boolean",

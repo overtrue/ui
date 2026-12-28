@@ -52,7 +52,7 @@ export function ProjectPortfolio({
   return (
     <div data-slot="project-portfolio" className={cn("@container/portfolio space-y-5", className)}>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="text-xs text-muted-foreground">
+        <div className="min-w-0 max-w-full text-xs text-muted-foreground">
           {description ??
             `${projects.length} ${projects.length === 1 ? "project" : "projects"}`}
         </div>

@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   IconArrowsMaximize,
+  IconEye,
+  IconCode,
   IconDeviceDesktop,
   IconDeviceMobile,
   IconDeviceTablet,
@@ -10,8 +12,40 @@ import {
   IconSun,
   IconX,
 } from "@tabler/icons-react";
+import { FilterTabs } from "@/registry/overtrue/filter-tabs";
 import { Example } from "./examples";
 import { catalogPath, type CatalogItem, type ItemName } from "./catalog";
+
+const views = [
+  {
+    value: "Preview",
+    label: (
+      <>
+        <IconEye size={14} aria-hidden="true" />
+        Preview
+      </>
+    ),
+  },
+  {
+    value: "Source",
+    label: (
+      <>
+        <IconCode size={14} aria-hidden="true" />
+        Source
+      </>
+    ),
+  },
+];
+
+export function PreviewTabs(props: {
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+}) {
+  return (
+    <FilterTabs {...props} items={views} className="cx-views flex-nowrap" />
+  );
+}
 
 const sizes = [
   { id: "phone", label: "Phone", width: 390, Icon: IconDeviceMobile },
@@ -32,15 +66,14 @@ export function PreviewStage({ item }: { item: CatalogItem }) {
   const [size, setSize] = useState<Size>(() =>
     item.category === "Blocks" ? "desktop" : "tablet",
   );
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(() =>
+    document.documentElement.classList.contains("dark"),
+  );
   const widthGroup = useId();
   const frame = useRef<HTMLIFrameElement>(null);
   const src = `${catalogPath(item)}?${STAGE_PARAM}=1`;
   const width = sizes.find((entry) => entry.id === size)?.width ?? 0;
 
-  useEffect(() => {
-    if (open) setDark(document.documentElement.classList.contains("dark"));
-  }, [open]);
   // Same origin: switch the preview's theme without touching the site's.
   const applyTheme = () => {
     frame.current?.contentDocument?.documentElement.classList.toggle(
@@ -51,7 +84,13 @@ export function PreviewStage({ item }: { item: CatalogItem }) {
   useEffect(applyTheme, [dark]);
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setDark(document.documentElement.classList.contains("dark"));
+        setOpen(next);
+      }}
+    >
       <Dialog.Trigger className="text-link stage-trigger">
         <IconArrowsMaximize size={13} aria-hidden="true" />
         Full screen
@@ -67,10 +106,7 @@ export function PreviewStage({ item }: { item: CatalogItem }) {
               aria-label="Preview width"
             >
               {sizes.map(({ id, label, width, Icon }) => (
-                <label
-                  key={id}
-                  title={width ? `${label}, ${width}px` : label}
-                >
+                <label key={id} title={width ? `${label}, ${width}px` : label}>
                   <input
                     type="radio"
                     className="sr-only"

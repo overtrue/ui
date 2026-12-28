@@ -322,7 +322,7 @@ export function CashForecast({
 
           <dl
             data-slot="cash-forecast-stats"
-            className="mx-5 mt-5 grid grid-cols-2 gap-y-4 rounded-xl border bg-muted/30 py-3.5 @2xl/forecast:grid-cols-4 dark:bg-white/[0.02]"
+            className="mx-3 mt-5 grid grid-cols-2 @sm/forecast:mx-5 gap-y-4 rounded-xl border bg-muted/30 py-3.5 @2xl/forecast:grid-cols-4 dark:bg-white/[0.02]"
           >
             <Stat label="Cash today" className="border-r">
               {money.exact.format(today)}
@@ -638,21 +638,21 @@ function Stat({
   return (
     <div
       data-slot="cash-forecast-stat"
-      className={cn("flex min-w-0 flex-col gap-1 px-4", className)}
+      className={cn("flex min-w-0 flex-col gap-1 px-2.5 @sm/forecast:px-4", className)}
     >
-      <dt className="truncate text-[12px] leading-4 text-muted-foreground">
+      <dt className="text-[12px] leading-4 text-muted-foreground">
         {label}
       </dt>
       <dd
         className={cn(
-          "truncate text-xl leading-7 font-medium tracking-tight tabular-nums",
+          "text-base leading-7 font-medium tracking-tight tabular-nums @xs/forecast:text-xl",
           tone,
         )}
       >
         {children}
       </dd>
       {hint ? (
-        <dd className="truncate text-[12px] leading-4 text-muted-foreground">
+        <dd className="text-[12px] leading-4 text-muted-foreground">
           {hint}
         </dd>
       ) : null}

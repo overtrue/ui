@@ -361,7 +361,7 @@ function SummaryStat({
     <div
       className={cn(
         "flex min-w-0 flex-col gap-1",
-        dividedNarrow && "border-l pl-4",
+        dividedNarrow && "border-l pl-2.5 @xs/budget:pl-4",
         divided && "@2xl/budget:border-l @2xl/budget:pl-5",
       )}
     >
@@ -369,13 +369,13 @@ function SummaryStat({
       <dd className="flex flex-col gap-0.5">
         <span
           className={cn(
-            "truncate text-2xl leading-7 font-medium tracking-tight tabular-nums",
+            "text-xl leading-7 font-medium tracking-tight tabular-nums @xs/budget:text-2xl",
             tone === "destructive" && "text-destructive",
           )}
         >
           {value}
         </span>
-        {hint && <span className="truncate text-[12px] text-muted-foreground tabular-nums">{hint}</span>}
+        {hint && <span className="text-[12px] text-muted-foreground tabular-nums">{hint}</span>}
       </dd>
     </div>
   );

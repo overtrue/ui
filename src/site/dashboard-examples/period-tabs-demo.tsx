@@ -6,24 +6,25 @@
 
 import * as React from "react";
 
+import { NumberTicker } from "@/registry/overtrue/number-ticker";
 import { PeriodTabs } from "@/registry/overtrue/period-tabs";
 
 const reports: Record<
   string,
-  { total: string; change: string; bars: number[] }
+  { total: number; change: string; bars: number[] }
 > = {
   week: {
-    total: "$8,420",
+    total: 8420,
     change: "+12.4%",
     bars: [34, 48, 41, 56, 52, 63, 58, 66, 61, 72, 69, 78],
   },
   month: {
-    total: "$36,800",
+    total: 36800,
     change: "+8.1%",
     bars: [46, 52, 49, 58, 55, 61, 57, 66, 63, 71, 74, 82],
   },
   year: {
-    total: "$412,600",
+    total: 412600,
     change: "+21.7%",
     bars: [28, 33, 38, 36, 44, 49, 53, 58, 62, 69, 76, 88],
   },
@@ -44,13 +45,15 @@ export default function PeriodTabsDemo() {
       </div>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="text-3xl font-semibold tracking-[-0.035em] tabular-nums">
-          {report.total}
+          <NumberTicker
+            value={report.total}
+            format="currency"
+            formatOptions={{ maximumFractionDigits: 0 }}
+            duration={360}
+          />
         </span>
         <span className="text-xs font-medium text-emerald-700 tabular-nums dark:text-emerald-400">
           {report.change}
-        </span>
-        <span className="ms-auto text-[13px] text-muted-foreground">
-          Report window: {period}
         </span>
       </div>
       <div aria-hidden="true" className="mt-4 flex h-20 items-end gap-1.5">

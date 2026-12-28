@@ -1,54 +1,48 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { IconArrowRight } from "@tabler/icons-react";
-import {
-  componentCount,
-  blockCount,
-  cardCount,
-  componentCategories,
-} from "./catalog";
+import { IconArrowDown, IconArrowRight } from "@tabler/icons-react";
+import { componentCount, blockCount, cardCount } from "./catalog";
 
-/** Page header for the /components and /blocks indexes. */
-export function CollectionIntro({
-  blocks = false,
-  children,
-}: {
-  blocks?: boolean;
-  /** Replaces the default figures on the right, e.g. collection shortcuts. */
-  children?: ReactNode;
-}) {
+export function CollectionIntro({ blocks }: { blocks: boolean }) {
   return (
     <header className="cx-intro">
-      <div className="cx-intro-copy">
-        <p className="cx-eyebrow">
-          {blocks ? "Composed interfaces" : "Component library"}
-        </p>
-        <h1>{blocks ? "Blocks" : "Components"}</h1>
+      <h1>{blocks ? "Blocks" : "Components"}</h1>
+      <div>
         <p className="cx-lede">
           {blocks
-            ? `${blockCount} composed interfaces and ${cardCount} cards from the workspace examples. Install one, then adapt the layout, fields, and actions to your product.`
-            : `${componentCount} charts, metrics, tables, and the details in between. Live previews, full source, and a one-line install. Ready to make your own.`}
+            ? "Try a complete workflow or pick a single card. Each comes with sample data and editable source."
+            : `Try ${componentCount} components in the browser. Inspect the source and install just what you need.`}
         </p>
-        <Link className="cx-text-link" to="/docs">
-          Installation guide <IconArrowRight size={14} aria-hidden="true" />
-        </Link>
+        <nav
+          className="cx-shortcuts"
+          aria-label={blocks ? "Block collections" : "Component resources"}
+        >
+          {blocks ? (
+            <>
+              <a href="#composed-blocks" className="cx-text-link">
+                Composed blocks{" "}
+                <span className="text-muted-foreground tabular-nums">
+                  {blockCount}
+                </span>{" "}
+                <IconArrowDown size={14} aria-hidden="true" />
+              </a>
+              <a href="#card-collection-title" className="cx-text-link">
+                Card patterns{" "}
+                <span className="text-muted-foreground tabular-nums">
+                  {cardCount}
+                </span>{" "}
+                <IconArrowDown size={14} aria-hidden="true" />
+              </a>
+            </>
+          ) : (
+            <Link className="cx-text-link" to="/blocks">
+              Browse blocks <IconArrowRight size={14} aria-hidden="true" />
+            </Link>
+          )}
+          <Link className="cx-text-link" to="/docs">
+            Installation guide <IconArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </nav>
       </div>
-      {children ?? (
-        <dl className="cx-ledger">
-          <div>
-            <dt>Components</dt>
-            <dd>{componentCount}</dd>
-          </div>
-          <div>
-            <dt>Categories</dt>
-            <dd>{componentCategories.length}</dd>
-          </div>
-          <div>
-            <dt>Blocks</dt>
-            <dd>{blockCount}</dd>
-          </div>
-        </dl>
-      )}
     </header>
   );
 }

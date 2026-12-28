@@ -2282,6 +2282,7 @@
   }
   .cp-template-list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     margin-bottom: 20px;
     padding-bottom: 20px;
@@ -2289,6 +2290,7 @@
   }
   .cp-template-list button {
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: 12px;
     width: 100%;
@@ -2619,6 +2621,10 @@
     gap: 14px;
     margin-bottom: 14px;
   }
+  .cp-rollout [data-slot="avatar-stack"] {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
   .cp-rollout p {
     flex: 1 1 220px;
     margin: 0;
@@ -2764,6 +2770,7 @@
   }
   .cp-rows > li {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     padding: 11px 0;
@@ -2778,15 +2785,13 @@
   }
   .cp-rows > li > span:nth-child(2) {
     display: flex;
-    flex: 1;
+    flex: 1 1 132px;
     flex-direction: column;
     min-width: 0;
   }
   .cp-rows strong {
     font-weight: 520;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
   .cp-rows small {
     font-size: 12.5px;
@@ -2901,6 +2906,8 @@
   }
   .cp-change {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     align-items: center;
     gap: 6px;
     margin-top: 8px;
@@ -3421,7 +3428,7 @@
 /* Distribution legends read as a tidy two-column key instead of a ragged wrap. */
 :root .overtrue-workspace :is([data-workspace-page="pay"], [data-workspace-page="users"]) [data-slot="distribution-bar-legend"] {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 10px var(--ws-gap);
   font-size: 13px;
 }

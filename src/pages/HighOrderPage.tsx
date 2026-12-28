@@ -58,6 +58,7 @@ import {
   invoices,
   notifications,
   salesSeries,
+  revenueSeries,
   storageSegments,
   tasks,
   users,
@@ -331,18 +332,8 @@ export default function HighOrderPage() {
 
       <SectionCard title="SparklineCard">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <SparklineCard
-            title="Sales"
-            value="6,782"
-            trend="Increased by 7%"
-            series={salesSeries}
-          />
-          <SparklineCard
-            title="Revenue"
-            value="$4,300"
-            trend="Increased by 8%"
-            series={salesSeries}
-          />
+          <SparklineCard title="Sales" series={salesSeries} />
+          <SparklineCard title="Revenue" currency="USD" series={revenueSeries} />
         </div>
       </SectionCard>
 

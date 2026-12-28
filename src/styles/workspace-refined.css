@@ -765,56 +765,28 @@ html[data-container="fluid"] :root .overtrue-workspace .pn-container-xl {
   box-shadow: var(--rf-ring);
 }
 
-/* Page tabs: quiet pills; the current view is a small raised chip. ------- */
+/* Page navigation uses the full-height links in scenes.css. */
 :root .overtrue-workspace .scene-page-tabs {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 0;
-  margin: 0 0 var(--ws-space-tabs);
-  padding: 0 0 12px;
-  border: 0;
-  border-bottom: 1px solid var(--rf-line-soft);
-  background: transparent;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-:root .overtrue-workspace .scene-page-tabs > :is(a, span, button):not(.scene-tabs-context) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  align-self: center;
-  height: 30px;
-  min-height: 30px;
-  padding: 0 11px;
-  border: 1px solid transparent;
-  border-radius: 9px;
+  gap: 20px;
+  margin: -4px 0 var(--ws-space-tabs);
+  border-color: var(--rf-line-soft);
+  color: var(--rf-muted);
   font-size: 13px;
   font-weight: 500;
-  color: var(--rf-muted);
-  white-space: nowrap;
-  box-shadow: none;
-  transition:
-    background-color 140ms var(--rf-ease),
-    color 140ms var(--rf-ease);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
-:root .overtrue-workspace .scene-page-tabs > :is(a, span, button):not(.scene-tabs-context)::after {
-  display: none;
+:root .overtrue-workspace .scene-page-tabs > :is(a, button) {
+  transition: color 150ms var(--rf-ease), border-color 150ms var(--rf-ease);
 }
 :root .overtrue-workspace .scene-page-tabs > :is(a, button):hover {
-  background: var(--rf-hover);
   color: var(--rf-ink);
+  border-bottom-color: var(--rf-line);
 }
-:root .overtrue-workspace .scene-page-tabs > [aria-current="page"] {
-  border-color: var(--rf-line) !important;
-  font-weight: 500;
-  background: var(--rf-card);
-  color: var(--rf-ink);
-  box-shadow: var(--rf-shadow-control);
-}
-:root.dark .overtrue-workspace .scene-page-tabs > [aria-current="page"] {
-  border-color: color-mix(in oklab, white 7%, transparent) !important;
-  background: color-mix(in oklab, white 7%, transparent);
+@media (prefers-reduced-motion: reduce) {
+  :root .overtrue-workspace .scene-page-tabs > :is(a, button) {
+    transition: none;
+  }
 }
 :root .overtrue-workspace .scene-page-tabs small {
   min-width: 18px;

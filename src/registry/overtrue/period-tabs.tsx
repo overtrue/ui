@@ -73,6 +73,7 @@ function PeriodTabs({
   options = defaultPeriods,
   size = "sm",
   animated = false,
+  "aria-label": label = "Period",
   className,
   value,
   defaultValue,
@@ -92,7 +93,18 @@ function PeriodTabs({
     const list = listRef.current;
     if (!list) return;
     const trigger = list.querySelector<HTMLElement>('[data-state="active"]');
-    if (!trigger) return;
+    if (!trigger) {
+      setRect(null);
+      return;
+    }
+    const strip = trigger.parentElement!;
+    if (strip.scrollWidth > strip.clientWidth) {
+      const left = trigger.offsetLeft - strip.scrollLeft;
+      const right = left + trigger.offsetWidth - strip.clientWidth;
+      if (left < 3) strip.scrollLeft += left - 3;
+      else if (right > -3) strip.scrollLeft += right + 3;
+    }
+    if (!animated) return;
     const next = {
       left: trigger.offsetLeft,
       top: trigger.offsetTop,
@@ -108,28 +120,27 @@ function PeriodTabs({
         ? current
         : next,
     );
-  }, []);
+  }, [animated]);
 
-  React.useLayoutEffect(() => {
-    if (!animated) return;
-    measure();
-  }, [animated, active, options, size, measure]);
+  React.useLayoutEffect(measure, [active, options, size, measure]);
 
   React.useEffect(() => {
-    if (!animated || !listRef.current) return;
+    if (!listRef.current) return;
     const observer = new ResizeObserver(measure);
     observer.observe(listRef.current);
-    const frame = requestAnimationFrame(() => setGlide(true));
+    for (const tab of listRef.current.querySelectorAll('[role="tab"]'))
+      observer.observe(tab);
+    const frame = animated ? requestAnimationFrame(() => setGlide(true)) : null;
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frame);
+      if (frame !== null) cancelAnimationFrame(frame);
     };
-  }, [animated, measure]);
+  }, [animated, measure, options]);
 
   return (
     <Tabs
       data-slot="period-tabs"
-      className={cn("w-fit", className)}
+      className={cn("w-fit min-w-0 max-w-full", className)}
       value={value}
       defaultValue={defaultValue ?? options[0]?.value}
       onValueChange={(next) => {
@@ -138,11 +149,12 @@ function PeriodTabs({
       }}
       {...props}
     >
-      <div ref={listRef}>
+      <div ref={listRef} className="min-w-0">
         <TabsList
+          aria-label={label}
           data-animated={animated || undefined}
           className={cn(
-            "relative isolate h-9 gap-0.5 rounded-xl bg-muted p-1 text-muted-foreground dark:bg-muted/70",
+            "relative isolate h-9 max-w-full justify-start gap-0.5 overflow-x-auto overscroll-x-contain rounded-xl [scrollbar-width:none] pointer-coarse:min-h-10 bg-muted p-1 text-muted-foreground dark:bg-muted/70",
             size === "sm" &&
               "h-8 rounded-[11px] p-[3px] group-data-[orientation=horizontal]/tabs:h-8",
           )}
@@ -156,7 +168,7 @@ function PeriodTabs({
                 size === "sm" ? "rounded-[8px]" : "rounded-lg",
                 pill,
                 glide &&
-                  "transition-[translate,width,height] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                  "transition-[translate,width,height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
               )}
               style={{
                 width: rect.width,
@@ -170,7 +182,7 @@ function PeriodTabs({
               key={option.value}
               value={option.value}
               className={cn(
-                "h-7 rounded-lg border-0 px-3 text-[13px] font-medium text-muted-foreground tabular-nums transition-[color,background-color,box-shadow] duration-150 ease-out hover:text-foreground focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-primary/30 motion-reduce:transition-none data-[state=active]:text-foreground",
+                "h-7 shrink-0 rounded-lg border-0 pointer-coarse:min-h-8 px-3 text-[13px] font-medium text-muted-foreground tabular-nums transition-[color,background-color,box-shadow] duration-150 ease-out hover:text-foreground focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-primary/30 motion-reduce:transition-none data-[state=active]:text-foreground",
                 size === "sm" && "h-[26px] rounded-[8px] px-2.5 text-xs",
                 animated
                   ? "data-[state=active]:bg-transparent data-[state=active]:shadow-none group-data-[variant=default]/tabs-list:data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent"

@@ -514,7 +514,7 @@ const items = [
     usage:
       'function ProjectFilters() {\n  const [filter, setFilter] = useState("all")\n  return <FilterTabs label="Project status" value={filter} onValueChange={setFilter} items={[{ value: "all", label: "All projects", count: 12 }, { value: "active", label: "Active", count: 8 }]} />\n}',
     notes:
-      "These controls filter one result set, so they use a named group and aria-pressed buttons. Tab and Shift+Tab move through enabled options; Enter or Space select one. Use shadcn Tabs for separate tab panels.",
+      "These controls filter one result set, so they use a named group and aria-pressed buttons. Tab and Shift+Tab move between enabled options. Enter or Space selects the focused option. Left and Right change the filter, and Home and End jump to the first and last enabled options. Use shadcn Tabs for separate tab panels.",
     api: [
       ["label", "string", "Required accessible group name."],
       [

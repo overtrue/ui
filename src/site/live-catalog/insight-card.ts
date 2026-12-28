@@ -37,7 +37,7 @@ export default {
     ["sources?", "{ id: string; label: string; href?: string }[]", "Numbered citation chips shown when the text is done. {{cite:n}} refers to them by number or id."],
     ["onRegenerate?", "() => void", "Shows Regenerate, Generate when idle, and Try again on error."],
     ["onStop?", "() => void", "Shows Stop while thinking or streaming."],
-    ["onCopy?", "(text: string) => void", "Receives the plain text. Without it, Copy writes to the clipboard."],
+    ["onCopy?", "(text: string) => void", "Receives the plain text. If the handler returns a promise, the confirmation waits for it. Without a handler, Copy writes to the clipboard."],
     ["feedback?", '"up" | "down" | null', "Control the thumbs. Pair with onFeedback."],
     ["defaultFeedback?", '"up" | "down" | null', "Initial feedback when uncontrolled."],
     ["onFeedback?", '(feedback: "up" | "down" | null) => void', "Called when a thumb is toggled; null clears it."],

@@ -47,10 +47,11 @@ export function FilterTabs<T extends string>({
   const [glide, setGlide] = useState(false);
 
   const measure = useCallback(() => {
-    const pressed = root.current?.querySelector<HTMLElement>(
+    const row = root.current;
+    const pressed = row?.querySelector<HTMLElement>(
       ':scope > [aria-pressed="true"]',
     );
-    if (!pressed) {
+    if (!row || !pressed) {
       setRect(null);
       return;
     }
@@ -60,6 +61,12 @@ export function FilterTabs<T extends string>({
       width: pressed.offsetWidth,
       height: pressed.offsetHeight,
     };
+    if (row.scrollWidth > row.clientWidth) {
+      const left = next.left - row.scrollLeft;
+      const right = left + next.width - row.clientWidth;
+      if (left < 3) row.scrollLeft += left - 3;
+      else if (right > -3) row.scrollLeft += right + 3;
+    }
     setRect((current) =>
       current &&
       current.left === next.left &&
@@ -78,7 +85,8 @@ export function FilterTabs<T extends string>({
     if (!element) return;
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-    for (const child of element.children) observer.observe(child);
+    for (const button of element.querySelectorAll(":scope > button"))
+      observer.observe(button);
     const frame = requestAnimationFrame(() => setGlide(true));
     return () => {
       observer.disconnect();
@@ -93,6 +101,29 @@ export function FilterTabs<T extends string>({
       data-indicator={rect ? "" : undefined}
       role="group"
       aria-label={label}
+      onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+        if (!keys.includes(event.key)) return;
+        const row = event.currentTarget;
+        const buttons = Array.from(
+          row.querySelectorAll<HTMLButtonElement>(":scope > button:enabled"),
+        );
+        const index = buttons.indexOf(event.target as HTMLButtonElement);
+        if (index < 0) return;
+        event.preventDefault();
+        const forward =
+          (event.key === "ArrowRight") !==
+          (getComputedStyle(row).direction === "rtl");
+        const next =
+          event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? buttons.length - 1
+              : (index + (forward ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[next].focus({ preventScroll: true });
+        buttons[next].click();
+      }}
       className={cn(
         "group/filters relative isolate inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-xl bg-muted/80 p-[3px] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-border)_60%,transparent)] dark:bg-white/[0.04]",
         className,
@@ -105,7 +136,7 @@ export function FilterTabs<T extends string>({
           className={cn(
             "pointer-events-none absolute top-0 left-0 -z-10 rounded-[9px] bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_color-mix(in_oklab,var(--color-border)_70%,transparent)] dark:bg-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]",
             glide &&
-              "transition-[translate,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              "transition-[translate,width,height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           )}
           style={{
             width: rect.width,
@@ -126,7 +157,7 @@ export function FilterTabs<T extends string>({
             aria-pressed={selected}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              "h-7 gap-1.5 rounded-[9px] border-0 px-3 text-[13px] font-medium shadow-none transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-primary/30 motion-reduce:transition-none",
+              "h-7 pointer-coarse:min-h-9 gap-1.5 rounded-[9px] border-0 px-3 text-[13px] font-medium shadow-none transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-primary/30 motion-reduce:transition-none",
               selected
                 ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)] hover:bg-card hover:text-foreground dark:bg-white/10 dark:hover:bg-white/10 group-data-[indicator]/filters:shadow-none group-data-[indicator]/filters:bg-transparent group-data-[indicator]/filters:hover:bg-transparent dark:group-data-[indicator]/filters:bg-transparent dark:group-data-[indicator]/filters:hover:bg-transparent"
                 : "text-muted-foreground hover:bg-transparent hover:text-foreground dark:hover:bg-transparent",

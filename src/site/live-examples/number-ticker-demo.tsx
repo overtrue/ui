@@ -101,7 +101,7 @@ export default function NumberTickerDemo() {
             value={live.revenue}
             format="currency"
             highlightChanges
-            className="mt-3 text-5xl leading-none font-semibold tracking-tight @md:text-6xl"
+            className="mt-3 text-[clamp(2rem,14cqw,3rem)] leading-none font-semibold tracking-tight @md:text-6xl"
           />
 
           <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
@@ -146,15 +146,15 @@ export default function NumberTickerDemo() {
         </div>
 
         <dl className="grid grid-cols-3 divide-x border-t">
-          <div className="min-w-0 px-5 py-4 @md:px-6">
+          <div className="min-w-0 px-2 py-4 @xs:px-4 @md:px-6">
             <dt className="text-xs text-muted-foreground">Orders</dt>
-            <dd className="mt-1 text-xl font-semibold tracking-tight @md:text-2xl">
+            <dd className="mt-1 text-base font-semibold tracking-tight @xs:text-xl @md:text-2xl">
               <NumberTicker value={live.orders} highlightChanges />
             </dd>
           </div>
-          <div className="min-w-0 px-5 py-4 @md:px-6">
+          <div className="min-w-0 px-2 py-4 @xs:px-4 @md:px-6">
             <dt className="text-xs text-muted-foreground">Conversion</dt>
-            <dd className="mt-1 text-xl font-semibold tracking-tight @md:text-2xl">
+            <dd className="mt-1 text-base font-semibold tracking-tight @xs:text-xl @md:text-2xl">
               <NumberTicker
                 value={live.orders / live.sessions}
                 format="percent"
@@ -166,9 +166,9 @@ export default function NumberTickerDemo() {
               />
             </dd>
           </div>
-          <div className="min-w-0 px-5 py-4 @md:px-6">
+          <div className="min-w-0 px-2 py-4 @xs:px-4 @md:px-6">
             <dt className="text-xs text-muted-foreground">Avg. order</dt>
-            <dd className="mt-1 text-xl font-semibold tracking-tight @md:text-2xl">
+            <dd className="mt-1 text-base font-semibold tracking-tight @xs:text-xl @md:text-2xl">
               <NumberTicker
                 value={live.revenue / live.orders}
                 format="currency"

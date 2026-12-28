@@ -64,7 +64,7 @@ export default {
     [
       "onValueCommit?",
       "(value, details) => void",
-      "Called when a change is final: on release, after each key press, and when an input or mark commits.",
+      "Called on pointer release, on each key press, or when an input or mark commits. A cancelled drag restores the original value without committing.",
     ],
     ["min? / max?", "number", "Limits. Default to 0 and 100."],
     ["step?", "number", "Granularity of values. Defaults to 1."],

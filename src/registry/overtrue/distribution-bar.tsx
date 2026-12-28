@@ -132,7 +132,7 @@ function DistributionBar({
               data-active={active === segment.name || undefined}
               onMouseEnter={() => setActive(segment.name)}
               className={cn(
-                "flex items-center gap-2 transition-opacity duration-150 motion-reduce:transition-none",
+                "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 transition-opacity duration-150 motion-reduce:transition-none",
                 active && active !== segment.name && "opacity-50",
               )}
             >
@@ -144,7 +144,7 @@ function DistributionBar({
                   boxShadow: `0 0 0 2px color-mix(in oklab, ${segment.color} 16%, transparent)`,
                 }}
               />
-              <span className="text-muted-foreground">{segment.name}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere] text-muted-foreground">{segment.name}</span>
               <span className="font-medium tabular-nums">
                 {formatNumber(segment.share, { format: "percent" })}
               </span>

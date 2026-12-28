@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useState, type CSSProperties } from "react";
+import { useCopyText } from "@/registry/overtrue/use-copy";
 import type { ThemedToken } from "shiki/types";
 import type { CodeLanguage } from "./highlight-code";
 import {
@@ -11,25 +12,8 @@ import {
 } from "@tabler/icons-react";
 
 export function useCopy(text: string) {
-  const request = useRef(0);
-  const [result, setResult] = useState<{ text: string; ok: boolean }>();
-  useEffect(() => {
-    if (!result) return;
-    const timer = window.setTimeout(() => setResult(undefined), 2200);
-    return () => window.clearTimeout(timer);
-  }, [result]);
-
-  const copy = async () => {
-    const id = ++request.current;
-    setResult(undefined);
-    try {
-      await navigator.clipboard.writeText(text);
-      if (id === request.current) setResult({ text, ok: true });
-    } catch {
-      if (id === request.current) setResult({ text, ok: false });
-    }
-  };
-  const status = result?.text === text ? (result.ok ? "Copied" : "Copy failed") : "";
+  const { copy, ok } = useCopyText(text);
+  const status = ok === undefined ? "" : ok ? "Copied" : "Copy failed";
   const Icon = status === "Copied" ? Check : status ? Alert : Copy;
   return { copy, status, Icon };
 }

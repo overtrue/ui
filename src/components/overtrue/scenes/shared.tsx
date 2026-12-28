@@ -1,7 +1,7 @@
 import { SearchField as RegistrySearchField } from "@/registry/overtrue/search-field";
 import { FilterTabs as RegistryFilterTabs } from "@/registry/overtrue/filter-tabs";
 import { MetricGroupItem } from "@/registry/overtrue/metric-group";
-import { useState, type ReactNode, type Ref } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { Link } from "react-router-dom";
 import {
   IconArrowRight,
@@ -32,8 +32,34 @@ export function Scene({
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  const page = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const tabs = page.current?.querySelectorAll<HTMLElement>(
+      ".scene-page-tabs > [aria-current=page]",
+    );
+    if (!tabs?.length) return;
+    // A direct link has no focus event. Move only the overflowing tab strip.
+    const reveal = () => {
+      for (const tab of tabs) {
+        const row = tab.parentElement;
+        if (!row || row.scrollWidth <= row.clientWidth) continue;
+        const bounds = row.getBoundingClientRect();
+        const active = tab.getBoundingClientRect();
+        if (active.left < bounds.left || active.right > bounds.right)
+          row.scrollLeft += active.left - bounds.left - (bounds.width - active.width) / 2;
+      }
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    for (const tab of tabs) {
+      observer.observe(tab.parentElement!);
+      observer.observe(tab);
+    }
+    return () => observer.disconnect();
+  }, [id]);
   return (
     <div
+      ref={page}
       data-workspace-page={id}
       className="pn-page-wrapper scene"
       onFocus={(event) => {

@@ -13,7 +13,6 @@ import workspaceNavigation from "@/data/workspace/navigation.json";
 import { SearchField } from "@/registry/overtrue/search-field";
 import { SegmentedControl } from "@/registry/overtrue/segmented-control";
 import { Example } from "./examples";
-import { FitPreview } from "./fit-preview";
 import { ExampleThumb } from "./example-thumbs";
 
 type NavEntry = {
@@ -125,26 +124,16 @@ export function ExamplesGallery() {
   ];
   return (
     <main className="dx dx-examples">
-      <header className="dx-page-head">
-        <p className="dx-eyebrow">Examples</p>
-        <h1>A whole studio, page by page.</h1>
-        <p className="dx-lead">
-          {workspacePages.length} pages from Acme Studio, a sample workspace:
-          project boards, client records, billing, settings, and the everyday
-          details in between.
-        </p>
-      </header>
-
       <section className="dx-feature" aria-labelledby="acme-studio">
         <div className="dx-feature-copy">
           <span className="dx-pill">
             <span aria-hidden="true" />
             Runs locally · sample data
           </span>
-          <h2 id="acme-studio">Acme Studio</h2>
+          <h1 id="acme-studio">Acme Studio</h1>
           <p>
-            A complete sample workspace with navigation, forms, charts, and
-            settings. Open it to see every component working together.
+            Explore {workspacePages.length} pages in a sample workspace.
+            Track a project, review an invoice, or update team settings.
           </p>
           <div className="dx-actions">
             <a className="dx-button is-primary" href="/workspace/">
@@ -169,11 +158,9 @@ export function ExamplesGallery() {
             <span />
             <small>acme.studio / overview</small>
           </div>
-          <FitPreview width={1100} height={680} fit="crop-tall">
-            <div className="example-dashboard-crop">
-              <Example name="dashboard" />
-            </div>
-          </FitPreview>
+          <div className="example-dashboard-crop">
+            <Example name="dashboard" />
+          </div>
         </div>
       </section>
 
@@ -181,7 +168,7 @@ export function ExamplesGallery() {
         <div className="dx-segment-scroll">
           <SegmentedControl
             aria-label="Filter by section"
-            className="max-w-none"
+            className="[scrollbar-width:none]"
             value={filter}
             onValueChange={(value) =>
               update("section", value === "all" ? "" : value)

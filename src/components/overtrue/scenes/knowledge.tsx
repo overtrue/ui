@@ -1,3 +1,4 @@
+import { useCopyText } from "@/registry/overtrue/use-copy";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { documents } from "@/data/workspace/studio";
 import { Link, useSearchParams } from "react-router-dom";
@@ -11,6 +12,7 @@ import {
   IconChevronDown,
   IconChevronRight,
   IconClock,
+  IconAlertCircle,
   IconCopy,
   IconDownload,
   IconFileText,
@@ -455,7 +457,7 @@ export function Article({ id = "prose" }: { id?: string }) {
   const [active, setActive] = useState("context");
   const [progress, setProgress] = useState(0);
   const [helpful, setHelpful] = useState<"yes" | "no" | null>(null);
-  const [copied, setCopied] = useState(false);
+  const { copy, ok: copied } = useCopyText(location.href);
   const articleRef = useRef<HTMLElement>(null);
   const editorial = id === "editorial-story";
   const specimen = id === "typography";
@@ -509,14 +511,11 @@ export function Article({ id = "prose" }: { id?: string }) {
         <button
           type="button"
           className="scene-button"
-          onClick={() => {
-            void navigator.clipboard?.writeText(location.href).catch(() => {});
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1600);
-          }}
+          onClick={copy}
+          aria-live="polite"
         >
-          {copied ? <IconCheck size={15} /> : <IconCopy size={15} />}
-          {copied ? "Link copied" : "Copy link"}
+          {copied ? <IconCheck size={15} /> : copied === false ? <IconAlertCircle size={15} /> : <IconCopy size={15} />}
+          {copied === undefined ? "Copy link" : copied ? "Link copied" : "Copy failed"}
         </button>
       }
     >

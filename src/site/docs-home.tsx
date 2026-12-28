@@ -4,7 +4,6 @@ import {
   IconArrowRight,
   IconArrowUpRight,
   IconBox,
-  IconInfoCircle,
   IconLayoutDashboard,
   IconPalette,
   IconPuzzle,
@@ -26,22 +25,22 @@ const path = [
   {
     href: "#installation",
     title: "Install a component",
-    text: "Initialize shadcn/ui and add your first editable component.",
+    text: "Set up shadcn/ui and add a stat card.",
   },
   {
     href: "#namespace",
     title: "Name the registry",
-    text: "Install anything with a short @overtrue/ command.",
+    text: "Use @overtrue/ instead of a full URL.",
   },
   {
     href: "#theming",
     title: "Make it yours",
-    text: "Keep your tokens, or build a theme in the studio.",
+    text: "Preview colors and copy your theme.",
   },
   {
     href: "#workspace",
     title: "Explore the workspace",
-    text: `${workspacePages.length} complete pages to learn composition from.`,
+    text: `Explore ${workspacePages.length} pages with sample data.`,
   },
 ];
 
@@ -62,12 +61,10 @@ export function DocsHome() {
   return (
     <DocsShell>
       <header className="dx-head">
-        <p className="dx-eyebrow">Documentation</p>
-        <h1 id="introduction">Introduction</h1>
+        <h1 id="introduction">Getting started</h1>
         <p className="dx-lead">
-          overtrue/ui is a collection of editable components for admin panels,
-          dashboards, and consoles. Familiar shadcn/ui foundations, with
-          compact layouts and considered details.
+          Add a chart, table, or dashboard to your React app with shadcn/ui.
+          The CLI copies the source into your project so you can edit it.
         </p>
       </header>
       <ol className="dx-path" aria-label="Getting started path">
@@ -84,52 +81,14 @@ export function DocsHome() {
           </li>
         ))}
       </ol>
-      <div className="dx-callout">
-        <IconInfoCircle size={18} aria-hidden="true" />
-        <p>
-          Install just what you need. The source lives in your project, so you
-          can change every detail without waiting on a library release.
-        </p>
-      </div>
-      <h2 id="components-and-blocks">Components and blocks</h2>
-      <p>
-        Components provide a focused UI behavior or presentation through data,
-        children, and callbacks: inputs, tables, charts, and layout primitives.
-        Blocks assemble these pieces into a specific interface, such as
-        workspace settings, a pricing card, or a dashboard. A block can accept
-        props and still be a block; the boundary is its purpose, not its size or
-        whether it uses other components.
-      </p>
-      <div className="dx-compare">
-        <Link to="/components">
-          <span className="dx-tile" aria-hidden="true">
-            <IconBox size={18} stroke={1.75} />
-          </span>
-          <strong>
-            {componentCount} components
-            <IconArrowUpRight size={14} aria-hidden="true" />
-          </strong>
-          <span>One behavior or presentation, driven by props.</span>
-        </Link>
-        <Link to="/blocks">
-          <span className="dx-tile" aria-hidden="true">
-            <IconStack2 size={18} stroke={1.75} />
-          </span>
-          <strong>
-            {blockCount} blocks
-            <IconArrowUpRight size={14} aria-hidden="true" />
-          </strong>
-          <span>A complete working area, composed from components.</span>
-        </Link>
-      </div>
       <h2 id="installation">Start with one component</h2>
       <ol className="dx-steps">
         <li>
           <h3>Initialize shadcn/ui</h3>
           <p>
-            Use a React project with TypeScript, Tailwind CSS v4, and an{" "}
-            <code>@/</code> import alias. Initialize shadcn/ui if you haven’t
-            already:
+            Start with TypeScript, Tailwind CSS v4, and an{" "}
+            <code>@/</code> import alias. Skip this command if shadcn/ui is
+            already set up.
           </p>
           <Command text="npx shadcn@latest init" />
         </li>
@@ -153,6 +112,34 @@ export function DocsHome() {
           />
         </li>
       </ol>
+      <h2 id="components-and-blocks">Components and blocks</h2>
+      <p>
+        Use a component for a single task, like filtering a list. Choose a
+        block when you want the whole workflow, like a dashboard with a date
+        picker, charts, and an export button.
+      </p>
+      <div className="dx-compare">
+        <Link to="/components">
+          <span className="dx-tile" aria-hidden="true">
+            <IconBox size={18} stroke={1.75} />
+          </span>
+          <strong>
+            {componentCount} components
+            <IconArrowUpRight size={14} aria-hidden="true" />
+          </strong>
+          <span>One behavior or presentation, driven by props.</span>
+        </Link>
+        <Link to="/blocks">
+          <span className="dx-tile" aria-hidden="true">
+            <IconStack2 size={18} stroke={1.75} />
+          </span>
+          <strong>
+            {blockCount} blocks
+            <IconArrowUpRight size={14} aria-hidden="true" />
+          </strong>
+          <span>A complete working area, composed from components.</span>
+        </Link>
+      </div>
       <h2 id="namespace">Give the registry a name</h2>
       <p>
         Merge this entry into your project’s <code>components.json</code>. Keep

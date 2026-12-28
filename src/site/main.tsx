@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState } from "react";
+import { Activity, StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -25,7 +25,6 @@ import {
   IconChevronRight as ChevronRight,
   IconBrandGithub as Github,
   IconArrowLeft as ArrowLeft,
-  IconEye as Eye,
 } from "@tabler/icons-react";
 import {
   catalog,
@@ -33,11 +32,10 @@ import {
   componentCount,
   blockCount,
   blockCollections,
-  cardCount,
   componentCategories,
   type ItemName,
 } from "./catalog";
-import { usageSource } from "./usage";
+import { registryDependencies, usageSource } from "./usage";
 import { Example } from "./examples";
 import { dashboardCatalog } from "./dashboard-catalog";
 import { FitPreview } from "./fit-preview";
@@ -57,7 +55,8 @@ import { Home } from "./home";
 import { CardCollection, CardBlockPage } from "./blocks";
 import { CollectionIntro } from "./collection-intro";
 import { SearchField } from "@/registry/overtrue/search-field";
-import { PreviewStage, StageFrame, STAGE_PARAM } from "./preview-stage";
+import { FilterTabs } from "@/registry/overtrue/filter-tabs";
+import { PreviewStage, PreviewTabs, StageFrame, STAGE_PARAM } from "./preview-stage";
 import {
   ThemeStudioButton,
   ThemeStudioProvider,
@@ -454,16 +453,6 @@ function Catalog({ blocks = false }: { blocks?: boolean }) {
           : item.category === value),
     );
   const items = categoryItems(category);
-  const tabs = useRef<HTMLDivElement>(null);
-  // On narrow screens the tab row scrolls; keep the selected tab in view.
-  useEffect(() => {
-    const row = tabs.current;
-    const pressed = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!row || !pressed || row.scrollWidth <= row.clientWidth) return;
-    const left = pressed.offsetLeft - row.offsetLeft;
-    if (left < row.scrollLeft || left + pressed.offsetWidth > row.scrollLeft + row.clientWidth)
-      row.scrollTo({ left: Math.max(0, left - 16) });
-  }, [category]);
   const clearFilters = () => {
     const next = new URLSearchParams(window.location.search);
     next.delete(queryKey);
@@ -473,62 +462,30 @@ function Catalog({ blocks = false }: { blocks?: boolean }) {
   };
   return (
     <main className="cx cx-catalog catalog-page">
-      <CollectionIntro blocks={blocks}>
-        {blocks ? (
-          <nav className="cx-shortcuts" aria-label="Block collections">
-            <a href="#composed-blocks">
-              <strong>{blockCount}</strong>
-              <span>
-                Composed blocks
-                <ArrowDown size={14} aria-hidden="true" />
-              </span>
-            </a>
-            <a href="#card-collection-title">
-              <strong>{cardCount}</strong>
-              <span>
-                Card patterns
-                <ArrowDown size={14} aria-hidden="true" />
-              </span>
-            </a>
-          </nav>
-        ) : undefined}
-      </CollectionIntro>
+      <CollectionIntro blocks={blocks} />
       <section
+        id={blocks ? "composed-blocks" : undefined}
         className="cx-collection"
-        aria-labelledby={blocks ? "composed-blocks" : undefined}
-        aria-label={blocks ? undefined : "All components"}
+        aria-label={blocks ? "Composed blocks" : "All components"}
       >
-        {blocks && (
-          <div className="cx-section-head">
-            <p className="cx-eyebrow">Composed blocks</p>
-            <h2 id="composed-blocks">Complete interfaces to start from</h2>
-            <p>
-              Dashboards, settings, and everyday workflows, wired with sample
-              data and working interactions.
-            </p>
-          </div>
-        )}
         <div className="cx-toolbar">
-          <div
-            ref={tabs}
-            className="cx-segmented cx-filter"
-            role="group"
-            aria-label={blocks ? "Filter composed blocks" : "Filter components"}
-          >
-            {categories.map((value) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={value === category}
-                onClick={() => setCategory(value)}
-              >
-                {value === "All" && blocks ? "All blocks" : value}
-                <span className="filter-count" aria-hidden="true">
-                  {categoryItems(value).length}
-                </span>
-              </button>
-            ))}
-          </div>
+          <FilterTabs
+            className="cx-filter flex-nowrap"
+            label={blocks ? "Filter composed blocks" : "Filter components"}
+            value={category}
+            onValueChange={setCategory}
+            items={categories.map((value) => ({
+              value,
+              label: (
+                <>
+                  {value === "All" && blocks ? "All blocks" : value}
+                  <span className="filter-count" aria-hidden="true">
+                    {categoryItems(value).length}
+                  </span>
+                </>
+              ),
+            }))}
+          />
           <SearchField
             ref={search}
             containerClassName="cx-search"
@@ -631,11 +588,15 @@ function ComponentPage() {
       addSource(match[1]);
   }
   addSource(item.name);
+  const dependencies = registryDependencies(
+    item,
+    files.map((file) => sources[`../registry/overtrue/${file}.tsx`]).join("\n"),
+  );
   const source = sources[`../registry/overtrue/${sourceFile}.tsx`] ?? "";
   const usage = usageSource(item);
   const showSource = () => {
     setTab("Source");
-    preview.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    preview.current?.scrollIntoView({ block: "start" });
   };
   return (
     <main className="cx cx-detail component-docs">
@@ -697,11 +658,9 @@ function ComponentPage() {
               <Code2 size={15} aria-hidden="true" />
               View source
             </button>
-            <span className="cx-meta">
-              {item.dependencies.length
-                ? `Uses ${item.dependencies.join(", ")}`
-                : "No extra shadcn/ui primitives"}
-            </span>
+            {dependencies.length > 0 && (
+              <span className="cx-meta">Uses {dependencies.join(", ")}</span>
+            )}
           </div>
         </header>
         <nav className="cx-jump" aria-label="On this page">
@@ -718,27 +677,11 @@ function ComponentPage() {
           aria-label={`${item.title} ${tab === "Preview" ? "preview" : "source"}`}
         >
           <div className="cx-window-bar">
-            <div
-              className="cx-segmented"
-              role="group"
-              aria-label={`${isBlock ? "Block" : "Component"} view`}
-            >
-              {["Preview", "Source"].map((value) => (
-                <button
-                  type="button"
-                  key={value}
-                  aria-pressed={tab === value}
-                  onClick={() => setTab(value)}
-                >
-                  {value === "Source" ? (
-                    <Code2 size={14} aria-hidden="true" />
-                  ) : (
-                    <Eye size={14} aria-hidden="true" />
-                  )}
-                  {value}
-                </button>
-              ))}
-            </div>
+            <PreviewTabs
+              label={isBlock ? "Block view" : "Component view"}
+              value={tab}
+              onValueChange={setTab}
+            />
             <div className="cx-window-actions">
               <PreviewStage item={item} />
               <a className="cx-ghost-link" href="#installation">
@@ -747,11 +690,12 @@ function ComponentPage() {
               </a>
             </div>
           </div>
-          {tab === "Preview" ? (
+          <Activity mode={tab === "Preview" ? "visible" : "hidden"}>
             <div className={`cx-stage detail-preview detail-${item.name}`}>
               <Example key={item.name} name={item.name} expanded />
             </div>
-          ) : (
+          </Activity>
+          {tab === "Source" && (
             <div className="cx-source source-view dark">
               <div className="cx-source-bar">
                 <label className="sr-only" htmlFor="source-file">
@@ -885,8 +829,8 @@ function ComponentPage() {
                               : "Edit the installed TypeScript source to fit your product. Components inherit your semantic color tokens and support the .dark theme convention.")}
           </p>
           <p className="cx-note">
-            {item.dependencies.length
-              ? `shadcn/ui dependencies: ${item.dependencies.join(", ")}.`
+            {dependencies.length
+              ? `shadcn/ui dependencies: ${dependencies.join(", ")}.`
               : "No additional shadcn/ui primitives required."}{" "}
             {(item.name === "metric-chart" ||
               item.name === "dashboard" ||

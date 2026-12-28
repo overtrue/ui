@@ -457,6 +457,10 @@ export function RangeSlider<T extends RangeSliderValue = number>({
     thumb: RangeSliderThumb | null;
     offset: number;
     startX: number;
+    startY: number;
+    startValues: number[];
+    pendingTouch: boolean;
+    onTrack: boolean;
     changed: boolean;
   } | null>(null);
   const [pressed, setPressed] = React.useState<RangeSliderThumb | null>(null);
@@ -488,7 +492,7 @@ export function RangeSlider<T extends RangeSliderValue = number>({
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || event.button !== 0 || !controlRef.current) return;
+    if (disabled || drag.current || event.button !== 0 || !controlRef.current) return;
     event.preventDefault();
     const { valueAt, xAt } = geometry();
     const list = latest.current;
@@ -508,11 +512,20 @@ export function RangeSlider<T extends RangeSliderValue = number>({
       if (together) thumb = x < xAt(0) ? 0 : x > xAt(1) ? 1 : null;
       else thumb = Math.abs(x - xAt(0)) <= Math.abs(x - xAt(1)) ? 0 : 1;
     }
-    let changed = false;
-    // A click on the track jumps the nearest thumb there, with a short glide.
-    if (thumb !== null && !onThumb) changed = setThumb(thumb, valueAt(x), "pointer");
+    // Let a vertical swipe scroll the page without first seeking the track.
+    const pendingTouch = event.pointerType === "touch";
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { pointerId: event.pointerId, thumb, offset, startX: x, changed };
+    drag.current = {
+      pointerId: event.pointerId,
+      thumb,
+      offset,
+      startX: x,
+      startY: event.clientY,
+      startValues: list,
+      pendingTouch,
+      onTrack: !onThumb,
+      changed: !pendingTouch && !onThumb && thumb !== null && setThumb(thumb, valueAt(x), "pointer"),
+    };
     const focus = thumb ?? top;
     setPressed(focus);
     setTop(focus);
@@ -523,6 +536,11 @@ export function RangeSlider<T extends RangeSliderValue = number>({
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const state = drag.current;
     if (!state || state.pointerId !== event.pointerId) return;
+    if (state.pendingTouch) {
+      const dx = Math.abs(event.clientX - state.startX);
+      if (dx < 6 || dx <= Math.abs(event.clientY - state.startY)) return;
+      state.pendingTouch = false;
+    }
     if (state.thumb === null) {
       const dx = event.clientX - state.startX;
       if (Math.abs(dx) < 2) return;
@@ -545,18 +563,25 @@ export function RangeSlider<T extends RangeSliderValue = number>({
       event.currentTarget.releasePointerCapture(event.pointerId);
     setDragging(false);
     setPressed(null);
-    if (state.changed && state.thumb !== null) commit(state.thumb, "pointer");
+    const { thumb } = state;
+    if (thumb === null) return;
+    if (disabled || event.type !== "pointerup") {
+      if (state.changed) setThumb(thumb, state.startValues[thumb], "pointer");
+      return;
+    }
+    if (state.pendingTouch && state.onTrack && Math.abs(event.clientY - state.startY) < 8) {
+      state.changed = setThumb(thumb, geometry().valueAt(state.startX), "pointer");
+    }
+    if (state.changed) commit(thumb, "pointer");
   };
 
-  const pointerHandlers = disabled
-    ? {}
-    : {
-        onPointerDown,
-        onPointerMove,
-        onPointerUp: onPointerEnd,
-        onPointerCancel: onPointerEnd,
-        onLostPointerCapture: onPointerEnd,
-      };
+  const pointerHandlers = {
+    onPointerDown,
+    onPointerMove: disabled ? undefined : onPointerMove,
+    onPointerUp: onPointerEnd,
+    onPointerCancel: onPointerEnd,
+    onLostPointerCapture: onPointerEnd,
+  };
 
   const big = largeStep ?? step * 10;
   const stepFrom = (value: number, direction: 1 | -1, amount: number) => {
@@ -735,7 +760,7 @@ export function RangeSlider<T extends RangeSliderValue = number>({
           data-slot="range-slider-histogram"
           aria-hidden="true"
           className={cn(
-            "relative col-start-1 row-start-1 touch-none select-none",
+            "relative col-start-1 row-start-1 touch-pan-y select-none",
             !disabled && "cursor-pointer",
           )}
           style={{
@@ -792,7 +817,7 @@ export function RangeSlider<T extends RangeSliderValue = number>({
         ref={controlRef}
         data-slot="range-slider-control"
         className={cn(
-          "relative z-10 col-start-1 touch-none select-none",
+          "relative z-10 col-start-1 touch-pan-y select-none",
           buckets ? "row-start-2" : "row-start-1",
           !disabled && "cursor-pointer data-dragging:cursor-grabbing",
         )}

@@ -1,3 +1,4 @@
+import { useCopyText } from "@/registry/overtrue/use-copy";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -394,7 +395,7 @@ export function Invoice() {
   const items = lineItems(inv.amount, inv.description);
   const paid = inv.status === "Paid";
   const due = paid ? 0 : inv.amount;
-  const [copied, setCopied] = useState(false);
+  const { copy, ok: copied } = useCopyText(`https://pay.acme.example/${inv.id}`);
   const [reminded, setReminded] = useState(false);
   const steps = [
     { label: "Created", time: inv.issued, done: true },
@@ -618,19 +619,11 @@ export function Invoice() {
               ))}
             </ol>
             <div className="cp-button-row">
-              <Action
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(
-                      `https://pay.acme.example/${inv.id}`,
-                    );
-                  } finally {
-                    setCopied(true);
-                  }
-                }}
-              >
+              <Action onClick={copy}>
                 <IconCopy size={16} />
-                {copied ? "Link copied" : "Copy payment link"}
+                <span aria-live="polite">
+                  {copied === undefined ? "Copy payment link" : copied ? "Link copied" : "Copy failed"}
+                </span>
               </Action>
             </div>
           </SceneCard>

@@ -43,7 +43,7 @@ class PreviewBoundary extends Component<
 // Card CSS has scoped defaults, so apply the shared palette at that scope too.
 function applyPreviewTheme() {
   const theme = loadStudio();
-  const mode = params.get("theme") === "dark" ? "dark" : "light";
+  const mode = document.documentElement.classList.contains("dark") ? "dark" : "light";
   const vars = Object.entries(themeVariables(theme, mode))
     .map(([key, value]) => `${key}:${value}`)
     .join(";");
@@ -63,6 +63,9 @@ applyPreviewTheme();
 
 function Preview() {
   useEffect(() => {
+    const observer = new MutationObserver(applyPreviewTheme);
+    observer.observe(document.documentElement, { attributeFilter: ["class"] });
+    applyPreviewTheme();
     const media = matchMedia("(prefers-contrast: more)");
     const storage = (event: StorageEvent) => {
       if (event.key === "overtrue-theme-studio" || event.key === null)
@@ -71,6 +74,7 @@ function Preview() {
     window.addEventListener("storage", storage);
     media.addEventListener("change", applyPreviewTheme);
     return () => {
+      observer.disconnect();
       window.removeEventListener("storage", storage);
       media.removeEventListener("change", applyPreviewTheme);
     };

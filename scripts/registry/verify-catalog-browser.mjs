@@ -1,3 +1,4 @@
+import { verifyPreviewInteractions } from "./verify-preview-interactions.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -44,6 +45,7 @@ assert.deepEqual(
   "Each composed block belongs to exactly one business category",
 );
 try {
+  await verifyPreviewInteractions(browser, origin);
   const page = await browser.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {

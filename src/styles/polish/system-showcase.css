@@ -3589,6 +3589,8 @@
 }
 :root .overtrue-workspace [data-workspace-page="modals"] .scene-resource {
   display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -3796,8 +3798,7 @@
     .overtrue-workspace.workspace-layout-navbar-overlap
     .scene-page-tabs
     > [aria-current="page"]:not(.scene-tabs-context) {
-    border-color: rgb(255 255 255 / 0.1) !important;
-    background: rgb(255 255 255 / 0.1);
+    border-bottom-color: #fafafa !important;
     color: #fafafa !important;
     box-shadow: none;
   }

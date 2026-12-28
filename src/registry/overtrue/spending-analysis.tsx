@@ -461,7 +461,7 @@ export function SpendingAnalysis({
             {period?.range ?? period?.label}
           </span>
         </div>
-        <table className="w-full text-[13px]">
+        <table className="w-full text-[13px] @max-xs/spend:[&_tr>:is(th,td)]:px-2">
           <caption className="sr-only">
             Spend by category against budget, {period?.range ?? period?.label}
           </caption>
@@ -518,12 +518,16 @@ export function SpendingAnalysis({
                         style={{ background: c.color }}
                       />
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate font-medium">{c.label}</span>
-                        <span className="truncate text-[12px] text-muted-foreground">
-                          {money.compact.format(c.monthlyBudget)}/mo plan
-                          {c.vendorCount
-                            ? ` · ${c.vendorCount} ${c.vendorCount === 1 ? "vendor" : "vendors"}`
-                            : ""}
+                        <span className="font-medium [overflow-wrap:anywhere]">{c.label}</span>
+                        <span className="text-[12px] leading-4 text-muted-foreground [overflow-wrap:anywhere]">
+                          {money.compact.format(c.monthlyBudget)}/mo
+                          <span className="@max-xs/spend:sr-only"> plan</span>
+                          {c.vendorCount > 0 && (
+                            <span className="@max-md/spend:block">
+                              <span className="@max-md/spend:hidden"> · </span>
+                              {c.vendorCount} {c.vendorCount === 1 ? "vendor" : "vendors"}
+                            </span>
+                          )}
                         </span>
                       </span>
                     </span>
@@ -637,11 +641,11 @@ function SummaryStat({
 }) {
   const [value, ...rest] = React.Children.toArray(children);
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1 px-5", className)}>
-      <dt className="truncate text-[12px] leading-4 text-muted-foreground">
+    <div className={cn("flex min-w-0 flex-col gap-1 px-3 @sm/spend:px-5", className)}>
+      <dt className="text-[12px] leading-4 text-muted-foreground">
         {label}
       </dt>
-      <dd className="truncate text-xl leading-7 font-medium tracking-tight tabular-nums @3xl/spend:text-2xl @3xl/spend:leading-8">
+      <dd className="text-lg leading-7 font-medium tracking-tight tabular-nums @xs/spend:text-xl @3xl/spend:text-2xl @3xl/spend:leading-8">
         {value}
       </dd>
       {rest}
@@ -651,7 +655,7 @@ function SummaryStat({
 
 function SummaryHint({ children }: { children: React.ReactNode }) {
   return (
-    <dd className="flex min-w-0 items-center gap-1.5 truncate text-[12px] leading-5 text-muted-foreground">
+    <dd className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[12px] leading-5 text-muted-foreground">
       {children}
     </dd>
   );

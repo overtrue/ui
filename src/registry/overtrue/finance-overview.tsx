@@ -31,6 +31,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useCopyFeedback } from "./use-copy";
+import { NumberTicker } from "./number-ticker";
 import { KpiTile, KpiTileGroup } from "./kpi-tile";
 import { PairedBarChart, type PairedBarDatum } from "./paired-bar-chart";
 import { SegmentedControl } from "./segmented-control";
@@ -306,7 +308,16 @@ export function FinanceOverview({
         />
         <KpiTile
           label={period.expensesLabel}
-          value={money.exact.format(period.expenses)}
+          value={
+            <NumberTicker
+              value={period.expenses}
+              format="currency"
+              currency={currency}
+              locale={locale}
+              formatOptions={{ maximumFractionDigits: 0 }}
+              duration={360}
+            />
+          }
           icon={<IconReceipt stroke={2} />}
           tone="amber"
           change={expensesChange}
@@ -319,7 +330,17 @@ export function FinanceOverview({
         />
         <KpiTile
           label="Net cash position"
-          value={signed(net)}
+          value={
+            <NumberTicker
+              value={Math.abs(net)}
+              prefix={net > 0 ? "+" : net < 0 ? "−" : ""}
+              format="currency"
+              currency={currency}
+              locale={locale}
+              formatOptions={{ maximumFractionDigits: 0 }}
+              duration={360}
+            />
+          }
           icon={<IconScale stroke={2} />}
           tone="teal"
           delta={prevNet != null ? signed(net - prevNet, true) : undefined}
@@ -443,17 +464,13 @@ function ActivityTable({
   const [statuses, setStatuses] = React.useState<
     Record<string, FinanceTransactionStatus>
   >({});
-  const [copied, setCopied] = React.useState<string | null>(null);
+  const { copy, result } = useCopyFeedback();
 
   const act = (action: FinanceTransactionAction, t: FinanceTransaction) => {
     if (action === "mark-received")
       setStatuses((s) => ({ ...s, [t.id]: "received" }));
     if (action === "retry") setStatuses((s) => ({ ...s, [t.id]: "pending" }));
-    if (action === "copy") {
-      void navigator.clipboard?.writeText(t.reference ?? t.id).catch(() => {});
-      setCopied(t.id);
-      window.setTimeout(() => setCopied((c) => (c === t.id ? null : c)), 1600);
-    }
+    if (action === "copy") void copy(t.reference ?? t.id, t.id);
     onAction?.(action, { ...t, status: statuses[t.id] ?? t.status });
   };
 
@@ -514,6 +531,7 @@ function ActivityTable({
             const kind = KIND[t.kind] ?? KIND.client;
             const Icon = kind.icon;
             const meta = STATUS[status];
+            const feedback = result?.key === t.id ? (result.ok ? "Copied" : "Copy failed") : "";
             return (
               <tr
                 key={t.id}
@@ -540,8 +558,15 @@ function ActivityTable({
                         {t.description}
                       </span>
                       <span className="truncate text-[12px] text-muted-foreground">
-                        <span className="@xl/finance:hidden">{t.date} · </span>
-                        {t.reference ?? t.category}
+                        <span role="status" className={feedback === "Copy failed" ? "text-destructive" : undefined}>
+                          {feedback}
+                        </span>
+                        {!feedback && (
+                          <>
+                            <span className="@xl/finance:hidden">{t.date} · </span>
+                            {t.reference ?? t.category}
+                          </>
+                        )}
                       </span>
                     </span>
                   </span>
@@ -592,10 +617,10 @@ function ActivityTable({
                         {t.amount >= 0 ? "Download invoice" : "Download receipt"}
                       </MenuItem>
                       <MenuItem
-                        icon={copied === t.id ? IconCheck : IconCopy}
+                        icon={feedback === "Copied" ? IconCheck : IconCopy}
                         onSelect={() => act("copy", t)}
                       >
-                        {copied === t.id ? "Copied" : "Copy reference"}
+                        {feedback || "Copy reference"}
                       </MenuItem>
                       {status === "pending" || status === "failed" ? (
                         <DropdownMenuSeparator className="my-1" />

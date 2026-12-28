@@ -98,7 +98,7 @@ function KpiTile({
       data-slot="kpi-tile"
       data-interactive={interactive || undefined}
       className={cn(
-        "group/kpi relative flex min-w-0 flex-col rounded-2xl border bg-muted/40 p-1 text-card-foreground transition-colors duration-200 dark:bg-white/[0.02]",
+        "group/kpi @container/tile relative flex min-w-0 flex-col rounded-2xl border bg-muted/40 p-1 text-card-foreground transition-colors duration-200 dark:bg-white/[0.02]",
         interactive &&
           "has-[[data-slot=kpi-tile-hit]:hover]:bg-muted/70 has-[[data-slot=kpi-tile-hit]:focus-visible]:ring-2 has-[[data-slot=kpi-tile-hit]:focus-visible]:ring-ring dark:has-[[data-slot=kpi-tile-hit]:hover]:bg-white/[0.04]",
         className,
@@ -107,13 +107,13 @@ function KpiTile({
     >
       <div
         data-slot="kpi-tile-panel"
-        className="flex min-w-0 items-start gap-3 rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
+        className="flex min-w-0 items-start gap-3 rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] @max-[14rem]/tile:grid @max-[14rem]/tile:grid-cols-[auto_1fr] @max-[14rem]/tile:items-center @max-[14rem]/tile:gap-2 @max-[14rem]/tile:p-2.5"
       >
         {icon ? (
           <span
             data-slot="kpi-tile-icon"
             aria-hidden="true"
-            className="relative grid size-7 shrink-0 place-items-center rounded-[8px] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.4),inset_0_0_0_1px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.12)] [&_svg]:size-4 [&_svg]:drop-shadow-[0_1px_0_rgb(0_0_0/0.12)]"
+            className="relative grid size-7 shrink-0 place-items-center rounded-[8px] @max-[14rem]/tile:size-5 @max-[14rem]/tile:rounded-md @max-[14rem]/tile:[&_svg]:size-3 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.4),inset_0_0_0_1px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.12)] [&_svg]:size-4 [&_svg]:drop-shadow-[0_1px_0_rgb(0_0_0/0.12)]"
             style={{
               backgroundImage: `linear-gradient(180deg, ${from}, ${to})`,
             }}
@@ -121,16 +121,16 @@ function KpiTile({
             {icon}
           </span>
         ) : null}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 @max-[14rem]/tile:contents">
           <div
             data-slot="kpi-tile-label"
-            className="flex min-h-7 items-center truncate text-[13px] leading-5 text-muted-foreground"
+            className="flex min-h-7 items-center text-[13px] leading-5 text-muted-foreground [overflow-wrap:anywhere] @max-[14rem]/tile:col-end-3 @max-[14rem]/tile:min-h-8 @max-[14rem]/tile:text-xs @max-[14rem]/tile:leading-4"
           >
             {label}
           </div>
           <div
             data-slot="kpi-tile-value"
-            className="truncate text-2xl leading-7 font-medium tracking-tight tabular-nums"
+            className="text-2xl leading-7 font-medium tracking-tight tabular-nums [overflow-wrap:anywhere] @max-[14rem]/tile:col-span-full @max-[14rem]/tile:text-xl"
           >
             {value}
           </div>
@@ -139,7 +139,7 @@ function KpiTile({
       {showFooter ? (
         <div
           data-slot="kpi-tile-footer"
-          className="flex min-w-0 items-center gap-2 py-2.5 pr-3 pl-[17px] text-[12px] leading-4"
+          className="flex min-w-0 items-center gap-2 py-2.5 pr-3 pl-[17px] text-[12px] leading-4 @max-[14rem]/tile:flex-col @max-[14rem]/tile:items-start @max-[14rem]/tile:gap-0.5 @max-[14rem]/tile:px-2.5 @max-[14rem]/tile:py-2"
         >
           {hasChange || delta != null ? (
             <span
@@ -159,7 +159,7 @@ function KpiTile({
           {note != null ? (
             <span
               data-slot="kpi-tile-note"
-              className="min-w-0 truncate text-muted-foreground"
+              className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]"
             >
               {note}
             </span>
@@ -195,9 +195,9 @@ export interface KpiTileGroupProps extends React.ComponentProps<"div"> {
 
 /** Lays tiles out one, two, then four across as its own width grows. */
 const groupColumns = {
-  2: "@lg:grid-cols-2",
-  3: "@lg:grid-cols-2 @3xl:grid-cols-3",
-  4: "@lg:grid-cols-2 @4xl:grid-cols-4",
+  2: "@[21rem]:grid-cols-2",
+  3: "@[21rem]:grid-cols-2 @3xl:grid-cols-3",
+  4: "@[21rem]:grid-cols-2 @4xl:grid-cols-4",
 } as const;
 
 function KpiTileGroup({

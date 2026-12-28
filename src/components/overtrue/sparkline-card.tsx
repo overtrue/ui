@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { NumberTicker } from "@/registry/overtrue/number-ticker"
+import { SegmentedControl } from "@/registry/overtrue/segmented-control"
 
 export interface SparklinePoint {
   label: string
@@ -9,61 +10,73 @@ export interface SparklinePoint {
 
 export interface SparklineCardProps extends React.HTMLAttributes<HTMLDivElement> {
   title: string
-  value: string
-  trend?: string
-  ranges?: string[]
-  series?: SparklinePoint[]
-}
-
-function MiniBars({ series }: { series: SparklinePoint[] }) {
-  const max = Math.max(...series.map((s) => s.value), 1)
-  return (
-    <div className="flex h-16 items-end gap-1" aria-hidden>
-      {series.map((s) => (
-        <div
-          key={s.label}
-          className="flex-1 rounded-sm bg-primary/70"
-          style={{ height: `${(s.value / max) * 100}%` }}
-          title={s.label}
-        />
-      ))}
-    </div>
-  )
+  series: SparklinePoint[]
+  currency?: string
 }
 
 export function SparklineCard({
   title,
-  value,
-  trend,
-  ranges = ["Last 7 days", "Last 30 days", "Last 3 months"],
-  series = [],
-  className,
+  series,
+  currency,
   ...props
 }: SparklineCardProps) {
+  const [days, setDays] = React.useState("7")
+  const points = series.slice(-Number(days))
+  const total = points.reduce((sum, point) => sum + point.value, 0)
+  const max = Math.max(...series.map((point) => point.value), 1)
+  const format = new Intl.NumberFormat(
+    "en-US",
+    currency ? { style: "currency", currency, maximumFractionDigits: 0 } : {},
+  )
   return (
-    <Card className={className} {...props}>
-      <CardHeader className="space-y-2">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle className="text-sm font-normal text-muted-foreground">{title}</CardTitle>
-        </div>
-        <div className="h1">{value}</div>
-        {trend ? <div className="text-sm text-muted-foreground">{trend}</div> : null}
+    <Card {...props}>
+      <CardHeader className="flex flex-wrap items-baseline justify-between gap-2">
+        <CardTitle className="text-sm font-normal text-muted-foreground">
+          {title}
+        </CardTitle>
+        <NumberTicker
+          className="text-2xl font-medium tracking-tight"
+          value={total}
+          format={currency ? "currency" : "number"}
+          currency={currency}
+          formatOptions={{ maximumFractionDigits: 0 }}
+          duration={340}
+          locale="en-US"
+        />
       </CardHeader>
-      <CardContent className="space-y-3">
-        <Tabs defaultValue={ranges[0]}>
-          <TabsList className="h-8 w-full justify-start overflow-x-auto">
-            {ranges.map((r) => (
-              <TabsTrigger key={r} value={r} className="text-xs">
-                {r}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {ranges.map((r) => (
-            <TabsContent key={r} value={r}>
-              <MiniBars series={series} />
-            </TabsContent>
+      <CardContent className="space-y-4">
+        <SegmentedControl
+          aria-label={`${title} period`}
+          value={days}
+          onValueChange={setDays}
+          options={["3", "5", "7"].map((value) => ({
+            value,
+            label: value + " days",
+          }))}
+          size="sm"
+          fullWidth
+        />
+        <div
+          className="flex gap-1.5"
+          role="img"
+          aria-label={points
+            .map((point) => point.label + " " + format.format(point.value))
+            .join(", ")}
+        >
+          {points.map(({ label, value }) => (
+            <div
+              key={label}
+              className="flex h-20 min-w-0 flex-1 flex-col items-center justify-end gap-1 text-[10px] text-muted-foreground"
+              title={label + " " + format.format(value)}
+            >
+              <div
+                className="w-full max-w-10 rounded-sm bg-primary/70 transition-[opacity,translate] duration-200 ease-out starting:opacity-0 starting:translate-y-1 motion-reduce:transition-none"
+                style={{ height: `${(value / max) * 60}px` }}
+              />
+              {label}
+            </div>
           ))}
-        </Tabs>
+        </div>
       </CardContent>
     </Card>
   )

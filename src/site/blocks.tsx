@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Activity, useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   IconArrowLeft,
@@ -8,10 +8,10 @@ import {
   IconDeviceMobile,
   IconArrowDown,
   IconCode,
-  IconEye,
 } from "@tabler/icons-react";
 import cards from "../blocks/catalog.json";
 import { Command, CopyAction, CopyButton, HighlightedCode } from "./code";
+import { PreviewTabs } from "./preview-stage";
 import { FitPreview } from "./fit-preview";
 import { SearchField } from "@/registry/overtrue/search-field";
 
@@ -40,16 +40,20 @@ function CardPreview({
   mobile?: boolean;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [theme, setTheme] = useState(
+  // Keep the iframe URL stable so changing the palette preserves the demo.
+  const [initialTheme] = useState(() =>
     document.documentElement.classList.contains("dark") ? "dark" : "light",
   );
   const [height, setHeight] = useState(420);
-  useEffect(() => {
-    const observer = new MutationObserver(() =>
-      setTheme(
-        document.documentElement.classList.contains("dark") ? "dark" : "light",
-      ),
+  const syncTheme = () => {
+    frame.current?.contentDocument?.documentElement.classList.toggle(
+      "dark",
+      document.documentElement.classList.contains("dark"),
     );
+  };
+  useEffect(() => {
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class"],
@@ -60,7 +64,8 @@ function CardPreview({
         event.source === frame.current?.contentWindow &&
         event.data?.type === "overtrue-card-size" &&
         event.data.id === id &&
-        Number.isFinite(event.data.height)
+        Number.isFinite(event.data.height) &&
+        event.data.height > 0
       )
         setHeight(Math.max(100, event.data.height));
     };
@@ -72,9 +77,10 @@ function CardPreview({
   }, [id]);
   const preview = (
     <iframe
-      key={`${id}:${theme}`}
+      key={id}
+      onLoad={syncTheme}
       ref={frame}
-      src={`/card-preview.html?id=${encodeURIComponent(id)}&theme=${theme}`}
+      src={`/card-preview.html?id=${encodeURIComponent(id)}&theme=${initialTheme}`}
       title={`${title} preview`}
       loading="lazy"
       style={{ height }}
@@ -277,7 +283,7 @@ export function CardBlockPage() {
     setView("Source");
     document
       .getElementById("component-preview")
-      ?.scrollIntoView({ block: "start", behavior: "smooth" });
+      ?.scrollIntoView({ block: "start" });
   };
   return (
     <main className="cx card-block-page">
@@ -320,23 +326,7 @@ export function CardBlockPage() {
           aria-label={`${card.title} ${view === "Preview" ? "preview" : "source"}`}
         >
           <div className="cx-window-bar">
-            <div className="cx-segmented" role="group" aria-label="Block view">
-              {["Preview", "Source"].map((value) => (
-                <button
-                  type="button"
-                  key={value}
-                  aria-pressed={view === value}
-                  onClick={() => setView(value)}
-                >
-                  {value === "Source" ? (
-                    <IconCode size={14} aria-hidden="true" />
-                  ) : (
-                    <IconEye size={14} aria-hidden="true" />
-                  )}
-                  {value}
-                </button>
-              ))}
-            </div>
+            <PreviewTabs label="Block view" value={view} onValueChange={setView} />
             <div className="cx-window-actions">
               {view === "Preview" && (
                 <div
@@ -367,14 +357,15 @@ export function CardBlockPage() {
               </a>
             </div>
           </div>
-          {view === "Preview" ? (
+          <Activity mode={view === "Preview" ? "visible" : "hidden"}>
             <CardPreview
               id={card.id}
               title={card.title}
               expanded
               mobile={mobile}
             />
-          ) : (
+          </Activity>
+          {view === "Source" && (
             <div className="cx-source source-view dark">
               <div className="cx-source-bar">
                 <span className="cx-source-note" title={`${card.id}.tsx`}>

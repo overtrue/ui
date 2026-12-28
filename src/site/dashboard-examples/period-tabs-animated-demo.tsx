@@ -6,30 +6,25 @@
 
 import * as React from "react";
 
+import { NumberTicker } from "@/registry/overtrue/number-ticker";
 import { PeriodTabs } from "@/registry/overtrue/period-tabs";
 
-const traffic: Record<string, [string, string][]> = {
-  week: [
-    ["Visitors", "4,280"],
-    ["Sign-ups", "312"],
-    ["Conversion", "7.3%"],
-  ],
-  month: [
-    ["Visitors", "18,940"],
-    ["Sign-ups", "1,206"],
-    ["Conversion", "6.4%"],
-  ],
-  year: [
-    ["Visitors", "214,500"],
-    ["Sign-ups", "13,870"],
-    ["Conversion", "6.5%"],
-  ],
+const traffic: Record<string, { visitors: number; signups: number }> = {
+  week: { visitors: 4280, signups: 312 },
+  month: { visitors: 18940, signups: 1206 },
+  year: { visitors: 214500, signups: 13870 },
 };
 
 export default function PeriodTabsAnimatedDemo() {
   const [period, setPeriod] = React.useState("month");
+  const { visitors, signups } = traffic[period];
+  const metrics = [
+    { label: "Visitors", value: visitors },
+    { label: "Sign-ups", value: signups },
+    { label: "Conversion", value: signups / visitors, percent: true },
+  ];
   return (
-    <div className="w-full max-w-md rounded-2xl border border-border/70 bg-card p-5 text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.10)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.5)]">
+    <div className="@container w-full max-w-md rounded-2xl border border-border/70 bg-card p-5 text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.10)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.5)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold tracking-tight">Studio traffic</p>
         <PeriodTabs
@@ -39,19 +34,26 @@ export default function PeriodTabsAnimatedDemo() {
           onValueChange={setPeriod}
         />
       </div>
-      <dl className="mt-4 grid grid-cols-3 divide-x divide-border/60 rounded-xl bg-muted/40 ring-1 ring-border/60 ring-inset">
-        {(traffic[period] ?? traffic.month).map(([label, value]) => (
-          <div key={label} className="min-w-0 px-3 py-2.5">
-            <dt className="truncate text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-0.5 truncate text-lg font-semibold tracking-[-0.02em] tabular-nums">
-              {value}
+      <dl className="mt-4 grid divide-y divide-border/60 rounded-xl bg-muted/40 ring-1 ring-border/60 ring-inset @xs:grid-cols-3 @xs:divide-x @xs:divide-y-0">
+        {metrics.map(({ label, value, percent }) => (
+          <div
+            key={label}
+            className="flex min-w-0 items-center justify-between px-3 py-2 @xs:block"
+          >
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="text-lg font-semibold tracking-tight tabular-nums">
+              <NumberTicker
+                value={value}
+                format={percent ? "percent" : "number"}
+                formatOptions={
+                  percent ? { maximumFractionDigits: 1 } : undefined
+                }
+                duration={360}
+              />
             </dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-[13px] text-muted-foreground">
-        Report window: {period}
-      </p>
     </div>
   );
 }

@@ -14,7 +14,7 @@ export function SidebarNav({ sections, open = true, folded = false, className }:
   return (
     <aside
       className={cn(
-        "sticky h-[calc(100svh-3.5rem)] shrink-0 overflow-y-auto border-r border-border bg-sidebar px-2 py-3",
+        "sticky h-[calc(100svh-3.5rem)] max-w-full shrink-0 overflow-y-auto border-r border-border bg-sidebar px-2 py-3",
         folded ? "w-14" : "w-60",
         className,
       )}

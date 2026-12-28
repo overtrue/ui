@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useCopyFeedback } from "./use-copy";
 import {
   IconAlertCircle,
   IconAlertTriangle,
@@ -127,6 +128,7 @@ export interface FeatureFlagsLabels {
   environments: string;
   copyKey: string;
   copied: string;
+  copyFailed?: string;
   archive: string;
   restore: string;
   name: string;
@@ -243,6 +245,7 @@ const defaultLabels: FeatureFlagsLabels = {
   environments: "Environments",
   copyKey: "Copy key",
   copied: "Copied",
+  copyFailed: "Copy failed",
   archive: "Archive flag",
   restore: "Restore",
   name: "Name",
@@ -723,13 +726,10 @@ export function FeatureFlags({
     value: number;
   } | null>(null);
   const [creating, setCreating] = React.useState(false);
-  const [copied, setCopied] = React.useState<string | null>(null);
+  const { copy, result } = useCopyFeedback();
   const [announcement, setAnnouncement] = React.useState("");
   const [tick, setTick] = React.useState(() => Date.now());
   const commitTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
-  const copyTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
   const opCounter = React.useRef(0);
@@ -742,7 +742,6 @@ export function FeatureFlags({
   React.useEffect(
     () => () => {
       clearTimeout(commitTimer.current);
-      clearTimeout(copyTimer.current);
     },
     [],
   );
@@ -1422,19 +1421,12 @@ export function FeatureFlags({
                       environment={env}
                       environments={environments}
                       labels={labels}
-                      copied={copied === flag.id}
+                      copied={result?.key === flag.id ? result.ok : undefined}
                       time={time}
                       fullTime={fullTime}
                       envLabel={envLabel}
                       onEnvironment={setEnvironment}
-                      onCopy={() => {
-                        void navigator.clipboard?.writeText(flag.key).then(() => {
-                          setCopied(flag.id);
-                          setAnnouncement(labels.copied);
-                          clearTimeout(copyTimer.current);
-                          copyTimer.current = setTimeout(() => setCopied(null), 1600);
-                        });
-                      }}
+                      onCopy={() => void copy(flag.key, flag.id)}
                       onStatus={(status) => void run(flag.id, { status })}
                     />
                   )}
@@ -1548,7 +1540,7 @@ function FlagDetails({
   environment: FeatureFlagEnvironment;
   environments: FeatureFlagEnvironment[];
   labels: FeatureFlagsLabels;
-  copied: boolean;
+  copied?: boolean;
   time: (value: Date | string | number) => string;
   fullTime: (value: Date | string | number) => string;
   envLabel: (id?: string) => string | undefined;
@@ -1738,13 +1730,18 @@ function FlagDetails({
           </ul>
         )}
         <div className="ms-auto flex items-center gap-1">
-          <button type="button" onClick={onCopy} className={ghostButton}>
+          <button type="button" onClick={onCopy} aria-live="polite" className={ghostButton}>
             {copied ? (
               <IconCheck aria-hidden="true" className="text-emerald-700 dark:text-emerald-400" />
             ) : (
               <IconCopy aria-hidden="true" />
             )}
-            {copied ? labels.copied : labels.copyKey}
+            <span className="inline-grid">
+              <span className="invisible col-start-1 row-start-1" aria-hidden="true">{labels.copyKey}</span>
+              <span className="col-start-1 row-start-1">
+                {copied === undefined ? labels.copyKey : copied ? labels.copied : labels.copyFailed}
+              </span>
+            </span>
           </button>
           {flag.status === "archived" ? (
             <button type="button" onClick={() => onStatus("active")} className={ghostButton}>

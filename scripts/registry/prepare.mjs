@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { catalog, catalogPath } from "../../src/site/catalog.ts";
+import { registryDependencies } from "../../src/site/usage.ts";
 import { DEFAULT_STUDIO, themeVariables } from "../../src/site/theme-tokens.ts";
 import { prepareCardRegistry } from "../blocks/registry.mjs";
 import { publishHostedAssets } from "./publish-assets.mjs";
@@ -56,15 +57,7 @@ const items = catalog.map((item) => {
       ...(content.includes("@radix-ui/react-tabs") ? ["@radix-ui/react-tabs"] : []),
       ...(content.includes("@radix-ui/react-popover") ? ["@radix-ui/react-popover"] : []),
     ],
-    registryDependencies: [
-      ...new Set([
-        ...item.dependencies,
-        ...Array.from(
-          content.matchAll(/from\s+["']@\/components\/ui\/([^"']+)["']/g),
-          (match) => match[1],
-        ),
-      ]),
-    ],
+    registryDependencies: registryDependencies(item, content),
     files: names.map((name) => ({
       path: `src/registry/overtrue/${name}.tsx`,
       type: "registry:component",

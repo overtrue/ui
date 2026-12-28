@@ -110,7 +110,7 @@ export default function Demo() {
 
   return (
     <div className="@container overflow-hidden rounded-2xl border border-border/70 bg-card text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.10)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.5)]">
-      <div className="grid @xl:grid-cols-[minmax(0,1fr)_224px]">
+      <div className="grid grid-cols-1 @xl:grid-cols-[minmax(0,1fr)_224px]">
         <div className="min-w-0">
           <div className="px-4 pt-3.5 pb-2">
             <p className="text-sm leading-6 font-semibold tracking-tight">Support lead</p>
@@ -119,6 +119,7 @@ export default function Demo() {
           <div className="px-1.5 pb-1.5">
             <TreeView
               aria-label="Support lead permissions"
+              className="[&_[data-disabled]_[data-slot=tree-view-row]]:h-auto [&_[data-disabled]_[data-slot=tree-view-row]]:min-h-7 [&_[data-disabled]_[data-slot=tree-view-label]]:whitespace-normal"
               nodes={nodes}
               checkable
               selectionMode="none"

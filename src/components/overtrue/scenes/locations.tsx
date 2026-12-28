@@ -1,3 +1,4 @@
+import { useCopyText } from "@/registry/overtrue/use-copy";
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
 import {
@@ -5,6 +6,7 @@ import {
   IconBuilding,
   IconCar,
   IconClock,
+  IconAlertCircle,
   IconCopy,
   IconCheck,
   IconMapPin,
@@ -332,8 +334,9 @@ const visits = [
 
 export function StudioDirections() {
   const [style, setStyle] = useState("Street");
-  const [copied, setCopied] = useState(false);
   const address = "Acme Studio, Torstraße 109, 10119 Berlin";
+  const { copy, ok: copied } = useCopyText(address);
+  const copyLabel = copied === undefined ? "Copy address" : copied ? "Address copied" : "Copy failed";
   return (
     <Scene
       id="map-fullsize"
@@ -393,14 +396,12 @@ export function StudioDirections() {
               <button
                 type="button"
                 className="cl-icon-button"
-                aria-label={copied ? "Address copied" : "Copy address"}
-                onClick={() => {
-                  void navigator.clipboard?.writeText(address).catch(() => {});
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1600);
-                }}
+                aria-label={copyLabel}
+                title={copyLabel}
+                aria-live="polite"
+                onClick={copy}
               >
-                {copied ? <IconCheck size={15} /> : <IconCopy size={15} />}
+                {copied ? <IconCheck size={15} /> : copied === false ? <IconAlertCircle size={15} /> : <IconCopy size={15} />}
               </button>
             </div>
           </div>

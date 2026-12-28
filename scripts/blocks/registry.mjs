@@ -183,6 +183,11 @@ export function prepareCardRegistry(origin) {
           /keyframes$/.test(rule.parent.name)
         )
           return;
+        // Nested selectors already inherit the outer block scope, including
+        // through @media. A second prefix would require a block inside a block.
+        for (let parent = rule.parent; parent; parent = parent.parent) {
+          if (parent.type === "rule") return;
+        }
         rule.selectors = rule.selectors.map((selector) => {
           if (selector === ":root") return ".overtrue-block";
           if (selector === ".dark") return ".dark .overtrue-block";

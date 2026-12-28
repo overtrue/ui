@@ -183,7 +183,7 @@
   background: rgb(255 255 255 / 0.1);
   box-shadow: none;
 }
-.cx .cx-segmented .filter-count {
+.cx .cx-filter .filter-count {
   min-width: 0;
   padding: 0;
   background: none;
@@ -192,7 +192,7 @@
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
-.cx .cx-segmented > [aria-pressed="true"] .filter-count {
+.cx .cx-filter > [aria-pressed="true"] .filter-count {
   color: var(--muted-foreground);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -207,91 +207,42 @@
 /* Index header ------------------------------------------------------------ */
 .cx .cx-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 32px 64px;
-  padding-bottom: 56px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  align-items: start;
+  gap: 16px 40px;
+  padding-bottom: 36px;
 }
 .cx .cx-intro h1 {
   margin: 0;
   color: var(--foreground);
-  font-size: clamp(40px, 5vw, 60px);
-  font-stretch: 100%;
+  font-size: clamp(40px, 5.6vw, 76px);
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.055em;
   line-height: 1.02;
 }
-.cx .cx-intro .cx-text-link {
-  margin-top: 24px;
+.cx .cx-intro .cx-lede {
+  margin: 0;
+  max-width: 52ch;
 }
-.cx .cx-ledger,
 .cx .cx-shortcuts {
   display: flex;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--cx-line);
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: var(--cx-shadow);
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 8px;
 }
-.cx .cx-ledger > div,
-.cx .cx-shortcuts > a {
-  display: flex;
-  min-width: 132px;
-  flex-direction: column-reverse;
-  gap: 4px;
-  padding: 16px 20px;
-}
-.cx .cx-ledger > div + div,
-.cx .cx-shortcuts > a + a {
-  border-left: 1px solid var(--cx-line-soft);
-}
-.cx .cx-ledger dt,
-.cx .cx-shortcuts span {
-  color: var(--muted-foreground);
+.cx .cx-shortcuts .cx-text-link {
+  min-height: 36px;
   font-size: 13px;
 }
-.cx .cx-ledger dd,
-.cx .cx-shortcuts strong {
-  margin: 0;
-  color: var(--foreground);
-  font-size: 26px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
+.cx :is(.cx-filter, .cx-views) > button {
+  height: 30px;
 }
-.cx .cx-shortcuts > a {
-  min-width: 180px;
-  flex-direction: column;
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 160ms var(--cx-ease);
-}
-.cx .cx-shortcuts > a:hover {
-  background: var(--cx-well);
-}
-.cx .cx-shortcuts > a:focus-visible {
+.cx .cx-filter > button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-.cx .cx-shortcuts span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.cx .cx-shortcuts span svg {
-  transition: transform 180ms var(--cx-ease);
-}
-.cx .cx-shortcuts a:hover span {
-  color: var(--foreground);
-}
-.cx .cx-shortcuts a:hover span svg {
-  transform: translateY(2px);
-}
 
-/* Section heading (composed blocks, card patterns) */
+/* Card patterns */
 .cx .cx-section-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
@@ -373,7 +324,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 32px;
-  margin: 20px 0 16px;
+  margin: 12px 0;
 }
 .cx .cx-results p {
   margin: 0;
@@ -462,12 +413,7 @@
   overflow: hidden;
   border: 0;
   border-radius: 14px;
-  background-color: var(--cx-well);
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 14px 14px;
+  background: var(--cx-well);
   box-shadow: inset 0 0 0 1px var(--cx-line-soft);
   transition: none;
 }
@@ -985,12 +931,7 @@
   padding: clamp(24px, 4vw, 48px);
   border: 0;
   border-radius: 0;
-  background-color: var(--cx-well);
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
+  background: var(--cx-well);
   box-shadow: none;
 }
 .cx .cx-stage.detail-preview > * {
@@ -1292,12 +1233,7 @@
   padding: clamp(16px, 3vw, 40px);
   border: 0;
   border-radius: 0;
-  background-color: var(--cx-well);
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
+  background: var(--cx-well);
   box-shadow: none;
 }
 .cx.card-block-page .card-live-preview.is-expanded iframe {
@@ -1433,10 +1369,10 @@
     display: none;
   }
 }
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   .cx .cx-intro {
     grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 40px;
+    padding-bottom: 16px;
   }
   .cx .cx-section-head {
     grid-template-columns: minmax(0, 1fr);
@@ -1446,10 +1382,10 @@
 @media (max-width: 767px) {
   .cx {
     --cx-header: 60px;
-    padding: 40px 0 72px;
+    padding: 24px 0 72px;
   }
   .cx.catalog-page {
-    padding-top: 40px;
+    padding-top: 32px;
   }
   .cx .cx-toolbar,
   .cx .card-collection .card-filters {
@@ -1490,19 +1426,18 @@
     flex: 1 1 100%;
     margin: 0;
   }
-  .cx .cx-ledger,
-  .cx .cx-shortcuts {
-    width: 100%;
+  .cx .cx-head {
+    padding-bottom: 18px;
   }
-  .cx .cx-ledger > div,
-  .cx .cx-shortcuts > a {
-    flex: 1;
-    min-width: 0;
-    padding: 14px 16px;
+  .cx .cx-head .cx-lede {
+    margin-top: 10px;
+    font-size: 15px;
   }
-  .cx .cx-ledger dd,
-  .cx .cx-shortcuts strong {
-    font-size: 22px;
+  .cx .cx-actions {
+    margin-top: 16px;
+  }
+  .cx :is(.cx-filter, .cx-views, .cx-segmented) > button {
+    min-height: 36px;
   }
   .cx .cx-meta {
     flex-basis: 100%;
@@ -1517,10 +1452,10 @@
   .cx .cx-window {
     border-radius: 16px;
   }
-  .cx .cx-window-bar > .cx-segmented {
+  .cx .cx-window-bar > .cx-views {
     flex: 1 1 auto;
   }
-  .cx .cx-window-bar > .cx-segmented > * {
+  .cx .cx-window-bar > .cx-views > button {
     flex: 1;
     justify-content: center;
   }
@@ -1531,7 +1466,7 @@
   }
   .cx .cx-stage.detail-preview {
     min-height: 260px;
-    padding: 20px 16px;
+    padding: 16px clamp(8px, 3vw, 16px);
   }
   .cx .cx-source pre {
     padding: 14px;
