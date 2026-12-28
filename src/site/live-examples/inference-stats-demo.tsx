@@ -21,7 +21,7 @@ function ModelMark() {
   );
 }
 
-// 26.9k input + 22.1k cached + 9.2k output = 58.2k tokens for the run.
+// 26.9k input + 22.1k cached + 9.2k output = 58.2k tokens for the final call.
 export default function InferenceStatsDemo() {
   return (
     <InferenceStats
@@ -32,7 +32,7 @@ export default function InferenceStatsDemo() {
       stats={[
         { label: "First token", value: "420 ms" },
         { label: "Speed", value: "86 tok/s" },
-        { label: "Output", value: "3,412" },
+        { label: "Output", value: "9,188" },
         { label: "Cost", value: "$0.16" },
       ]}
       usage={[

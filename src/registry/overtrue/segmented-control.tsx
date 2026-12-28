@@ -84,6 +84,15 @@ function SegmentedControl({
     if (!list) return;
     const measure = () => {
       const node = itemRefs.current.get(value);
+      // A focused option can be partly visible. Keep its ring in the track
+      // without scrolling the page on mount or when the host resizes.
+      if (node && list.scrollWidth > list.clientWidth) {
+        const left = node.offsetLeft - list.scrollLeft;
+        const right = left + node.offsetWidth;
+        if (left < 2) list.scrollLeft += left - 2;
+        else if (right > list.clientWidth - 2)
+          list.scrollLeft += right - list.clientWidth + 2;
+      }
       setIndicator(
         node ? { left: node.offsetLeft, width: node.offsetWidth } : null,
       );
@@ -150,7 +159,7 @@ function SegmentedControl({
       }}
       className={cn(
         "relative isolate max-w-full items-center bg-muted",
-        fullWidth ? "flex w-full" : "inline-flex w-fit",
+        fullWidth ? "flex w-full" : "inline-flex w-fit overflow-x-auto [scrollbar-width:thin]",
         track[size],
         disabled && "opacity-60",
         className,
@@ -201,7 +210,7 @@ function SegmentedControl({
               "disabled:cursor-not-allowed disabled:opacity-50",
               "[&_svg]:shrink-0",
               item[size],
-              fullWidth && "flex-1",
+              fullWidth ? "flex-1" : "shrink-0",
               checked
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground",

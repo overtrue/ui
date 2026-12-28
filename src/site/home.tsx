@@ -7,12 +7,10 @@ import {
   IconBrandReact,
   IconBrandTailwind,
   IconCheck,
-  IconCopy,
   IconCurrencyDollar,
   IconLayoutGrid,
   IconPalette,
   IconReceipt,
-  IconSparkles,
   IconTerminal2,
 } from "@tabler/icons-react";
 import { blockCount, cardCount, componentCount } from "./catalog";
@@ -22,6 +20,7 @@ import {
   InstallSection,
   ThemeSection,
 } from "./home-lower";
+import { useCopy } from "./code";
 import { useStudio } from "./theme-studio";
 import { ACCENT_PRESETS, onColor, themeVariables } from "./theme-tokens";
 import pages from "@/data/workspace/pages.json";
@@ -29,7 +28,8 @@ import { AgentRun, sampleAgentRun } from "@/registry/overtrue/agent-run";
 import { KpiTile, KpiTileGroup } from "@/registry/overtrue/kpi-tile";
 import { CategoryTicks } from "@/registry/overtrue/category-ticks";
 import { PairedBarChart } from "@/registry/overtrue/paired-bar-chart";
-import { RunSteps } from "@/registry/overtrue/run-steps";
+import { NumberTicker } from "@/registry/overtrue/number-ticker";
+import { RunApproval, RunSteps } from "@/registry/overtrue/run-steps";
 import { InferenceStats } from "@/registry/overtrue/inference-stats";
 import { SegmentedControl } from "@/registry/overtrue/segmented-control";
 import { StatRow } from "@/registry/overtrue/stat-row";
@@ -52,23 +52,20 @@ import { HelpCenter, sampleHelpCenter } from "@/registry/overtrue/help-center";
 const installCommand = `npx shadcn@latest add ${window.location.origin}/r/agent-run.json`;
 
 function CopyCommand({ command }: { command: string }) {
-  const [copied, setCopied] = useState(false);
+  const { copy, status, Icon } = useCopy(command);
   return (
     <button
       type="button"
       className="hx-command"
-      onClick={() => {
-        void navigator.clipboard?.writeText(command);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1600);
-      }}
-      aria-label={copied ? "Command copied" : `Copy ${command}`}
+      onClick={copy}
+      aria-label={status || `Copy ${command}`}
     >
       <IconTerminal2 size={15} stroke={1.75} aria-hidden="true" />
       <code>{command}</code>
       <span className="hx-command-copy" aria-hidden="true">
-        {copied ? <IconCheck size={14} stroke={2} /> : <IconCopy size={14} stroke={1.75} />}
+        <Icon size={15} stroke={1.75} />
       </span>
+      <span className="hx-command-status" role="status">{status}</span>
     </button>
   );
 }
@@ -78,30 +75,33 @@ function Hero() {
   return (
     <section className="hx-hero" aria-labelledby="home-title">
       <div className="hx-hero-copy">
-        <Link className="hx-announcement" to="/components/agent-timeline">
-          <span className="hx-announcement-tag">New</span>
-          Agent timeline, context window and nine finance blocks
-          <IconArrowRight size={13} aria-hidden="true" />
-        </Link>
-        <h1 id="home-title">
-          The quiet craft of
-          <br />
-          <span>serious interfaces.</span>
-        </h1>
-        <p>
-          {componentCount} components and {blockCount} blocks for dashboards,
-          consoles and AI products. Copy the source into your app and keep every
-          detail.
-        </p>
-        <div className="hx-actions">
-          <Link className="hx-button is-primary" to="/components">
-            Browse components <IconArrowRight size={16} aria-hidden="true" />
+        <div>
+          <Link className="hx-announcement" to="/components/agent-timeline">
+            <span className="hx-announcement-tag">New</span>
+            Explore the agent timeline
+            <IconArrowRight size={13} aria-hidden="true" />
           </Link>
-          <a className="hx-button" href="/workspace/">
-            Open workspace <IconArrowUpRight size={15} aria-hidden="true" />
-          </a>
+          <h1 id="home-title">
+            The quiet craft of
+            <br />
+            <span>serious interfaces.</span>
+          </h1>
         </div>
-        <CopyCommand command={installCommand} />
+        <div className="hx-hero-intro">
+          <p>
+            {componentCount} React components and {blockCount} blocks for dashboards,
+            consoles and AI apps. Install with shadcn and edit the source in your project.
+          </p>
+          <div className="hx-actions">
+            <Link className="hx-button is-primary" to="/components">
+              Browse components <IconArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <a className="hx-button" href="/workspace/">
+              Open workspace <IconArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+          <CopyCommand command={installCommand} />
+        </div>
       </div>
       <div className="hx-stage-wrap">
         <div className="hx-stage-glow" aria-hidden="true" />
@@ -122,8 +122,7 @@ function Hero() {
           </div>
         </div>
         <p className="hx-stage-caption">
-          <span className="live-dot" /> A real block, not a screenshot. Replay
-          the run, hover a step, approve the fix.
+          Replay the run, select a step to pause, then review the proposed fix.
           <Link to="/blocks/agent-run">
             View source <IconArrowUpRight size={13} aria-hidden="true" />
           </Link>
@@ -138,10 +137,10 @@ function Proof() {
     <section className="hx-proof" aria-label="What is included">
       <StatRow
         items={[
-          { label: "Components", value: componentCount, hint: "Metrics, charts, AI, forms" },
-          { label: "Composed blocks", value: blockCount, hint: "Finance, ops, AI, settings" },
-          { label: "Workspace pages", value: pages.length, hint: "One coherent product" },
-          { label: "Card patterns", value: cardCount, hint: "Extracted from real pages" },
+          { label: "Components", value: componentCount, hint: "Charts, AI, forms" },
+          { label: "Composed blocks", value: blockCount, hint: "Finance, ops, AI" },
+          { label: "Workspace pages", value: pages.length, hint: "Acme Studio" },
+          { label: "Card patterns", value: cardCount, hint: "From real pages" },
         ]}
       />
       <div className="hx-stack" aria-label="Built with">
@@ -233,6 +232,8 @@ function AccentPicker() {
 
 function Bento() {
   const [range, setRange] = useState("30d");
+  const [latency, speed, cost] =
+    range === "7d" ? [390, 91, 4.1] : range === "30d" ? [420, 86, 16.4] : [455, 82, 47.9];
   return (
     <section className="hx-band" aria-labelledby="bento-title">
       <div className="hx-heading">
@@ -310,22 +311,13 @@ function Bento() {
           href="/components/run-steps"
         >
           <RunSteps
-            summary="The spike started after v2.41 changed the pool size."
+            summary="Restore the connection limit from 12 to 40?"
             steps={[
               { id: "a", title: "Read deploy history", status: "done", meta: "2.6s" },
-              { id: "b", title: "Search Sentry", status: "error", meta: "Timed out" },
-              { id: "c", title: "Query p95 by region", status: "done", meta: "24 rows" },
+              { id: "b", title: "Query PostgreSQL", status: "error", meta: "Timed out" },
+              { id: "c", title: "Retry p95 by region", status: "done", meta: "24 rows" },
             ]}
-            actions={
-              <>
-                <button type="button" className="hx-mini-button">
-                  Deny
-                </button>
-                <button type="button" className="hx-mini-button is-primary">
-                  <IconCheck size={14} stroke={2} /> Approve
-                </button>
-              </>
-            }
+            actions={<RunApproval />}
           />
         </Tile>
         <Tile
@@ -346,25 +338,12 @@ function Bento() {
             />
             <StatRow
               size="sm"
-              items={
-                range === "7d"
-                  ? [
-                      { label: "First token", value: "390", unit: "ms" },
-                      { label: "Speed", value: "91", unit: "tok/s" },
-                      { label: "Cost", value: "$4.10" },
-                    ]
-                  : range === "30d"
-                    ? [
-                        { label: "First token", value: "420", unit: "ms" },
-                        { label: "Speed", value: "86", unit: "tok/s" },
-                        { label: "Cost", value: "$16.40" },
-                      ]
-                    : [
-                        { label: "First token", value: "455", unit: "ms" },
-                        { label: "Speed", value: "82", unit: "tok/s" },
-                        { label: "Cost", value: "$47.90" },
-                      ]
-              }
+              aria-live="polite"
+              items={[
+                { label: "First token", value: <NumberTicker value={latency} duration={360} />, unit: "ms" },
+                { label: "Speed", value: <NumberTicker value={speed} duration={360} />, unit: "tok/s" },
+                { label: "Cost", value: <NumberTicker value={cost} duration={360} format="currency" /> },
+              ]}
             />
           </div>
         </Tile>
@@ -378,22 +357,15 @@ function Bento() {
         </Tile>
         <Tile
           title="Inference stats"
-          description="Latency, throughput and cost, with tokens split by kind."
+          description="First-token latency, average speed and token usage across agents."
           href="/components/inference-stats"
         >
           <InferenceStats
-            icon={<IconSparkles className="text-[#d97757]" />}
-            model="Claude Opus 5.5"
-            caption="Final answer"
-            stats={[
-              { label: "First token", value: "420 ms" },
-              { label: "Speed", value: "86 tok/s" },
-            ]}
-            usage={[
-              { id: "input", label: "Input", value: 26_900, color: "var(--color-chart-1)" },
-              { id: "cached", label: "Cached", value: 22_100, color: "var(--color-chart-4)" },
-              { id: "output", label: "Output", value: 9_200, color: "color-mix(in oklab, var(--color-muted-foreground) 60%, transparent)" },
-            ]}
+            icon={sampleAgentRun.model.icon}
+            model={sampleAgentRun.model.name}
+            caption={sampleAgentRun.model.caption}
+            stats={sampleAgentRun.model.stats.slice(0, 2)}
+            usage={sampleAgentRun.model.usage}
           />
         </Tile>
       </div>

@@ -53,6 +53,25 @@ try {
         ),
         `${width}px ${theme}: no page overflow`,
       );
+      const stage = page.locator(".hx-stage-body");
+      assert.ok(
+        await stage.evaluate((node) => node.scrollHeight <= node.clientHeight + 1),
+        `${width}px ${theme}: the live run and its actions are not cropped`,
+      );
+      assert.ok(
+        await stage.locator('[data-slot="context-window-footer"]').evaluate((footer) => {
+          const label = footer.querySelector("span").getBoundingClientRect();
+          const action = footer.querySelector("button").getBoundingClientRect();
+          return label.right <= action.left || label.bottom <= action.top;
+        }),
+        `${width}px ${theme}: the compaction threshold and action do not overlap`,
+      );
+      assert.ok(
+        await page
+          .locator('.hx-showcase-bar [role="radio"] span, .hx-command code')
+          .evaluateAll((nodes) => nodes.every((node) => node.scrollWidth <= node.clientWidth + 1)),
+        `${width}px ${theme}: block options and install command are legible`,
+      );
       // Every section shares the header's content edges.
       const edges = await page.evaluate(() => {
         const inner = document
@@ -123,8 +142,46 @@ try {
   assert.notEqual(await primary(), before, "accent changes the theme");
   await page.locator(".hx-accents").getByRole("button", { name: "Ultramarine accent" }).click();
 
+  // A touch swipe scrolls the timeline without seeking to the contact point.
+  await page.setViewportSize({ width: 320, height: 1000 });
+  const run = page.locator(".hx-stage");
+  const playhead = run.getByRole("slider", { name: "Playhead" });
+  const timeline = run.locator('[data-slot="agent-timeline-scroll"]');
+  await timeline.scrollIntoViewIfNeeded();
+  const box = await timeline.boundingBox();
+  const initialTime = await playhead.getAttribute("aria-valuenow");
+  const session = await page.context().newCDPSession(page);
+  const touch = (type, offset) =>
+    session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: offset == null ? [] : [{ x: box.x + box.width - offset, y: box.y + 6 }],
+    });
+  await touch("touchStart", 25);
+  await touch("touchMove", 65);
+  await touch("touchMove", 115);
+  await touch("touchEnd");
+  await session.detach();
+  await nextFrame(page);
+  assert.ok(await timeline.evaluate((node) => node.scrollLeft > 0), "timeline pans");
+  assert.equal(await playhead.getAttribute("aria-valuenow"), initialTime, "panning does not seek");
+
   // The block showcase switches live blocks.
   const showcase = page.locator(".hx-showcase");
+  const blockPicker = showcase.getByRole("radiogroup", { name: "Choose a block" });
+  for (const [key, label] of [["End", "Help center"], ["Home", "Finance"]]) {
+    await blockPicker.getByRole("radio", { checked: true }).press(key);
+    const selected = blockPicker.getByRole("radio", { checked: true });
+    assert.equal(await selected.textContent(), label);
+    assert.ok(
+      await selected.evaluate((node) => {
+        const track = node.parentElement.getBoundingClientRect();
+        const item = node.getBoundingClientRect();
+        return item.left >= track.left && item.right <= track.right;
+      }),
+      `${key} brings the entire option into view`,
+    );
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await showcase.getByRole("radio", { name: "Budgets" }).click();
   await showcase.locator('[data-slot="budget-tracker"]').waitFor();
   await showcase.getByRole("radio", { name: "Finance" }).click();
@@ -158,6 +215,50 @@ try {
     (await page.locator(".hx-command code").textContent()) ?? "",
     /^npx shadcn@latest add https?:\/\/.+\/r\/agent-run\.json$/,
   );
+
+  const speed = run.getByRole("radiogroup", { name: "Playback speed" });
+  await speed.getByRole("radio", { checked: true }).press("ArrowRight");
+  assert.equal(await speed.getByRole("radio", { checked: true }).textContent(), "2×");
+  await run.getByRole("button", { name: "Replay" }).click();
+  await run.getByRole("button", { name: /Read diff #4821/ }).press("Enter");
+  await run.getByRole("button", { name: "Play", exact: true }).waitFor();
+  assert.equal(await playhead.getAttribute("aria-valuenow"), "7.4");
+  await playhead.press("ArrowLeft");
+  assert.equal(await playhead.getAttribute("aria-valuenow"), "6.4");
+
+  const outputCount = await run
+    .locator('[data-slot="inference-stats-stat"]')
+    .filter({ hasText: "Output" })
+    .locator("dd")
+    .innerText();
+  const outputKey = run.locator('[data-slot="inference-stats-legend"] li').filter({ hasText: "Output" });
+  await outputKey.focus();
+  assert.ok((await outputKey.innerText()).includes(`${outputCount} tokens`), "output matches the breakdown");
+
+  const tile = page.locator('.hx-tile [data-slot="run-steps"]');
+  for (const [action, result] of [["Deny", "Fix denied"], ["Approve", "Fix approved"]]) {
+    await tile.getByRole("button", { name: action }).press("Enter");
+    assert.equal(await tile.getByRole("status").innerText(), result);
+    const undo = tile.getByRole("button", { name: "Undo" });
+    assert.ok(await undo.evaluate((button) => button === document.activeElement));
+    await undo.press("Enter");
+  }
+
+  // A denied clipboard must never confirm success or move the action bar.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async () => { throw new Error("Clipboard denied"); } },
+    });
+  });
+  await page.locator(".hx-command").click();
+  await page.locator(".hx-command").getByText("Copy failed").waitFor();
+  const actions = run.locator('[data-slot="agent-run-actions"]');
+  const barWidth = await actions.evaluate((node) => node.offsetWidth);
+  await actions.getByRole("button", { name: "Share" }).click();
+  await actions.getByText("Copy failed").waitFor();
+  assert.equal(await actions.evaluate((node) => node.offsetWidth), barWidth);
+  checks.push("touch panning, keyboard playback, token counts, reversible decisions and failed clipboard feedback");
 
   await page.locator(".hx-tile").filter({ hasText: "Paired bar chart" }).getByRole("link").click();
   await page.waitForURL("**/components/paired-bar-chart");

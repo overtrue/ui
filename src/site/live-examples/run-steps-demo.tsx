@@ -1,12 +1,4 @@
-import { useState } from "react";
-import {
-  IconArrowBackUp,
-  IconCheck,
-  IconCircleCheckFilled,
-  IconCircleXFilled,
-} from "@tabler/icons-react";
-
-import { RunSteps, type RunStep } from "@/registry/overtrue/run-steps";
+import { RunApproval, RunSteps, type RunStep } from "@/registry/overtrue/run-steps";
 
 const query = `SELECT region,
        percentile_cont(0.95) WITHIN GROUP (ORDER BY ms) AS p95
@@ -40,14 +32,14 @@ const steps: RunStep[] = [
     ),
   },
   {
-    id: "sentry",
-    title: "Search Sentry for pool exhaustion",
+    id: "timeout",
+    title: "Query PostgreSQL",
     status: "error",
     meta: "Timed out after 2.3s",
   },
   {
     id: "latency",
-    title: "Query p95 latency by region",
+    title: "Retry p95 by region",
     status: "done",
     meta: "2.8s · 24 rows",
     defaultOpen: true,
@@ -65,74 +57,32 @@ const steps: RunStep[] = [
   },
 ];
 
-const pill =
-  "inline-flex h-8 items-center gap-1.5 rounded-xl border bg-card px-3 text-[13px] font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
-
 export default function RunStepsDemo() {
-  const [decision, setDecision] = useState<"approved" | "denied" | null>(null);
   return (
     <RunSteps
       className="max-w-xl"
       title="Investigation"
       tabs={["Steps", "Messages", "Raw"]}
-      renderTab={(tab) => (
-        <p className="rounded-xl border border-dashed p-6 text-center text-[13px] text-muted-foreground">
-          {tab === "Messages"
-            ? "12 messages in this run."
-            : "Raw JSON is 18.4 KB."}
-        </p>
-      )}
-      summary="The p95 spike started after v2.41 changed the connection pool. I will check logs, query latency, then propose a fix."
-      steps={steps}
-      actions={
-        decision ? (
-          <>
-            <span
-              role="status"
-              className={
-                decision === "approved"
-                  ? "mr-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-success"
-                  : "mr-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground"
-              }
-            >
-              {decision === "approved" ? (
-                <IconCircleCheckFilled size={16} />
-              ) : (
-                <IconCircleXFilled size={16} />
-              )}
-              {decision === "approved"
-                ? "Fix approved · opening a pull request"
-                : "Fix denied · the agent stopped here"}
-            </span>
-            <button
-              type="button"
-              className={pill}
-              onClick={() => setDecision(null)}
-            >
-              <IconArrowBackUp size={15} stroke={1.75} />
-              Undo
-            </button>
-          </>
+      renderTab={(tab) =>
+        tab === "Messages" ? (
+          <dl className="grid gap-1 text-sm">
+            <dt className="font-medium">Mira Chen</dt>
+            <dd className="text-muted-foreground">Why did checkout latency jump after v2.41?</dd>
+            <dt className="mt-3 font-medium">On-call assistant</dt>
+            <dd className="text-muted-foreground">
+              The release cut the pool from 40 to 12 connections. The retry showed p95 at 1.4 s in eu-west.
+              I recommend restoring the previous limit.
+            </dd>
+          </dl>
         ) : (
-          <>
-            <button
-              type="button"
-              className={pill}
-              onClick={() => setDecision("denied")}
-            >
-              Deny
-            </button>
-            <button
-              type="button"
-              className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-foreground px-3 text-[13px] font-medium text-background outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-              onClick={() => setDecision("approved")}
-            >
-              <IconCheck size={15} stroke={2} />
-              Approve
-            </button>
-          </>
+          <pre className="max-h-80 overflow-auto rounded-xl bg-muted/50 p-4 font-mono text-xs leading-5" tabIndex={0}>
+            {JSON.stringify(steps.map(({ id, title, status, meta }) => ({ id, title, status, meta })), null, 2)}
+          </pre>
         )
       }
+      summary="Checkout p95 rose after v2.41 cut the pool from 40 to 12 connections. Restore the previous limit?"
+      steps={steps}
+      actions={<RunApproval />}
     />
   );
 }

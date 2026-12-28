@@ -252,9 +252,9 @@ function ContextWindow({
       {footer !== null && (footer !== undefined || threshold !== undefined || action) ? (
         <div
           data-slot="context-window-footer"
-          className="flex items-center justify-between gap-4"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3"
         >
-          <div className="flex min-w-0 flex-1 items-center gap-2 text-[13px] leading-5 text-muted-foreground">
+          <div className="flex min-w-0 flex-[1_1_8rem] items-center gap-2 text-[13px] leading-5 wrap-anywhere text-muted-foreground">
             {footer ??
               (threshold !== undefined ? (
                 <>
@@ -271,7 +271,7 @@ function ContextWindow({
                 </>
               ) : null)}
           </div>
-          {action ? <div className="shrink-0">{action}</div> : null}
+          {action ? <div className="ms-auto shrink-0">{action}</div> : null}
         </div>
       ) : null}
     </div>

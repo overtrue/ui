@@ -98,7 +98,7 @@ function InferenceStats({
     >
       <div
         data-slot="inference-stats-header"
-        className="flex min-w-0 items-center justify-between gap-3"
+        className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1"
       >
         <div className="flex min-w-0 items-center gap-2.5">
           {icon ? (
@@ -110,12 +110,12 @@ function InferenceStats({
               {icon}
             </span>
           ) : null}
-          <span className="truncate text-[15px] leading-6 font-medium">
+          <span className="text-[15px] leading-6 font-medium wrap-anywhere">
             {model}
           </span>
         </div>
         {caption ? (
-          <span className="shrink-0 text-[13px] text-muted-foreground">
+          <span className="min-w-0 text-[13px] wrap-anywhere text-muted-foreground">
             {caption}
           </span>
         ) : null}

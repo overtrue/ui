@@ -15,13 +15,13 @@ export default {
   stats={[
     { label: "First token", value: "420 ms" },
     { label: "Speed", value: "86 tok/s" },
-    { label: "Output", value: "3,412" },
+    { label: "Output", value: "9,188" },
     { label: "Cost", value: "$0.16" },
   ]}
   usage={[
-    { id: "input", label: "Input", value: 26900 },
-    { id: "cached", label: "Cached", value: 22100 },
-    { id: "output", label: "Output", value: 9200 },
+    { id: "input", label: "Input", value: 26912 },
+    { id: "cached", label: "Cached", value: 22140 },
+    { id: "output", label: "Output", value: 9188 },
   ]}
 />`,
   notes:
